@@ -17,6 +17,7 @@ import com.mackodes.yggdrasilcore.core.module.BossEntityTag
 import com.mackodes.yggdrasilcore.core.module.ItemGrantRegistry
 import com.mackodes.yggdrasilcore.core.module.ModuleRegistry
 import com.mackodes.yggdrasilcore.core.ui.MenuManager
+import com.mackodes.yggdrasilcore.races.RacesModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -135,6 +136,7 @@ class YggdrasilCorePlugin : JavaPlugin() {
     }
 
     private fun registerFeatureModules() {
+        moduleRegistry.register(RacesModule(this))
     }
 
     private fun startAutosave(intervalSeconds: Long) {
