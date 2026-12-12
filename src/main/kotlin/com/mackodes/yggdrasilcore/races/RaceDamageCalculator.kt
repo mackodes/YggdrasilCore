@@ -1,0 +1,66 @@
+package com.mackodes.yggdrasilcore.races
+
+enum class AttackWeaponKind {
+    MELEE_OTHER,
+    AXE_OR_MACE,
+    SPEAR_OR_TRIDENT_MELEE,
+    PROJECTILE_GENERIC,
+    PROJECTILE_SPEAR_OR_TRIDENT,
+}
+
+enum class EnvironmentalDamageKind {
+    FALL,
+    FIRE_OR_LAVA,
+    LIGHTNING,
+    FREEZE_WITHER_POISON,
+    OTHER,
+}
+
+object RaceDamageCalculator {
+    fun scaleOutgoingDamage(
+        baseDamage: Double,
+        combat: RaceCombatConfig,
+        weaponKind: AttackWeaponKind,
+    ): Double {
+        if (baseDamage <= 0.0) return 0.0
+        val bonus = when (weaponKind) {
+            AttackWeaponKind.MELEE_OTHER -> combat.meleeDamageMultiplier
+            AttackWeaponKind.AXE_OR_MACE -> combat.meleeDamageMultiplier + combat.axeMaceDamageMultiplier
+            AttackWeaponKind.SPEAR_OR_TRIDENT_MELEE ->
+                combat.meleeDamageMultiplier + combat.spearTridentDamageMultiplier
+            AttackWeaponKind.PROJECTILE_GENERIC -> combat.projectileDamageMultiplier
+            AttackWeaponKind.PROJECTILE_SPEAR_OR_TRIDENT ->
+                combat.projectileDamageMultiplier + combat.spearTridentDamageMultiplier
+        }
+        return (baseDamage * (1.0 + bonus)).coerceAtLeast(0.0)
+    }
+
+    fun scaleIncomingDamage(
+        baseDamage: Double,
+        combat: RaceCombatConfig,
+        kind: EnvironmentalDamageKind,
+        inForestBiome: Boolean = false,
+        stormWardActive: Boolean = false,
+    ): Double {
+        if (baseDamage <= 0.0) return 0.0
+        return when (kind) {
+            EnvironmentalDamageKind.FALL -> {
+                val multiplier = if (inForestBiome && combat.forestFallDamageMultiplier != null) {
+                    minOf(combat.fallDamageMultiplier, combat.forestFallDamageMultiplier)
+                } else {
+                    combat.fallDamageMultiplier
+                }
+                (baseDamage * multiplier).coerceAtLeast(0.0)
+            }
+            EnvironmentalDamageKind.FIRE_OR_LAVA ->
+                (baseDamage * combat.fireDamageMultiplier).coerceAtLeast(0.0)
+            EnvironmentalDamageKind.LIGHTNING -> {
+                val wardFactor = if (stormWardActive) 0.25 else 1.0
+                (baseDamage * combat.lightningDamageMultiplier * wardFactor).coerceAtLeast(0.0)
+            }
+            EnvironmentalDamageKind.FREEZE_WITHER_POISON ->
+                if (combat.immuneFreezeWitherPoison) 0.0 else baseDamage
+            EnvironmentalDamageKind.OTHER -> baseDamage
+        }
+    }
+}

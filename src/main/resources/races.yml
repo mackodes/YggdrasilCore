@@ -1,0 +1,462 @@
+settings:
+  first-join:
+    enabled: true
+    open-delay-ticks: 40
+    allow-close-without-choosing: true
+  rebirth:
+    cooldown-seconds: 86400
+    allow-change-from-legendary: false
+    item:
+      material: POTION
+      display-name: "<gold><bold>Draught of Yggdrasil Rebirth</bold></gold>"
+      lore:
+        - "<gray>A shimmering elixir brewed from World-Tree sap.</gray>"
+        - "<yellow>Drink or right-click</yellow> <gray>to choose a new bloodline.</gray>"
+      item-model: rebirth_draught
+      custom-model-data: 1001
+      glint: true
+  active-skill:
+    sneak-swap-trigger: true
+
+races:
+  valkyrie_sworn:
+    display-name: "<aqua><bold>Valkyrie-Sworn</bold></aqua>"
+    subtitle: "<gray>Sky & Spear-Bound</gray>"
+    selectable: true
+    legendary: false
+    icon: TRIDENT
+    menu-slot: 10
+    lore:
+      - "<gold>Core Buffs:</gold>"
+      - "  <green>• +10% movement speed</green>"
+      - "  <green>• +10% projectile & spear/trident damage</green>"
+      - "<aqua>Utility Perk:</aqua>"
+      - "  <green>• -35% fall damage & upward wind-gust on landing</green>"
+      - "<red>Trade-Off:</red>"
+      - "  <red>• -1 max heart (18 HP) in close melee</red>"
+    attributes:
+      max-health-delta: 0.0
+      movement-speed-multiplier: 0.10
+      knockback-resistance: 0.0
+      water-movement-efficiency: 0.0
+    combat:
+      melee-damage-multiplier: 0.0
+      axe-mace-damage-multiplier: 0.0
+      projectile-damage-multiplier: 0.10
+      spear-trident-damage-multiplier: 0.10
+      fall-damage-multiplier: 0.65
+      fire-damage-multiplier: 1.0
+      lightning-damage-multiplier: 1.0
+      landing-gust-min-fall: 4.0
+      landing-gust-velocity: 0.42
+      melee-fragility-health-delta: -2.0
+      melee-fragility-duration-ticks: 100
+    utility:
+      combat-xp-bonus: 0.0
+      rune-potency-bonus: 0.0
+      enchanting-efficiency-bonus: 0.0
+      trade-payout-bonus: 0.0
+      vault-luck-bonus: 0.0
+      ore-fortune-bonus: 0.0
+      crop-yield-bonus: 0.0
+    skill:
+      type: NONE
+
+  einjar_born:
+    display-name: "<red><bold>Einjar-Born</bold></red>"
+    subtitle: "<gray>Hall of the Slain</gray>"
+    selectable: true
+    legendary: false
+    icon: IRON_AXE
+    menu-slot: 11
+    lore:
+      - "<gold>Core Buffs:</gold>"
+      - "  <green>• +1 max heart (22 HP)</green>"
+      - "  <green>• +10% melee & axe/mace damage</green>"
+      - "<aqua>Utility Perk:</aqua>"
+      - "  <green>• +15% combat XP & post-kill speed burst</green>"
+      - "<red>Trade-Off:</red>"
+      - "  <red>• +10% fire & lava burn damage</red>"
+    attributes:
+      max-health-delta: 2.0
+      movement-speed-multiplier: 0.0
+      knockback-resistance: 0.0
+      water-movement-efficiency: 0.0
+    combat:
+      melee-damage-multiplier: 0.10
+      axe-mace-damage-multiplier: 0.10
+      projectile-damage-multiplier: 0.0
+      spear-trident-damage-multiplier: 0.0
+      fall-damage-multiplier: 1.0
+      fire-damage-multiplier: 1.10
+      lightning-damage-multiplier: 1.0
+      post-kill-speed-ticks: 80
+      post-kill-speed-amplifier: 0
+    utility:
+      combat-xp-bonus: 0.15
+      rune-potency-bonus: 0.0
+      enchanting-efficiency-bonus: 0.0
+      trade-payout-bonus: 0.0
+      vault-luck-bonus: 0.0
+      ore-fortune-bonus: 0.0
+      crop-yield-bonus: 0.0
+    skill:
+      type: NONE
+
+  skald_weaver:
+    display-name: "<light_purple><bold>Skald-Weaver</bold></light_purple>"
+    subtitle: "<gray>Lore & Rune-Singer</gray>"
+    selectable: true
+    legendary: false
+    icon: ENCHANTED_BOOK
+    menu-slot: 12
+    lore:
+      - "<gold>Core Buffs:</gold>"
+      - "  <green>• +15% rune etching potency</green>"
+      - "  <green>• +10% enchanting efficiency</green>"
+      - "<aqua>Active Skill (Sneak + Swap-Hand / /ygg skill):</aqua>"
+      - "  <green>• Song of Renewal: Regen I & Speed I to nearby allies</green>"
+      - "<red>Trade-Off:</red>"
+      - "  <red>• -1 max heart (18 HP) when solo (>16 blocks from allies)</red>"
+    attributes:
+      max-health-delta: 0.0
+      movement-speed-multiplier: 0.0
+      knockback-resistance: 0.0
+      water-movement-efficiency: 0.0
+    combat:
+      melee-damage-multiplier: 0.0
+      axe-mace-damage-multiplier: 0.0
+      projectile-damage-multiplier: 0.0
+      spear-trident-damage-multiplier: 0.0
+      fall-damage-multiplier: 1.0
+      fire-damage-multiplier: 1.0
+      lightning-damage-multiplier: 1.0
+      solo-health-delta: -2.0
+      ally-check-radius: 16.0
+    utility:
+      combat-xp-bonus: 0.0
+      rune-potency-bonus: 0.15
+      enchanting-efficiency-bonus: 0.10
+      trade-payout-bonus: 0.0
+      vault-luck-bonus: 0.0
+      ore-fortune-bonus: 0.0
+      crop-yield-bonus: 0.0
+    skill:
+      type: SONG_OF_RENEWAL
+      cooldown-seconds: 35
+      radius: 12.0
+      duration-ticks: 160
+
+  fjord_voyager:
+    display-name: "<blue><bold>Fjord-Voyager</bold></blue>"
+    subtitle: "<gray>Sea & Storm-Rider</gray>"
+    selectable: true
+    legendary: false
+    icon: OAK_BOAT
+    menu-slot: 14
+    lore:
+      - "<gold>Core Buffs:</gold>"
+      - "  <green>• +15% water & boat speed</green>"
+      - "  <green>• +15% lightning & storm resistance</green>"
+      - "<aqua>Utility Perk:</aqua>"
+      - "  <green>• Dolphin's Grace in water & +15% fishing catch bonus</green>"
+      - "<red>Trade-Off:</red>"
+      - "  <red>• -5% sprint speed on dry desert/badlands sand</red>"
+    attributes:
+      max-health-delta: 0.0
+      movement-speed-multiplier: 0.0
+      knockback-resistance: 0.0
+      water-movement-efficiency: 0.15
+    combat:
+      melee-damage-multiplier: 0.0
+      axe-mace-damage-multiplier: 0.0
+      projectile-damage-multiplier: 0.0
+      spear-trident-damage-multiplier: 0.0
+      fall-damage-multiplier: 1.0
+      fire-damage-multiplier: 1.0
+      lightning-damage-multiplier: 0.85
+    utility:
+      combat-xp-bonus: 0.0
+      rune-potency-bonus: 0.0
+      enchanting-efficiency-bonus: 0.0
+      trade-payout-bonus: 0.0
+      vault-luck-bonus: 0.0
+      ore-fortune-bonus: 0.0
+      crop-yield-bonus: 0.0
+      water-dolphins-grace: true
+      boat-speed-multiplier: 0.15
+      fishing-bonus-chance: 0.15
+      sand-speed-penalty: -0.05
+    skill:
+      type: NONE
+
+  yggdrasil_verdant:
+    display-name: "<green><bold>Yggdrasil-Verdant</bold></green>"
+    subtitle: "<gray>World-Tree Kin</gray>"
+    selectable: true
+    legendary: false
+    icon: OAK_SAPLING
+    menu-slot: 15
+    lore:
+      - "<gold>Core Buffs:</gold>"
+      - "  <green>• +15% crop, sapling & nature yields</green>"
+      - "  <green>• -25% fall damage in forest/taiga/grove biomes</green>"
+      - "<aqua>Utility Perk:</aqua>"
+      - "  <green>• Nature's Mend: gentle regen near trees/flowers in daylight</green>"
+      - "<red>Trade-Off:</red>"
+      - "  <red>• +10% fire & flame damage</red>"
+    attributes:
+      max-health-delta: 0.0
+      movement-speed-multiplier: 0.0
+      knockback-resistance: 0.0
+      water-movement-efficiency: 0.0
+    combat:
+      melee-damage-multiplier: 0.0
+      axe-mace-damage-multiplier: 0.0
+      projectile-damage-multiplier: 0.0
+      spear-trident-damage-multiplier: 0.0
+      fall-damage-multiplier: 1.0
+      forest-fall-damage-multiplier: 0.75
+      fire-damage-multiplier: 1.10
+      lightning-damage-multiplier: 1.0
+    utility:
+      combat-xp-bonus: 0.0
+      rune-potency-bonus: 0.0
+      enchanting-efficiency-bonus: 0.0
+      trade-payout-bonus: 0.0
+      vault-luck-bonus: 0.0
+      ore-fortune-bonus: 0.0
+      crop-yield-bonus: 0.15
+      daylight-flora-regen: true
+      flora-regen-interval-ticks: 80
+      flora-regen-amount: 1.0
+    skill:
+      type: NONE
+
+  vanaheim_seer:
+    display-name: "<gold><bold>Vanaheim-Seer</bold></gold>"
+    subtitle: "<gray>Fortune & Relic-Hunter</gray>"
+    selectable: true
+    legendary: false
+    icon: SPYGLASS
+    menu-slot: 16
+    lore:
+      - "<gold>Core Buffs:</gold>"
+      - "  <green>• +15% trade & economy payout</green>"
+      - "  <green>• +10% bonus roll on vault chests & ores</green>"
+      - "<aqua>Active Skill (Sneak + Swap-Hand / /ygg skill):</aqua>"
+      - "  <green>• Foresight Pulse: highlights nearby entities</green>"
+      - "<red>Trade-Off:</red>"
+      - "  <red>• -5% raw melee strike damage</red>"
+    attributes:
+      max-health-delta: 0.0
+      movement-speed-multiplier: 0.0
+      knockback-resistance: 0.0
+      water-movement-efficiency: 0.0
+    combat:
+      melee-damage-multiplier: -0.05
+      axe-mace-damage-multiplier: 0.0
+      projectile-damage-multiplier: 0.0
+      spear-trident-damage-multiplier: 0.0
+      fall-damage-multiplier: 1.0
+      fire-damage-multiplier: 1.0
+      lightning-damage-multiplier: 1.0
+    utility:
+      combat-xp-bonus: 0.0
+      rune-potency-bonus: 0.0
+      enchanting-efficiency-bonus: 0.0
+      trade-payout-bonus: 0.15
+      vault-luck-bonus: 0.10
+      ore-fortune-bonus: 0.10
+      crop-yield-bonus: 0.0
+    skill:
+      type: FORESIGHT_PULSE
+      cooldown-seconds: 30
+      radius: 28.0
+      duration-ticks: 120
+
+  allfathers_chosen:
+    display-name: "<dark_aqua><bold>Allfather's Chosen</bold></dark_aqua>"
+    subtitle: "<gray>Odin-Touched</gray>"
+    selectable: false
+    legendary: true
+    icon: NETHER_STAR
+    lore:
+      - "<gold>Mythic Lineage:</gold>"
+      - "  <green>• +2 max hearts, +20% XP & rune mastery</green>"
+      - "  <green>• Active Skill: Sight Reveal & Storm Ward</green>"
+    attributes:
+      max-health-delta: 4.0
+      movement-speed-multiplier: 0.05
+      knockback-resistance: 0.0
+      water-movement-efficiency: 0.0
+    combat:
+      melee-damage-multiplier: 0.05
+      axe-mace-damage-multiplier: 0.0
+      projectile-damage-multiplier: 0.10
+      spear-trident-damage-multiplier: 0.15
+      fall-damage-multiplier: 0.85
+      fire-damage-multiplier: 1.0
+      lightning-damage-multiplier: 0.70
+    utility:
+      combat-xp-bonus: 0.20
+      rune-potency-bonus: 0.20
+      enchanting-efficiency-bonus: 0.20
+      trade-payout-bonus: 0.0
+      vault-luck-bonus: 0.05
+      ore-fortune-bonus: 0.0
+      crop-yield-bonus: 0.0
+    skill:
+      type: ALLFATHER_SIGHT_WARD
+      cooldown-seconds: 30
+      radius: 36.0
+      duration-ticks: 160
+
+  thunder_sworn:
+    display-name: "<yellow><bold>Thunder-Sworn</bold></yellow>"
+    subtitle: "<gray>Thor-Blooded</gray>"
+    selectable: false
+    legendary: true
+    icon: MACE
+    lore:
+      - "<gold>Mythic Lineage:</gold>"
+      - "  <green>• +2 max hearts, +20% melee/mace/axe impact</green>"
+      - "  <green>• Strong knockback resistance & heavy-hit lightning</green>"
+    attributes:
+      max-health-delta: 4.0
+      movement-speed-multiplier: 0.0
+      knockback-resistance: 0.40
+      water-movement-efficiency: 0.0
+    combat:
+      melee-damage-multiplier: 0.20
+      axe-mace-damage-multiplier: 0.20
+      projectile-damage-multiplier: 0.0
+      spear-trident-damage-multiplier: 0.0
+      fall-damage-multiplier: 0.85
+      fire-damage-multiplier: 1.0
+      lightning-damage-multiplier: 0.50
+      lightning-discharge-chance: 0.25
+      lightning-discharge-cooldown-ms: 5000
+      lightning-discharge-damage: 4.0
+    utility:
+      combat-xp-bonus: 0.0
+      rune-potency-bonus: 0.0
+      enchanting-efficiency-bonus: 0.0
+      trade-payout-bonus: 0.0
+      vault-luck-bonus: 0.0
+      ore-fortune-bonus: 0.0
+      crop-yield-bonus: 0.0
+    skill:
+      type: NONE
+
+  tricksters_shadow:
+    display-name: "<dark_purple><bold>Trickster's Shadow</bold></dark_purple>"
+    subtitle: "<gray>Loki-Kin</gray>"
+    selectable: false
+    legendary: true
+    icon: ENDER_PEARL
+    lore:
+      - "<gold>Mythic Lineage:</gold>"
+      - "  <green>• +20% movement speed & reduced fall damage</green>"
+      - "  <green>• Active Skill: Smoke Dash & Invisibility Decoy</green>"
+    attributes:
+      max-health-delta: 0.0
+      movement-speed-multiplier: 0.20
+      knockback-resistance: 0.0
+      water-movement-efficiency: 0.0
+    combat:
+      melee-damage-multiplier: 0.05
+      axe-mace-damage-multiplier: 0.0
+      projectile-damage-multiplier: 0.05
+      spear-trident-damage-multiplier: 0.0
+      fall-damage-multiplier: 0.55
+      fire-damage-multiplier: 1.0
+      lightning-damage-multiplier: 1.0
+    utility:
+      combat-xp-bonus: 0.0
+      rune-potency-bonus: 0.0
+      enchanting-efficiency-bonus: 0.0
+      trade-payout-bonus: 0.0
+      vault-luck-bonus: 0.0
+      ore-fortune-bonus: 0.0
+      crop-yield-bonus: 0.0
+    skill:
+      type: TRICKSTER_DECOY
+      cooldown-seconds: 25
+      radius: 8.0
+      duration-ticks: 100
+
+  helheim_sovereign:
+    display-name: "<dark_blue><bold>Helheim Sovereign</bold></dark_blue>"
+    subtitle: "<gray>Frost & Soul-Bound</gray>"
+    selectable: false
+    legendary: true
+    icon: PACKED_ICE
+    lore:
+      - "<gold>Mythic Lineage:</gold>"
+      - "  <green>• +2 max hearts & immune to Freeze, Wither & Poison</green>"
+      - "  <green>• Soul-drain heal on kills & chilling melee frost aura</green>"
+    attributes:
+      max-health-delta: 4.0
+      movement-speed-multiplier: 0.0
+      knockback-resistance: 0.15
+      water-movement-efficiency: 0.0
+    combat:
+      melee-damage-multiplier: 0.10
+      axe-mace-damage-multiplier: 0.0
+      projectile-damage-multiplier: 0.0
+      spear-trident-damage-multiplier: 0.0
+      fall-damage-multiplier: 1.0
+      fire-damage-multiplier: 1.0
+      lightning-damage-multiplier: 1.0
+      immune-freeze-wither-poison: true
+      soul-drain-heal: 4.0
+      frost-aura-slow-ticks: 60
+      frost-aura-freeze-ticks: 80
+    utility:
+      combat-xp-bonus: 0.0
+      rune-potency-bonus: 0.0
+      enchanting-efficiency-bonus: 0.0
+      trade-payout-bonus: 0.0
+      vault-luck-bonus: 0.0
+      ore-fortune-bonus: 0.0
+      crop-yield-bonus: 0.0
+    skill:
+      type: NONE
+
+  bifrost_warden:
+    display-name: "<gold><bold>Bifrost Warden</bold></gold>"
+    subtitle: "<gray>Heimdall-Bound</gray>"
+    selectable: false
+    legendary: true
+    icon: AMETHYST_SHARD
+    lore:
+      - "<gold>Mythic Lineage:</gold>"
+      - "  <green>• +15% movement speed & heightened vigilance</green>"
+      - "  <green>• Active Skill: Threat Reveal + Prismatic Speed & Shield</green>"
+    attributes:
+      max-health-delta: 2.0
+      movement-speed-multiplier: 0.15
+      knockback-resistance: 0.10
+      water-movement-efficiency: 0.0
+    combat:
+      melee-damage-multiplier: 0.05
+      axe-mace-damage-multiplier: 0.0
+      projectile-damage-multiplier: 0.05
+      spear-trident-damage-multiplier: 0.0
+      fall-damage-multiplier: 0.85
+      fire-damage-multiplier: 1.0
+      lightning-damage-multiplier: 1.0
+    utility:
+      combat-xp-bonus: 0.0
+      rune-potency-bonus: 0.0
+      enchanting-efficiency-bonus: 0.0
+      trade-payout-bonus: 0.0
+      vault-luck-bonus: 0.0
+      ore-fortune-bonus: 0.0
+      crop-yield-bonus: 0.0
+    skill:
+      type: BIFROST_VIGILANCE
+      cooldown-seconds: 30
+      radius: 32.0
+      duration-ticks: 140

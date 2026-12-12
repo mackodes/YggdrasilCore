@@ -16,4 +16,9 @@ YggdrasilCore runs standalone on Paper 26.3 and automatically integrates with th
 - **Plugin name:** `PlaceholderAPI`
 - **Identifier:** `%yggdrasil_<key>%`
 - **Usage:** Exposes player bloodline, pity counters, cooldowns, and active boss placeholders to scoreboards, TAB, and holograms via `PlaceholderRegistry`.
+- **Available Placeholders:**
+  - `%yggdrasil_race%` / `%yggdrasil_race_id%` — Raw race ID (`none` if unchosen)
+  - `%yggdrasil_race_name%` — MiniMessage display name (`Unchosen` if unchosen)
+  - `%yggdrasil_race_subtitle%` — Race subtitle
+  - `%yggdrasil_race_legendary%` — `true` or `false`
 - **Fallback:** Skipped cleanly when PlaceholderAPI is not installed.

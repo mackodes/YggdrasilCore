@@ -30,3 +30,10 @@ modules:
 
 ## `messages.yml`
 Uses [MiniMessage](https://docs.advntr.dev/minimessage/format.html) syntax with named placeholders (for example `<modules>`, `<time>`, `<version>`, `<database>`).
+
+## `races.yml`
+Configures player Bloodlines & Origins (`races` module):
+- **`settings.first-join`**: Controls whether players who haven't chosen a bloodline automatically receive the selection GUI after joining (`open-delay-ticks`, `allow-close-without-choosing`).
+- **`settings.rebirth`**: Configures cooldown (`cooldown-seconds`), whether legendary races can use rebirth (`allow-change-from-legendary`), and the **Draught of Yggdrasil Rebirth** item (`material`, `display-name`, `lore`, `item-model`, `custom-model-data`).
+- **`settings.active-skill.sneak-swap-trigger`**: Enables triggering active race skills by pressing Sneak + Swap-Hand (in addition to `/ygg skill`).
+- **`races.<id>`**: Defines each standard (`selectable: true`) or legendary (`selectable: false`, `legendary: true`) bloodline, its GUI `icon`/`menu-slot`, `attributes`, `combat` multipliers, `utility` bonuses, and active `skill` (`SONG_OF_RENEWAL`, `FORESIGHT_PULSE`, `ALLFATHER_SIGHT_WARD`, `TRICKSTER_DECOY`, `BIFROST_VIGILANCE`, or `NONE`).
