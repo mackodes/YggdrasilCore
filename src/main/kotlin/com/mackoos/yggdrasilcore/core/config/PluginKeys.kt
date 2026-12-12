@@ -1,0 +1,21 @@
+package com.mackodes.yggdrasilcore.core.config
+
+import org.bukkit.NamespacedKey
+import org.bukkit.plugin.Plugin
+
+class PluginKeys(plugin: Plugin) {
+    val artifactId = NamespacedKey(plugin, "artifact_id")
+    val uniqueInstanceId = NamespacedKey(plugin, "unique_uid")
+    val runes = NamespacedKey(plugin, "runes")
+    val runestoneId = NamespacedKey(plugin, "runestone_id")
+    val runestoneTier = NamespacedKey(plugin, "runestone_tier")
+    val vaultKeyTier = NamespacedKey(plugin, "vault_key_tier")
+    val rebirthDraught = NamespacedKey(plugin, "rebirth_draught")
+    val bossId = NamespacedKey(plugin, "boss_id")
+    val bossInstanceId = NamespacedKey(plugin, "boss_instance_id")
+    val bossRigOwner = NamespacedKey(plugin, "boss_rig_owner")
+
+    fun custom(key: String): NamespacedKey = NamespacedKey(namespace, key)
+
+    private val namespace: String = plugin.name.lowercase()
+}

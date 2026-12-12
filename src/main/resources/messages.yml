@@ -1,0 +1,12 @@
+prefix: "<gradient:#d4af37:#8fd3fe><bold>Yggdrasil</bold></gradient> <dark_gray>»</dark_gray> "
+
+general:
+  no-permission: "<red>You do not have permission to do that.</red>"
+  player-only: "<red>This command can only be executed by a player.</red>"
+  reload-success: "<green>Reloaded YggdrasilCore configuration and <white><modules></white> active module(s) in <white><time>ms</white>.</green>"
+  reload-failed: "<red>Reload failed: <white><error></white></red>"
+  status-header: "<gold><bold>YggdrasilCore v<version></bold></gold> <gray>(<database>)</gray>"
+  status-module-line: "<gray>• <white><module></white>: <state>"
+  status-hooks-line: "<gray>Hooks: <white><hooks></white>"
+  state-enabled: "<green>Enabled</green>"
+  state-disabled: "<red>Disabled</red>"

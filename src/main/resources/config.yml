@@ -1,0 +1,27 @@
+modules:
+  races: true
+  runic: true
+  artifacts: true
+  vaults: true
+  bosses: true
+
+database:
+  type: sqlite
+  sqlite:
+    file: yggdrasilcore.db
+  mariadb:
+    host: localhost
+    port: 3306
+    database: yggdrasilcore
+    username: root
+    password: ""
+    pool-size: 8
+    use-ssl: false
+  autosave-interval-seconds: 300
+
+ui:
+  menu-tick-interval-ticks: 2
+
+visuals:
+  namespace: yggdrasilcore
+  enable-custom-model-data-fallback: true

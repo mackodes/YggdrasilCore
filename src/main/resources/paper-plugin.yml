@@ -1,0 +1,19 @@
+name: YggdrasilCore
+version: '${version}'
+main: com.mackodes.yggdrasilcore.YggdrasilCorePlugin
+loader: com.mackodes.yggdrasilcore.YggdrasilPluginLoader
+description: Data-driven Vanilla+ Norse Mythology gameplay suite for Java and Bedrock players.
+author: mackodes
+api-version: '26.3'
+
+dependencies:
+  server:
+    floodgate:
+      load: BEFORE
+      required: false
+    Vault:
+      load: BEFORE
+      required: false
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
