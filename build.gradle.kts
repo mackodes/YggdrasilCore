@@ -1,3 +1,7 @@
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
 plugins {
     java
     alias(libs.plugins.kotlin.jvm)
@@ -73,7 +77,34 @@ sourceSets.main {
     resources.srcDir(generatedResourcesDir)
 }
 
+val deployPluginsDir = providers.gradleProperty("deployPluginsDir")
+
+val deployJar = tasks.register("deployJar") {
+    val archiveProvider = tasks.jar.flatMap { it.archiveFile }
+    inputs.file(archiveProvider)
+    val targetDirPath = deployPluginsDir.orNull
+    doLast {
+        val targetDir = targetDirPath?.let { file(it) } ?: return@doLast
+        if (!targetDir.exists()) return@doLast
+        val source = archiveProvider.get().asFile
+        val directTarget = targetDir.resolve(source.name)
+        try {
+            Files.copy(source.toPath(), directTarget.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            logger.lifecycle("Deployed ${source.name} to ${directTarget.absolutePath}")
+        } catch (_: IOException) {
+            val updateDir = targetDir.resolve("update").apply { mkdirs() }
+            val stagedTarget = updateDir.resolve(source.name)
+            Files.copy(source.toPath(), stagedTarget.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            logger.lifecycle("Plugin JAR locked by running server; staged ${source.name} to ${stagedTarget.absolutePath} for next restart")
+        }
+    }
+}
+
 tasks {
+    jar {
+        finalizedBy(deployJar)
+    }
+
     processResources {
         dependsOn(generateRuntimeLibraries)
         filteringCharset = Charsets.UTF_8.name()
