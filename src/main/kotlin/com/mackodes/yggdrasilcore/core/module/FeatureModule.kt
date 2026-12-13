@@ -15,4 +15,6 @@ interface FeatureModule {
     fun disable()
 
     fun subcommands(): List<LiteralArgumentBuilder<CommandSourceStack>> = emptyList()
+
+    fun rootCommands(): List<Pair<LiteralArgumentBuilder<CommandSourceStack>, String>> = emptyList()
 }

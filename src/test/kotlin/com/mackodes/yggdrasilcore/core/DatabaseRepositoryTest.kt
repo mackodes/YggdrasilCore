@@ -48,6 +48,8 @@ class DatabaseRepositoryTest {
                 raceId = "valkyrie_sworn"
                 lastRaceChangeEpochMs = 1_700_000_000_000L
                 raceSuppressed = true
+                setRaceTier("valkyrie_sworn", 3)
+                setRaceTier("einjar_born", 4)
                 setPity("odins_mythic", 14)
                 setPity("jarls_runic", 3)
                 cooldowns["mjolnir_throw"] = futureExpiry
@@ -60,10 +62,19 @@ class DatabaseRepositoryTest {
             assertEquals("valkyrie_sworn", reloaded.raceId)
             assertEquals(1_700_000_000_000L, reloaded.lastRaceChangeEpochMs)
             assertTrue(reloaded.raceSuppressed)
+            assertEquals(3, reloaded.getRaceTier("valkyrie_sworn"))
+            assertEquals(4, reloaded.getRaceTier("einjar_born"))
             assertEquals(14, reloaded.getPity("odins_mythic"))
             assertEquals(3, reloaded.getPity("jarls_runic"))
             assertEquals(futureExpiry, reloaded.getCooldownExpiry("mjolnir_throw"))
             assertEquals(0L, reloaded.getCooldownExpiry("stale_skill"))
+
+            reloaded.clearAllRaceTiers()
+            repo.save(reloaded)
+            val afterWipe = repo.load(uuid)
+            assertEquals(1, afterWipe.getRaceTier("valkyrie_sworn"))
+            assertEquals(1, afterWipe.getRaceTier("einjar_born"))
+            assertTrue(afterWipe.raceTiers.isEmpty())
         } finally {
             db.close()
         }

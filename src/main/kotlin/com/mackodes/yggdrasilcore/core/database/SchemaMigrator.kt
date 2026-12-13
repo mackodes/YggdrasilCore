@@ -25,6 +25,10 @@ class SchemaMigrator(
                 applyV2(conn)
                 writeSchemaVersion(conn, 2)
             }
+            if (current < 3) {
+                applyV3(conn)
+                writeSchemaVersion(conn, 3)
+            }
         }
     }
 
@@ -112,6 +116,21 @@ class SchemaMigrator(
     private fun applyV2(conn: Connection) {
         conn.createStatement().use { stmt ->
             stmt.execute("ALTER TABLE ygg_players ADD COLUMN race_suppressed INT NOT NULL DEFAULT 0")
+        }
+    }
+
+    private fun applyV3(conn: Connection) {
+        conn.createStatement().use { stmt ->
+            stmt.execute(
+                """
+                CREATE TABLE IF NOT EXISTS ygg_race_tiers (
+                    uuid VARCHAR(36) NOT NULL,
+                    race_id VARCHAR(64) NOT NULL,
+                    tier INT NOT NULL DEFAULT 1,
+                    PRIMARY KEY (uuid, race_id)
+                )
+                """.trimIndent()
+            )
         }
     }
 }
