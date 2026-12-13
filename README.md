@@ -1,17 +1,17 @@
 # YggdrasilCore
 
-YggdrasilCore is a Norse-mythology Vanilla+ gameplay plugin for Paper (`1.26+`). It adds progression systems inspired by the Nine Realms while keeping everything playable on both Java and Bedrock without client mods.
+YggdrasilCore is a Vanilla+ gameplay plugin for Paper (1.26+) inspired by Norse mythology. It adds progression systems from the Nine Realms to survival Minecraft and works on both Java and Bedrock.
 
 ## Features
 
-### Bloodlines & Origins *(Available Now)*
+### Bloodlines & Origins 
 Players choose a Norse bloodline that shapes how they fight, explore, and progress:
 
 - **Standard Bloodlines:** 6 selectable origins (`Valkyrie-Sworn`, `Einjar-Born`, `Skald-Weaver`, `Fjord-Voyager`, `Yggdrasil-Verdant`, and `Vanaheim-Seer`), each with its own passives, minor trade-off, and active skill with aura particles.
 - **Legendary Bloodlines:** 5 rare admin-granted origins (`Allfather's Chosen`, `Thunder-Sworn`, `Trickster's Shadow`, `Helheim Sovereign`, and `Bifrost Warden`) featuring stronger stats, passive and active auras, and unique survival mechanics.
 - **Cross-Platform Menus:** Native UIs on both Java and Bedrock for picking a bloodline, rolling a random one, and checking stats with `/ygg profile`.
 - **Simple Skill Activation:** Trigger active abilities mid-combat with Double-Sneak or `/ygg skill`.
-- **Rebirth & Admin Controls:** Switch bloodlines using the **Draught of Yggdrasil Rebirth**, assign or reset player races, or temporarily seal standard bloodline powers during events without losing player data.
+- **Rebirth & Admin Controls:** Switch bloodlines using the **Draught of Yggdrasil Rebirth**, assign or reset player races, or temporarily seal standard bloodline powers during events.
 
 ### Upcoming Features
 - **Runic Blacksmithing:** Custom runes and weapon/armor forging.
