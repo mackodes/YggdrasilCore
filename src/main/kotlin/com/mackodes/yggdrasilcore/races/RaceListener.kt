@@ -2,7 +2,6 @@ package com.mackodes.yggdrasilcore.races
 
 import com.mackodes.yggdrasilcore.core.config.MessageService
 import com.mackodes.yggdrasilcore.core.hooks.HookRegistry
-import com.mackodes.yggdrasilcore.core.ui.MenuManager
 import io.papermc.paper.event.player.PlayerTradeEvent
 import org.bukkit.Material
 import org.bukkit.Particle
@@ -23,6 +22,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.entity.EntityPotionEffectEvent
+import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.event.player.PlayerFishEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.event.player.PlayerItemConsumeEvent
@@ -30,6 +30,7 @@ import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.event.player.PlayerRespawnEvent
 import org.bukkit.event.player.PlayerSwapHandItemsEvent
+import org.bukkit.event.player.PlayerToggleSneakEvent
 import org.bukkit.event.vehicle.VehicleMoveEvent
 import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.ItemStack
@@ -46,12 +47,15 @@ class RaceListener(
     private val registry: RaceRegistry,
     private val raceManager: RaceManager,
     private val skillService: RaceSkillService,
-    private val menuManager: MenuManager,
+    private val selectionUi: RaceSelectionUi,
     private val messages: MessageService,
     private val hooks: HookRegistry,
 ) : Listener {
     private val lightningDischargeCooldown = ConcurrentHashMap<UUID, Long>()
+    private val tempestShockCooldown = ConcurrentHashMap<UUID, Long>()
     private val boatBoostCooldown = ConcurrentHashMap<UUID, Long>()
+    private val lastSneakStartMs = ConcurrentHashMap<UUID, Long>()
+    private val promptedThisSession = ConcurrentHashMap.newKeySet<UUID>()
 
     @EventHandler(priority = EventPriority.NORMAL)
     fun onPlayerJoin(event: PlayerJoinEvent) {
@@ -59,18 +63,43 @@ class RaceListener(
         raceManager.applyBaseModifiers(player)
 
         val settings = registry.settings.firstJoin
-        if (settings.enabled && raceManager.getPlayerRaceId(player.uniqueId) == null) {
-            plugin.server.scheduler.runTaskLater(
-                plugin,
-                Runnable {
-                    if (!player.isOnline) return@Runnable
-                    if (raceManager.getPlayerRaceId(player.uniqueId) != null) return@Runnable
-                    menuManager.open(player, RaceSelectorMenu(registry, raceManager, messages, isRebirth = false))
-                    messages.send(player, "races.prompt-first-join")
-                },
-                settings.openDelayTicks,
-            )
+        if (settings.enabled && hooks.auth.isAuthenticated(player)) {
+            scheduleFirstJoinPrompt(player, settings.openDelayTicks, retriesRemaining = 2)
         }
+    }
+
+    fun onPlayerAuthenticated(player: Player) {
+        if (!registry.settings.firstJoin.enabled) return
+        scheduleFirstJoinPrompt(player, delayTicks = 10L, retriesRemaining = 2)
+    }
+
+    fun clearSessionState() {
+        promptedThisSession.clear()
+        lightningDischargeCooldown.clear()
+        tempestShockCooldown.clear()
+        boatBoostCooldown.clear()
+        lastSneakStartMs.clear()
+    }
+
+    private fun scheduleFirstJoinPrompt(player: Player, delayTicks: Long, retriesRemaining: Int) {
+        plugin.server.scheduler.runTaskLater(
+            plugin,
+            Runnable {
+                if (!player.isOnline || !hooks.auth.isAuthenticated(player)) return@Runnable
+                if (!raceManager.hasLoadedProfile(player.uniqueId)) {
+                    if (retriesRemaining > 0) {
+                        scheduleFirstJoinPrompt(player, 20L, retriesRemaining - 1)
+                    }
+                    return@Runnable
+                }
+                raceManager.applyBaseModifiers(player)
+                if (raceManager.getPlayerRaceId(player.uniqueId) != null) return@Runnable
+                if (!promptedThisSession.add(player.uniqueId)) return@Runnable
+                selectionUi.open(player, isRebirth = false)
+                messages.send(player, "races.prompt-first-join")
+            },
+            delayTicks,
+        )
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
@@ -91,21 +120,98 @@ class RaceListener(
         val uuid = event.player.uniqueId
         raceManager.clearTransientState(uuid)
         lightningDischargeCooldown.remove(uuid)
+        tempestShockCooldown.remove(uuid)
         boatBoostCooldown.remove(uuid)
+        lastSneakStartMs.remove(uuid)
+        promptedThisSession.remove(uuid)
+        skillService.clearAura(uuid)
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    fun onPlayerDeath(event: PlayerDeathEvent) {
+        skillService.clearAura(event.player.uniqueId)
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     fun onEntityDamageByEntity(event: EntityDamageByEntityEvent) {
         val attacker = resolvePlayerAttacker(event.damager)
         val isProjectile = event.damager is Projectile
+        val victim = event.entity as? Player
+        if (victim != null) {
+            val victimRace = raceManager.getEffectivePlayerRace(victim.uniqueId)
+            if (victimRace != null) {
+                if (victimRace.combat.dodgeChance > 0.0 &&
+                    ThreadLocalRandom.current().nextDouble() < victimRace.combat.dodgeChance
+                ) {
+                    event.isCancelled = true
+                    victim.world.spawnParticle(Particle.LARGE_SMOKE, victim.location.add(0.0, 1.0, 0.0), 8, 0.35, 0.4, 0.35, 0.02)
+                    victim.world.playSound(victim.location, Sound.ENTITY_ENDERMAN_TELEPORT, 0.45f, 1.6f)
+                    return
+                }
+                if (!isProjectile && victimRace.combat.meleeFragilityHealthDelta != 0.0) {
+                    raceManager.triggerMeleeFragility(victim.uniqueId, victimRace.combat.meleeFragilityDurationTicks)
+                }
+            }
+        }
 
         if (attacker != null) {
-            val race = raceManager.getPlayerRace(attacker.uniqueId)
+            val race = raceManager.getEffectivePlayerRace(attacker.uniqueId)
             if (race != null) {
                 val weaponKind = classifyWeapon(attacker, event.damager, isProjectile)
                 event.damage = RaceDamageCalculator.scaleOutgoingDamage(event.damage, race.combat, weaponKind)
 
+                if (race.skill.type == RaceActiveSkillType.VALKYRIE_ASCENT &&
+                    race.skill.bonusDamage > 0.0 &&
+                    skillService.isSkillActive(attacker.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT) &&
+                    weaponKind != AttackWeaponKind.MELEE_OTHER &&
+                    weaponKind != AttackWeaponKind.AXE_OR_MACE
+                ) {
+                    event.damage *= (1.0 + race.skill.bonusDamage)
+                }
+
+                if (race.skill.type == RaceActiveSkillType.TEMPEST_SURGE &&
+                    race.skill.bonusDamage > 0.0 &&
+                    skillService.isSkillActive(attacker.uniqueId, RaceActiveSkillType.TEMPEST_SURGE)
+                ) {
+                    val now = System.currentTimeMillis()
+                    val lastShock = tempestShockCooldown[attacker.uniqueId] ?: 0L
+                    if (now - lastShock >= 1000L) {
+                        tempestShockCooldown[attacker.uniqueId] = now
+                        event.damage += race.skill.bonusDamage
+                        event.entity.world.spawnParticle(
+                            Particle.ELECTRIC_SPARK,
+                            event.entity.location.add(0.0, 1.0, 0.0),
+                            4,
+                            0.25,
+                            0.3,
+                            0.25,
+                            0.02,
+                        )
+                    }
+                }
+
+                if (race.skill.type == RaceActiveSkillType.WRATH_OF_MIDGARD &&
+                    race.skill.bonusDamage > 0.0 &&
+                    !isProjectile &&
+                    skillService.isSkillActive(attacker.uniqueId, RaceActiveSkillType.WRATH_OF_MIDGARD)
+                ) {
+                    val now = System.currentTimeMillis()
+                    val lastShock = tempestShockCooldown[attacker.uniqueId] ?: 0L
+                    if (now - lastShock >= 1500L) {
+                        tempestShockCooldown[attacker.uniqueId] = now
+                        event.damage += race.skill.bonusDamage
+                        event.entity.world.strikeLightningEffect(event.entity.location)
+                    }
+                }
+
                 if (!isProjectile) {
+                    if (race.combat.meleeLifesteal > 0.0 && !attacker.isDead) {
+                        val maxHp = attacker.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
+                        val heal = (event.damage * race.combat.meleeLifesteal).coerceAtLeast(0.0)
+                        if (heal > 0.0) {
+                            attacker.health = (attacker.health + heal).coerceAtMost(maxHp)
+                        }
+                    }
                     if (race.combat.meleeFragilityHealthDelta != 0.0) {
                         raceManager.triggerMeleeFragility(attacker.uniqueId, race.combat.meleeFragilityDurationTicks)
                     }
@@ -113,20 +219,12 @@ class RaceListener(
                 }
             }
         }
-
-        val victim = event.entity as? Player
-        if (victim != null && !isProjectile) {
-            val victimRace = raceManager.getPlayerRace(victim.uniqueId)
-            if (victimRace != null && victimRace.combat.meleeFragilityHealthDelta != 0.0) {
-                raceManager.triggerMeleeFragility(victim.uniqueId, victimRace.combat.meleeFragilityDurationTicks)
-            }
-        }
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     fun onEntityDamage(event: EntityDamageEvent) {
         val player = event.entity as? Player ?: return
-        val race = raceManager.getPlayerRace(player.uniqueId) ?: return
+        val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
 
         val kind = classifyDamageCause(event)
         val inForest = kind == EnvironmentalDamageKind.FALL && isForestBiome(player.location.block.biome.key.key)
@@ -140,7 +238,7 @@ class RaceListener(
             stormWardActive = stormWard,
         )
 
-        if (scaled <= 0.0 && kind == EnvironmentalDamageKind.FREEZE_WITHER_POISON) {
+        if (scaled <= 0.0 && (kind == EnvironmentalDamageKind.FREEZE_WITHER_POISON || kind == EnvironmentalDamageKind.FIRE_OR_LAVA || kind == EnvironmentalDamageKind.LIGHTNING)) {
             event.isCancelled = true
             return
         }
@@ -165,10 +263,40 @@ class RaceListener(
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    fun onLethalDamage(event: EntityDamageEvent) {
+        val player = event.entity as? Player ?: return
+        if (event.cause == EntityDamageEvent.DamageCause.VOID || event.cause == EntityDamageEvent.DamageCause.KILL) {
+            return
+        }
+        if (player.health - event.finalDamage > 0.0) return
+
+        val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
+        if (!raceManager.tryConsumeUndying(player.uniqueId, race)) return
+
+        event.isCancelled = true
+        val maxHp = player.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
+        player.health = race.combat.undyingHealAmount.coerceIn(2.0, maxHp)
+        player.fireTicks = 0
+
+        val ticks = race.combat.undyingInvulnTicks.coerceAtLeast(40)
+        player.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, ticks, 2, true, true, true))
+        player.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, ticks, 2, true, true, true))
+        player.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, ticks + 60, 3, true, true, true))
+
+        player.world.playSound(player.location, Sound.ITEM_TOTEM_USE, 0.85f, 1.0f)
+        skillService.triggerUndyingBurst(player, race)
+        messages.send(
+            player,
+            "races.undying-triggered",
+            MessageService.placeholder("race", race.displayName.replace(Regex("<[^>]+>"), "").ifBlank { race.id }),
+        )
+    }
+
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     fun onPotionEffect(event: EntityPotionEffectEvent) {
         val player = event.entity as? Player ?: return
-        val race = raceManager.getPlayerRace(player.uniqueId) ?: return
+        val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
         if (!race.combat.immuneFreezeWitherPoison) return
         val type = event.newEffect?.type ?: return
         if (type == PotionEffectType.WITHER || type == PotionEffectType.POISON) {
@@ -179,7 +307,7 @@ class RaceListener(
     @EventHandler(priority = EventPriority.NORMAL)
     fun onEntityDeath(event: EntityDeathEvent) {
         val killer = event.entity.killer ?: return
-        val race = raceManager.getPlayerRace(killer.uniqueId) ?: return
+        val race = raceManager.getEffectivePlayerRace(killer.uniqueId) ?: return
 
         if (race.utility.combatXpBonus > 0.0 && event.droppedExp > 0) {
             event.droppedExp = (event.droppedExp * (1.0 + race.utility.combatXpBonus)).toInt().coerceAtLeast(1)
@@ -209,7 +337,7 @@ class RaceListener(
     fun onPlayerFish(event: PlayerFishEvent) {
         if (event.state != PlayerFishEvent.State.CAUGHT_FISH) return
         val player = event.player
-        val race = raceManager.getPlayerRace(player.uniqueId) ?: return
+        val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
         val chance = race.utility.fishingBonusChance
         if (chance <= 0.0 || ThreadLocalRandom.current().nextDouble() >= chance) return
 
@@ -229,7 +357,7 @@ class RaceListener(
         val boat = event.vehicle as? Boat ?: return
         if (!boat.isInWater) return
         val driver = boat.passengers.firstOrNull() as? Player ?: return
-        val race = raceManager.getPlayerRace(driver.uniqueId) ?: return
+        val race = raceManager.getEffectivePlayerRace(driver.uniqueId) ?: return
         val bonus = race.utility.boatSpeedMultiplier
         if (bonus <= 0.0) return
 
@@ -252,7 +380,7 @@ class RaceListener(
     fun onBlockBreak(event: BlockBreakEvent) {
         if (!event.isDropItems) return
         val player = event.player
-        val race = raceManager.getPlayerRace(player.uniqueId) ?: return
+        val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
         val block = event.block
         val type = block.type
 
@@ -280,7 +408,7 @@ class RaceListener(
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     fun onPlayerTrade(event: PlayerTradeEvent) {
         val player = event.player
-        val race = raceManager.getPlayerRace(player.uniqueId) ?: return
+        val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
         val payoutBonus = race.utility.tradePayoutBonus
         if (payoutBonus <= 0.0) return
 
@@ -296,7 +424,7 @@ class RaceListener(
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     fun onEnchantItem(event: EnchantItemEvent) {
         val player = event.enchanter
-        val race = raceManager.getPlayerRace(player.uniqueId) ?: return
+        val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
         val bonus = race.utility.enchantingEfficiencyBonus
         if (bonus <= 0.0) return
 
@@ -316,9 +444,29 @@ class RaceListener(
         }
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onToggleSneak(event: PlayerToggleSneakEvent) {
+        if (!event.isSneaking) return
+        val skillSettings = registry.settings.activeSkill
+        if (!skillSettings.doubleSneakTrigger) return
+
+        val player = event.player
+        val race = raceManager.getPlayerRace(player.uniqueId) ?: return
+        if (race.skill.type == RaceActiveSkillType.NONE) return
+
+        val now = System.currentTimeMillis()
+        val previous = lastSneakStartMs[player.uniqueId]
+        if (previous != null && (now - previous) <= skillSettings.doubleSneakWindowMs) {
+            lastSneakStartMs.remove(player.uniqueId)
+            skillService.trigger(player)
+        } else {
+            lastSneakStartMs[player.uniqueId] = now
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     fun onSwapHand(event: PlayerSwapHandItemsEvent) {
-        if (!registry.settings.sneakSwapTrigger) return
+        if (!registry.settings.activeSkill.sneakSwapTrigger) return
         val player = event.player
         if (!player.isSneaking) return
         val race = raceManager.getPlayerRace(player.uniqueId) ?: return
@@ -336,14 +484,14 @@ class RaceListener(
         if (!raceManager.isRebirthDraught(item)) return
 
         event.isCancelled = true
-        menuManager.open(event.player, RaceSelectorMenu(registry, raceManager, messages, isRebirth = true))
+        selectionUi.open(event.player, isRebirth = true)
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     fun onConsumeRebirth(event: PlayerItemConsumeEvent) {
         if (!raceManager.isRebirthDraught(event.item)) return
         event.isCancelled = true
-        menuManager.open(event.player, RaceSelectorMenu(registry, raceManager, messages, isRebirth = true))
+        selectionUi.open(event.player, isRebirth = true)
     }
 
     private fun applyMeleeOnHitEffects(attacker: Player, target: LivingEntity?, race: RaceDefinition) {

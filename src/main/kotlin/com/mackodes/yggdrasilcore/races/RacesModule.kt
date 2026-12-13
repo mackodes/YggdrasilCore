@@ -14,6 +14,7 @@ class RacesModule(
 
     val registry = RaceRegistry(plugin.configManager, plugin.logger)
     val manager = RaceManager(
+        configManager = plugin.configManager,
         registry = registry,
         profileCache = plugin.profileCache,
         keys = plugin.keys,
@@ -31,13 +32,24 @@ class RacesModule(
         hooks = plugin.hooks,
     )
 
+    val selectionUi = RaceSelectionUi(
+        plugin = plugin,
+        registry = registry,
+        raceManager = manager,
+        profileSections = plugin.profileSections,
+        itemModelProvider = plugin.itemModelProvider,
+        menuManager = plugin.menuManager,
+        messages = plugin.messages,
+        hooks = plugin.hooks,
+    )
+
     private val auraTask = RaceAuraTask(plugin, manager, skillService)
     private val listener = RaceListener(
         plugin = plugin,
         registry = registry,
         raceManager = manager,
         skillService = skillService,
-        menuManager = plugin.menuManager,
+        selectionUi = selectionUi,
         messages = plugin.messages,
         hooks = plugin.hooks,
     )
@@ -45,14 +57,18 @@ class RacesModule(
         registry = registry,
         raceManager = manager,
         skillService = skillService,
-        menuManager = plugin.menuManager,
+        selectionUi = selectionUi,
         messages = plugin.messages,
     )
 
     override fun enable() {
         registry.reload()
         manager.start()
+        plugin.hooks.auth.registerAuthCallback { player ->
+            listener.onPlayerAuthenticated(player)
+        }
         plugin.server.pluginManager.registerEvents(listener, plugin)
+        skillService.start()
         auraTask.start()
         plugin.server.onlinePlayers.forEach { manager.applyBaseModifiers(it) }
     }
@@ -64,8 +80,9 @@ class RacesModule(
 
     override fun disable() {
         auraTask.stop()
+        skillService.stop()
         HandlerList.unregisterAll(listener)
-        skillService.cleanupAll()
+        listener.clearSessionState()
         manager.stop(plugin.server.onlinePlayers)
     }
 

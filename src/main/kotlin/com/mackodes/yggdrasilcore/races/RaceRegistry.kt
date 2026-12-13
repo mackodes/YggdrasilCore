@@ -6,6 +6,7 @@ import org.bukkit.Material
 import org.bukkit.configuration.ConfigurationSection
 import org.bukkit.configuration.file.YamlConfiguration
 import java.util.logging.Logger
+import kotlin.random.Random
 
 class RaceRegistry(
     private val configManager: ConfigManager,
@@ -42,22 +43,38 @@ class RaceRegistry(
 
     fun all(): List<RaceDefinition> = definitions.values.toList()
 
-    fun selectable(): List<RaceDefinition> = definitions.values.filter { it.selectable }
+    fun selectable(): List<RaceDefinition> = definitions.values.filter { it.selectable && !it.legendary }
+
+    fun randomSelectable(random: Random = Random.Default): RaceDefinition? {
+        val pool = selectable()
+        if (pool.isEmpty()) return null
+        return pool[random.nextInt(pool.size)]
+    }
 
     private fun parseSettings(yaml: YamlConfiguration): RaceSettings {
         val firstJoinSection = yaml.getConfigurationSection("settings.first-join")
+        val uiSection = yaml.getConfigurationSection("settings.ui")
         val rebirthSection = yaml.getConfigurationSection("settings.rebirth")
+        val activeSkillSection = yaml.getConfigurationSection("settings.active-skill")
         val itemSection = rebirthSection?.getConfigurationSection("item")
 
         val itemMaterial = Material.matchMaterial(itemSection?.getString("material") ?: "POTION")
             ?: Material.POTION
         val customModelData = itemSection?.getInt("custom-model-data", 0)?.takeIf { it > 0 }
+        val rawUiMode = uiSection?.getString("mode")?.uppercase() ?: "NATIVE"
+        val uiMode = runCatching { RaceUiMode.valueOf(rawUiMode) }.getOrElse { RaceUiMode.NATIVE }
 
         return RaceSettings(
             firstJoin = FirstJoinSettings(
                 enabled = firstJoinSection?.getBoolean("enabled", true) ?: true,
                 openDelayTicks = (firstJoinSection?.getLong("open-delay-ticks", 40L) ?: 40L).coerceAtLeast(1L),
-                allowCloseWithoutChoosing = firstJoinSection?.getBoolean("allow-close-without-choosing", true) ?: true,
+                assignRandomOnDismiss = firstJoinSection?.getBoolean("assign-random-on-dismiss", true) ?: true,
+            ),
+            ui = RaceUiSettings(
+                mode = uiMode,
+                columns = (uiSection?.getInt("columns", 2) ?: 2).coerceIn(1, 3),
+                randomGlyph = uiSection?.getString("random-glyph") ?: "",
+                randomBedrockIcon = uiSection?.getString("random-bedrock-icon") ?: "textures/items/ender_eye.png",
             ),
             rebirth = RebirthSettings(
                 cooldownSeconds = (rebirthSection?.getLong("cooldown-seconds", 86400L) ?: 86400L).coerceAtLeast(0L),
@@ -74,7 +91,12 @@ class RaceRegistry(
                     ),
                 ),
             ),
-            sneakSwapTrigger = yaml.getBoolean("settings.active-skill.sneak-swap-trigger", true),
+            activeSkill = ActiveSkillTriggerSettings(
+                doubleSneakTrigger = activeSkillSection?.getBoolean("double-sneak-trigger", true) ?: true,
+                doubleSneakWindowMs = (activeSkillSection?.getLong("double-sneak-window-ms", 400L) ?: 400L)
+                    .coerceIn(150L, 1500L),
+                sneakSwapTrigger = activeSkillSection?.getBoolean("sneak-swap-trigger", false) ?: false,
+            ),
         )
     }
 
@@ -91,11 +113,15 @@ class RaceRegistry(
         val skill = section.getConfigurationSection("skill")
 
         val skillTypeName = skill?.getString("type")?.uppercase() ?: "NONE"
-        val skillType = runCatching { RaceActiveSkillType.valueOf(skillTypeName) }
-            .getOrElse {
-                logger.warning("Unknown skill type '$skillTypeName' for race '$id', defaulting to NONE.")
-                RaceActiveSkillType.NONE
-            }
+        val skillType = when (skillTypeName) {
+            "SONG_OF_RENEWAL" -> RaceActiveSkillType.HYMN_OF_RENEWAL
+            "FORESIGHT_PULSE" -> RaceActiveSkillType.SEER_REFLEX
+            else -> runCatching { RaceActiveSkillType.valueOf(skillTypeName) }
+                .getOrElse {
+                    logger.warning("Unknown skill type '$skillTypeName' for race '$id', defaulting to NONE.")
+                    RaceActiveSkillType.NONE
+                }
+        }
 
         val forestFall = if (combat?.contains("forest-fall-damage-multiplier") == true) {
             combat.getDouble("forest-fall-damage-multiplier")
@@ -112,6 +138,10 @@ class RaceRegistry(
             selectable = section.getBoolean("selectable", true),
             legendary = section.getBoolean("legendary", false),
             icon = icon,
+            iconModel = section.getString("icon-model")?.takeIf { it.isNotBlank() },
+            iconGlyph = section.getString("icon-glyph") ?: "",
+            bedrockIcon = section.getString("bedrock-icon")?.takeIf { it.isNotBlank() },
+            passiveAuraColorHex = section.getString("passive-aura-color")?.takeIf { it.isNotBlank() },
             menuSlot = menuSlot,
             lore = section.getStringList("lore"),
             attributes = RaceAttributeConfig(
@@ -141,6 +171,13 @@ class RaceRegistry(
                 lightningDischargeCooldownMs = combat?.getLong("lightning-discharge-cooldown-ms", 5000L) ?: 5000L,
                 lightningDischargeDamage = combat?.getDouble("lightning-discharge-damage", 0.0) ?: 0.0,
                 immuneFreezeWitherPoison = combat?.getBoolean("immune-freeze-wither-poison", false) ?: false,
+                immuneFire = combat?.getBoolean("immune-fire", false) ?: false,
+                allDamageReduction = (combat?.getDouble("all-damage-reduction", 0.0) ?: 0.0).coerceIn(0.0, 0.85),
+                dodgeChance = (combat?.getDouble("dodge-chance", 0.0) ?: 0.0).coerceIn(0.0, 0.75),
+                meleeLifesteal = (combat?.getDouble("melee-lifesteal", 0.0) ?: 0.0).coerceIn(0.0, 1.0),
+                undyingCooldownSeconds = (combat?.getLong("undying-cooldown-seconds", 0L) ?: 0L).coerceAtLeast(0L),
+                undyingHealAmount = (combat?.getDouble("undying-heal-amount", 8.0) ?: 8.0).coerceAtLeast(1.0),
+                undyingInvulnTicks = (combat?.getInt("undying-invuln-ticks", 100) ?: 100).coerceAtLeast(0),
                 soulDrainHeal = combat?.getDouble("soul-drain-heal", 0.0) ?: 0.0,
                 frostAuraSlowTicks = combat?.getInt("frost-aura-slow-ticks", 0) ?: 0,
                 frostAuraFreezeTicks = combat?.getInt("frost-aura-freeze-ticks", 0) ?: 0,
@@ -166,6 +203,9 @@ class RaceRegistry(
                 cooldownSeconds = (skill?.getLong("cooldown-seconds", 30L) ?: 30L).coerceAtLeast(0L),
                 radius = (skill?.getDouble("radius", 12.0) ?: 12.0).coerceAtLeast(1.0),
                 durationTicks = (skill?.getInt("duration-ticks", 100) ?: 100).coerceAtLeast(1),
+                auraColorHex = skill?.getString("aura-color")?.takeIf { it.isNotBlank() } ?: "#FFFFFF",
+                instantHeal = (skill?.getDouble("instant-heal", 0.0) ?: 0.0).coerceAtLeast(0.0),
+                bonusDamage = (skill?.getDouble("bonus-damage", 0.0) ?: 0.0).coerceAtLeast(0.0),
             ),
         )
     }

@@ -1,5 +1,6 @@
 package com.mackodes.yggdrasilcore.races
 
+import com.mackodes.yggdrasilcore.core.config.ConfigManager
 import com.mackodes.yggdrasilcore.core.config.DataItemBuilder
 import com.mackodes.yggdrasilcore.core.config.MessageService
 import com.mackodes.yggdrasilcore.core.config.PluginKeys
@@ -10,15 +11,18 @@ import com.mackodes.yggdrasilcore.core.module.BonusModifierService
 import com.mackodes.yggdrasilcore.core.module.BonusType
 import com.mackodes.yggdrasilcore.core.module.ItemGrantRegistry
 import org.bukkit.NamespacedKey
+import org.bukkit.Sound
 import org.bukkit.attribute.Attribute
 import org.bukkit.attribute.AttributeModifier
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
+import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 class RaceManager(
+    private val configManager: ConfigManager,
     private val registry: RaceRegistry,
     private val profileCache: PlayerProfileCache,
     private val keys: PluginKeys,
@@ -40,7 +44,7 @@ class RaceManager(
 
     fun start() {
         bonusService.registerProvider(BONUS_SOURCE) { playerId, type ->
-            val race = getPlayerRace(playerId) ?: return@registerProvider 0.0
+            val race = getEffectivePlayerRace(playerId) ?: return@registerProvider 0.0
             when (type) {
                 BonusType.RUNE_POTENCY -> race.utility.runePotencyBonus
                 BonusType.VAULT_LUCK -> race.utility.vaultLuckBonus
@@ -63,6 +67,7 @@ class RaceManager(
                 "name" -> race?.displayName ?: "Unchosen"
                 "subtitle" -> race?.subtitle ?: ""
                 "legendary" -> (race?.legendary == true).toString()
+                "suppressed" -> isSuppressed(uuid).toString()
                 else -> null
             }
         }
@@ -77,12 +82,96 @@ class RaceManager(
         stormWardUntil.clear()
     }
 
+    fun hasLoadedProfile(playerId: UUID): Boolean =
+        profileCache.get(playerId) != null
+
     fun getPlayerRaceId(playerId: UUID): String? =
         profileCache.get(playerId)?.raceId
 
     fun getPlayerRace(playerId: UUID): RaceDefinition? {
         val id = getPlayerRaceId(playerId) ?: return null
         return registry.get(id)
+    }
+
+    fun isGlobalStandardSuppressed(): Boolean =
+        configManager.coreConfig().getBoolean("races.standard-suppressed", false)
+
+    fun isSuppressed(playerId: UUID): Boolean {
+        val race = getPlayerRace(playerId) ?: return false
+        if (race.legendary) return false
+        return isGlobalStandardSuppressed() || (profileCache.get(playerId)?.raceSuppressed == true)
+    }
+
+    fun getEffectivePlayerRace(playerId: UUID): RaceDefinition? {
+        if (isSuppressed(playerId)) return null
+        return getPlayerRace(playerId)
+    }
+
+    fun togglePlayerSuppression(target: Player): Boolean {
+        var newState = false
+        profileCache.update(target.uniqueId) { profile ->
+            newState = !profile.raceSuppressed
+            profile.raceSuppressed = newState
+        }
+        meleeFragilityUntil.remove(target.uniqueId)
+        stormWardUntil.remove(target.uniqueId)
+        applyBaseModifiers(target)
+        return isSuppressed(target.uniqueId)
+    }
+
+    fun toggleGlobalStandardSuppression(onlinePlayers: Iterable<Player>): Boolean {
+        val next = !isGlobalStandardSuppressed()
+        configManager.coreConfig().set("races.standard-suppressed", next)
+        configManager.save(ConfigManager.CORE_CONFIG)
+        onlinePlayers.forEach { player ->
+            meleeFragilityUntil.remove(player.uniqueId)
+            stormWardUntil.remove(player.uniqueId)
+            applyBaseModifiers(player)
+        }
+        return next
+    }
+
+    fun announceBloodlineAcquired(
+        player: Player,
+        race: RaceDefinition,
+        subtitleKey: String = "races.acquired-subtitle",
+    ) {
+        val plainName = race.displayName.replace(Regex("<[^>]+>"), "").ifBlank { race.id }
+        val plainSub = race.subtitle.replace(Regex("<[^>]+>"), "")
+        messages.title(
+            player,
+            messages.raw("races.acquired-title"),
+            messages.raw(subtitleKey),
+            fadeIn = Duration.ofMillis(300),
+            stay = Duration.ofMillis(2600),
+            fadeOut = Duration.ofMillis(600),
+            MessageService.placeholder("race", plainName),
+            MessageService.placeholder("subtitle", plainSub),
+        )
+        player.playSound(player.location, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.05f)
+        player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 0.75f, 1.2f)
+    }
+
+    fun announceNornsDecree(player: Player, sealed: Boolean) {
+        if (sealed) {
+            messages.title(
+                player,
+                messages.raw("races.norns-sealed-title"),
+                messages.raw("races.norns-sealed-subtitle"),
+            )
+            messages.send(player, "races.norns-sealed-chat")
+            player.playSound(player.location, Sound.BLOCK_END_PORTAL_SPAWN, 0.7f, 0.65f)
+            player.playSound(player.location, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.45f, 0.7f)
+        } else {
+            messages.title(
+                player,
+                messages.raw("races.norns-unsealed-title"),
+                messages.raw("races.norns-unsealed-subtitle"),
+            )
+            messages.send(player, "races.norns-unsealed-chat")
+            player.playSound(player.location, Sound.BLOCK_BEACON_ACTIVATE, 0.85f, 1.15f)
+            player.playSound(player.location, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.2f)
+        }
     }
 
     fun assignRace(player: Player, raceId: String, recordChangeTimestamp: Boolean = true): RaceDefinition? {
@@ -95,13 +184,14 @@ class RaceManager(
         }
         meleeFragilityUntil.remove(player.uniqueId)
         stormWardUntil.remove(player.uniqueId)
-        applyBaseModifiers(player, definition)
+        applyBaseModifiers(player)
         return definition
     }
 
     fun resetRace(player: Player) {
         profileCache.update(player.uniqueId) { profile ->
             profile.raceId = null
+            profile.raceSuppressed = false
         }
         meleeFragilityUntil.remove(player.uniqueId)
         stormWardUntil.remove(player.uniqueId)
@@ -113,7 +203,7 @@ class RaceManager(
         stormWardUntil.remove(playerId)
     }
 
-    fun applyBaseModifiers(player: Player, race: RaceDefinition? = getPlayerRace(player.uniqueId)) {
+    fun applyBaseModifiers(player: Player, race: RaceDefinition? = getEffectivePlayerRace(player.uniqueId)) {
         clearBaseModifiers(player)
         if (race == null) {
             clearConditionalModifiers(player)
@@ -161,6 +251,19 @@ class RaceManager(
 
     fun isStormWardActive(playerId: UUID): Boolean =
         (stormWardUntil[playerId] ?: 0L) > System.currentTimeMillis()
+
+    fun tryConsumeUndying(playerId: UUID, race: RaceDefinition): Boolean {
+        val cooldownSeconds = race.combat.undyingCooldownSeconds
+        if (cooldownSeconds <= 0L) return false
+        val key = "race_undying:${race.id}"
+        val now = System.currentTimeMillis()
+        val profile = profileCache.getOrCreate(playerId)
+        if (profile.getCooldownExpiry(key) > now) return false
+        profileCache.update(playerId) {
+            it.setCooldownExpiry(key, now + (cooldownSeconds * 1000L))
+        }
+        return true
+    }
 
     fun remainingRebirthCooldownSeconds(playerId: UUID): Long {
         val cooldown = registry.settings.rebirth.cooldownSeconds

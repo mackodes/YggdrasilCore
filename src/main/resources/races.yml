@@ -2,7 +2,12 @@ settings:
   first-join:
     enabled: true
     open-delay-ticks: 40
-    allow-close-without-choosing: true
+    assign-random-on-dismiss: true
+  ui:
+    mode: native
+    columns: 2
+    random-glyph: ""
+    random-bedrock-icon: "textures/items/ender_eye.png"
   rebirth:
     cooldown-seconds: 86400
     allow-change-from-legendary: false
@@ -16,7 +21,9 @@ settings:
       custom-model-data: 1001
       glint: true
   active-skill:
-    sneak-swap-trigger: true
+    double-sneak-trigger: true
+    double-sneak-window-ms: 400
+    sneak-swap-trigger: false
 
 races:
   valkyrie_sworn:
@@ -25,13 +32,16 @@ races:
     selectable: true
     legendary: false
     icon: TRIDENT
+    icon-model: ""
+    icon-glyph: ""
+    bedrock-icon: "textures/items/trident.png"
     menu-slot: 10
     lore:
-      - "<gold>Core Buffs:</gold>"
-      - "  <green>• +10% movement speed</green>"
-      - "  <green>• +10% projectile & spear/trident damage</green>"
-      - "<aqua>Utility Perk:</aqua>"
+      - "<gold>Passives:</gold>"
+      - "  <green>• +10% movement speed & +10% projectile/spear/trident damage</green>"
       - "  <green>• -35% fall damage & upward wind-gust on landing</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• Valkyrie's Ascent (10s / 45s CD): Wind launch, Speed II, Jump II, Slow Falling & +15% ranged/spear dmg</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -1 max heart (18 HP) in close melee</red>"
     attributes:
@@ -60,7 +70,11 @@ races:
       ore-fortune-bonus: 0.0
       crop-yield-bonus: 0.0
     skill:
-      type: NONE
+      type: VALKYRIE_ASCENT
+      cooldown-seconds: 45
+      duration-ticks: 200
+      aura-color: "#55FFFF"
+      bonus-damage: 0.15
 
   einjar_born:
     display-name: "<red><bold>Einjar-Born</bold></red>"
@@ -68,13 +82,16 @@ races:
     selectable: true
     legendary: false
     icon: IRON_AXE
+    icon-model: ""
+    icon-glyph: ""
+    bedrock-icon: "textures/items/iron_axe.png"
     menu-slot: 11
     lore:
-      - "<gold>Core Buffs:</gold>"
-      - "  <green>• +1 max heart (22 HP)</green>"
-      - "  <green>• +10% melee & axe/mace damage</green>"
-      - "<aqua>Utility Perk:</aqua>"
-      - "  <green>• +15% combat XP & post-kill speed burst</green>"
+      - "<gold>Passives:</gold>"
+      - "  <green>• +1 max heart (22 HP) & +10% melee/axe/mace damage</green>"
+      - "  <green>• +15% combat XP & post-kill Speed I burst</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• Berserker's Fury (12s / 55s CD): Strength I, Resistance I, Speed I & +2 Absorption hearts</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• +10% fire & lava burn damage</red>"
     attributes:
@@ -101,7 +118,10 @@ races:
       ore-fortune-bonus: 0.0
       crop-yield-bonus: 0.0
     skill:
-      type: NONE
+      type: BERSERKER_FURY
+      cooldown-seconds: 55
+      duration-ticks: 240
+      aura-color: "#FF4444"
 
   skald_weaver:
     display-name: "<light_purple><bold>Skald-Weaver</bold></light_purple>"
@@ -109,13 +129,15 @@ races:
     selectable: true
     legendary: false
     icon: ENCHANTED_BOOK
+    icon-model: ""
+    icon-glyph: ""
+    bedrock-icon: "textures/items/book_enchanted.png"
     menu-slot: 12
     lore:
-      - "<gold>Core Buffs:</gold>"
-      - "  <green>• +15% rune etching potency</green>"
-      - "  <green>• +10% enchanting efficiency</green>"
-      - "<aqua>Active Skill (Sneak + Swap-Hand / /ygg skill):</aqua>"
-      - "  <green>• Song of Renewal: Regen I & Speed I to nearby allies</green>"
+      - "<gold>Passives:</gold>"
+      - "  <green>• +15% rune etching potency & +10% enchanting efficiency</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• Hymn of Renewal (12s / 50s CD): Self Regen II, Speed I & +2 Absorption hearts</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -1 max heart (18 HP) when solo (>16 blocks from allies)</red>"
     attributes:
@@ -142,10 +164,10 @@ races:
       ore-fortune-bonus: 0.0
       crop-yield-bonus: 0.0
     skill:
-      type: SONG_OF_RENEWAL
-      cooldown-seconds: 35
-      radius: 12.0
-      duration-ticks: 160
+      type: HYMN_OF_RENEWAL
+      cooldown-seconds: 50
+      duration-ticks: 240
+      aura-color: "#D870FF"
 
   fjord_voyager:
     display-name: "<blue><bold>Fjord-Voyager</bold></blue>"
@@ -153,13 +175,16 @@ races:
     selectable: true
     legendary: false
     icon: OAK_BOAT
+    icon-model: ""
+    icon-glyph: ""
+    bedrock-icon: "textures/items/boat_oak.png"
     menu-slot: 14
     lore:
-      - "<gold>Core Buffs:</gold>"
-      - "  <green>• +15% water & boat speed</green>"
-      - "  <green>• +15% lightning & storm resistance</green>"
-      - "<aqua>Utility Perk:</aqua>"
+      - "<gold>Passives:</gold>"
+      - "  <green>• +15% water/boat speed & -15% lightning/storm damage</green>"
       - "  <green>• Dolphin's Grace in water & +15% fishing catch bonus</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• Tempest Surge (12s / 50s CD): Speed II, Resistance I, Conduit Power & +2 shock dmg on hit</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -5% sprint speed on dry desert/badlands sand</red>"
     attributes:
@@ -188,7 +213,11 @@ races:
       fishing-bonus-chance: 0.15
       sand-speed-penalty: -0.05
     skill:
-      type: NONE
+      type: TEMPEST_SURGE
+      cooldown-seconds: 50
+      duration-ticks: 240
+      aura-color: "#38BDF8"
+      bonus-damage: 2.0
 
   yggdrasil_verdant:
     display-name: "<green><bold>Yggdrasil-Verdant</bold></green>"
@@ -196,13 +225,16 @@ races:
     selectable: true
     legendary: false
     icon: OAK_SAPLING
+    icon-model: ""
+    icon-glyph: ""
+    bedrock-icon: "textures/items/sapling_oak.png"
     menu-slot: 15
     lore:
-      - "<gold>Core Buffs:</gold>"
-      - "  <green>• +15% crop, sapling & nature yields</green>"
-      - "  <green>• -25% fall damage in forest/taiga/grove biomes</green>"
-      - "<aqua>Utility Perk:</aqua>"
+      - "<gold>Passives:</gold>"
+      - "  <green>• +15% crop/sapling yield & -25% forest/taiga/grove fall damage</green>"
       - "  <green>• Nature's Mend: gentle regen near trees/flowers in daylight</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• World-Tree's Embrace (14s / 55s CD): Instant +2 hearts heal, Regen I, Resistance I & Fire Resistance</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• +10% fire & flame damage</red>"
     attributes:
@@ -231,7 +263,11 @@ races:
       flora-regen-interval-ticks: 80
       flora-regen-amount: 1.0
     skill:
-      type: NONE
+      type: WORLD_TREE_EMBRACE
+      cooldown-seconds: 55
+      duration-ticks: 280
+      aura-color: "#4ADE80"
+      instant-heal: 4.0
 
   vanaheim_seer:
     display-name: "<gold><bold>Vanaheim-Seer</bold></gold>"
@@ -239,13 +275,15 @@ races:
     selectable: true
     legendary: false
     icon: SPYGLASS
+    icon-model: ""
+    icon-glyph: ""
+    bedrock-icon: "textures/items/spyglass.png"
     menu-slot: 16
     lore:
-      - "<gold>Core Buffs:</gold>"
-      - "  <green>• +15% trade & economy payout</green>"
-      - "  <green>• +10% bonus roll on vault chests & ores</green>"
-      - "<aqua>Active Skill (Sneak + Swap-Hand / /ygg skill):</aqua>"
-      - "  <green>• Foresight Pulse: highlights nearby entities</green>"
+      - "<gold>Passives:</gold>"
+      - "  <green>• +15% trade/economy payout & +10% vault luck & ore drops</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• Seer's Reflex (12s / 50s CD): Reveals nearby targets, Speed II, Haste II & +2 Absorption hearts</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -5% raw melee strike damage</red>"
     attributes:
@@ -270,10 +308,11 @@ races:
       ore-fortune-bonus: 0.10
       crop-yield-bonus: 0.0
     skill:
-      type: FORESIGHT_PULSE
-      cooldown-seconds: 30
+      type: SEER_REFLEX
+      cooldown-seconds: 50
       radius: 28.0
-      duration-ticks: 120
+      duration-ticks: 240
+      aura-color: "#FACC15"
 
   allfathers_chosen:
     display-name: "<dark_aqua><bold>Allfather's Chosen</bold></dark_aqua>"
@@ -281,36 +320,45 @@ races:
     selectable: false
     legendary: true
     icon: NETHER_STAR
+    passive-aura-color: "#38BDF8"
     lore:
-      - "<gold>Mythic Lineage:</gold>"
-      - "  <green>• +2 max hearts, +20% XP & rune mastery</green>"
-      - "  <green>• Active Skill: Sight Reveal & Storm Ward</green>"
+      - "<gold>Mythic Passives:</gold>"
+      - "  <green>• +6 hearts (32 HP), +15% speed, +25% spear/trident & +20% proj dmg</green>"
+      - "  <green>• 15% damage reduction, -70% lightning, +35% XP/rune/enchanting</green>"
+      - "  <green>• Wyrd's Favor: cheats death once per 60s</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• Allfather's Decree (15s / 30s CD): 48b reveal, Strength II, Resistance II, Regen II & Absorption III</green>"
     attributes:
-      max-health-delta: 4.0
-      movement-speed-multiplier: 0.05
-      knockback-resistance: 0.0
+      max-health-delta: 12.0
+      movement-speed-multiplier: 0.15
+      knockback-resistance: 0.30
       water-movement-efficiency: 0.0
     combat:
-      melee-damage-multiplier: 0.05
+      melee-damage-multiplier: 0.15
       axe-mace-damage-multiplier: 0.0
-      projectile-damage-multiplier: 0.10
-      spear-trident-damage-multiplier: 0.15
-      fall-damage-multiplier: 0.85
-      fire-damage-multiplier: 1.0
-      lightning-damage-multiplier: 0.70
+      projectile-damage-multiplier: 0.20
+      spear-trident-damage-multiplier: 0.25
+      fall-damage-multiplier: 0.60
+      fire-damage-multiplier: 0.85
+      lightning-damage-multiplier: 0.30
+      all-damage-reduction: 0.15
+      undying-cooldown-seconds: 60
+      undying-heal-amount: 10.0
+      undying-invuln-ticks: 100
     utility:
-      combat-xp-bonus: 0.20
-      rune-potency-bonus: 0.20
-      enchanting-efficiency-bonus: 0.20
-      trade-payout-bonus: 0.0
-      vault-luck-bonus: 0.05
-      ore-fortune-bonus: 0.0
+      combat-xp-bonus: 0.35
+      rune-potency-bonus: 0.35
+      enchanting-efficiency-bonus: 0.35
+      trade-payout-bonus: 0.15
+      vault-luck-bonus: 0.15
+      ore-fortune-bonus: 0.10
       crop-yield-bonus: 0.0
     skill:
       type: ALLFATHER_SIGHT_WARD
       cooldown-seconds: 30
-      radius: 36.0
-      duration-ticks: 160
+      radius: 48.0
+      duration-ticks: 300
+      aura-color: "#38BDF8"
 
   thunder_sworn:
     display-name: "<yellow><bold>Thunder-Sworn</bold></yellow>"
@@ -318,26 +366,34 @@ races:
     selectable: false
     legendary: true
     icon: MACE
+    passive-aura-color: "#FACC15"
     lore:
-      - "<gold>Mythic Lineage:</gold>"
-      - "  <green>• +2 max hearts, +20% melee/mace/axe impact</green>"
-      - "  <green>• Strong knockback resistance & heavy-hit lightning</green>"
+      - "<gold>Mythic Passives:</gold>"
+      - "  <green>• +8 hearts (36 HP), 80% KB resist, +30% melee & +30% axe/mace dmg</green>"
+      - "  <green>• Lightning immunity, 20% damage reduction & 35% heavy-hit lightning</green>"
+      - "  <green>• Thunderous Defiance: cheats death once per 60s with shockwave</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• Wrath of Midgard (15s / 30s CD): Strength II, Resistance II, Speed II, Absorption IV & storm hits</green>"
     attributes:
-      max-health-delta: 4.0
-      movement-speed-multiplier: 0.0
-      knockback-resistance: 0.40
+      max-health-delta: 16.0
+      movement-speed-multiplier: 0.10
+      knockback-resistance: 0.80
       water-movement-efficiency: 0.0
     combat:
-      melee-damage-multiplier: 0.20
-      axe-mace-damage-multiplier: 0.20
+      melee-damage-multiplier: 0.30
+      axe-mace-damage-multiplier: 0.30
       projectile-damage-multiplier: 0.0
       spear-trident-damage-multiplier: 0.0
-      fall-damage-multiplier: 0.85
-      fire-damage-multiplier: 1.0
-      lightning-damage-multiplier: 0.50
-      lightning-discharge-chance: 0.25
-      lightning-discharge-cooldown-ms: 5000
-      lightning-discharge-damage: 4.0
+      fall-damage-multiplier: 0.50
+      fire-damage-multiplier: 0.85
+      lightning-damage-multiplier: 0.0
+      all-damage-reduction: 0.20
+      lightning-discharge-chance: 0.35
+      lightning-discharge-cooldown-ms: 3000
+      lightning-discharge-damage: 6.0
+      undying-cooldown-seconds: 60
+      undying-heal-amount: 12.0
+      undying-invuln-ticks: 100
     utility:
       combat-xp-bonus: 0.0
       rune-potency-bonus: 0.0
@@ -347,7 +403,11 @@ races:
       ore-fortune-bonus: 0.0
       crop-yield-bonus: 0.0
     skill:
-      type: NONE
+      type: WRATH_OF_MIDGARD
+      cooldown-seconds: 30
+      duration-ticks: 300
+      aura-color: "#FACC15"
+      bonus-damage: 6.0
 
   tricksters_shadow:
     display-name: "<dark_purple><bold>Trickster's Shadow</bold></dark_purple>"
@@ -355,23 +415,30 @@ races:
     selectable: false
     legendary: true
     icon: ENDER_PEARL
+    passive-aura-color: "#A855F7"
     lore:
-      - "<gold>Mythic Lineage:</gold>"
-      - "  <green>• +20% movement speed & reduced fall damage</green>"
-      - "  <green>• Active Skill: Smoke Dash & Invisibility Decoy</green>"
+      - "<gold>Mythic Passives:</gold>"
+      - "  <green>• +4 hearts (28 HP), +30% speed, -75% fall & +20% melee/proj dmg</green>"
+      - "  <green>• 20% passive Dodge chance & Mirage Escape (cheats death once per 45s)</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• Shadow of Jotunheim (14s / 25s CD): Decoy dash, Invisibility, Speed III, Strength II & Regen II</green>"
     attributes:
-      max-health-delta: 0.0
-      movement-speed-multiplier: 0.20
-      knockback-resistance: 0.0
+      max-health-delta: 8.0
+      movement-speed-multiplier: 0.30
+      knockback-resistance: 0.20
       water-movement-efficiency: 0.0
     combat:
-      melee-damage-multiplier: 0.05
+      melee-damage-multiplier: 0.20
       axe-mace-damage-multiplier: 0.0
-      projectile-damage-multiplier: 0.05
+      projectile-damage-multiplier: 0.20
       spear-trident-damage-multiplier: 0.0
-      fall-damage-multiplier: 0.55
-      fire-damage-multiplier: 1.0
+      fall-damage-multiplier: 0.25
+      fire-damage-multiplier: 0.85
       lightning-damage-multiplier: 1.0
+      dodge-chance: 0.20
+      undying-cooldown-seconds: 45
+      undying-heal-amount: 8.0
+      undying-invuln-ticks: 100
     utility:
       combat-xp-bonus: 0.0
       rune-potency-bonus: 0.0
@@ -384,7 +451,8 @@ races:
       type: TRICKSTER_DECOY
       cooldown-seconds: 25
       radius: 8.0
-      duration-ticks: 100
+      duration-ticks: 280
+      aura-color: "#A855F7"
 
   helheim_sovereign:
     display-name: "<dark_blue><bold>Helheim Sovereign</bold></dark_blue>"
@@ -392,27 +460,37 @@ races:
     selectable: false
     legendary: true
     icon: PACKED_ICE
+    passive-aura-color: "#60A5FA"
     lore:
-      - "<gold>Mythic Lineage:</gold>"
-      - "  <green>• +2 max hearts & immune to Freeze, Wither & Poison</green>"
-      - "  <green>• Soul-drain heal on kills & chilling melee frost aura</green>"
+      - "<gold>Mythic Passives:</gold>"
+      - "  <green>• +8 hearts (36 HP), 50% KB resist, +25% melee & 15% melee lifesteal</green>"
+      - "  <green>• Immune to Freeze, Wither, Poison & Fire; +4 hearts kill heal & frost aura</green>"
+      - "  <green>• Deathless Throne: cheats death once per 45s with Frost Nova</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• Grasp of Helheim (15s / 30s CD): +4 hearts heal, Strength II, Resistance II, Regen II & Frost Wave</green>"
     attributes:
-      max-health-delta: 4.0
-      movement-speed-multiplier: 0.0
-      knockback-resistance: 0.15
+      max-health-delta: 16.0
+      movement-speed-multiplier: 0.10
+      knockback-resistance: 0.50
       water-movement-efficiency: 0.0
     combat:
-      melee-damage-multiplier: 0.10
+      melee-damage-multiplier: 0.25
       axe-mace-damage-multiplier: 0.0
       projectile-damage-multiplier: 0.0
       spear-trident-damage-multiplier: 0.0
-      fall-damage-multiplier: 1.0
-      fire-damage-multiplier: 1.0
+      fall-damage-multiplier: 0.70
+      fire-damage-multiplier: 0.0
       lightning-damage-multiplier: 1.0
       immune-freeze-wither-poison: true
-      soul-drain-heal: 4.0
-      frost-aura-slow-ticks: 60
-      frost-aura-freeze-ticks: 80
+      immune-fire: true
+      all-damage-reduction: 0.15
+      melee-lifesteal: 0.15
+      soul-drain-heal: 8.0
+      frost-aura-slow-ticks: 80
+      frost-aura-freeze-ticks: 100
+      undying-cooldown-seconds: 45
+      undying-heal-amount: 16.0
+      undying-invuln-ticks: 120
     utility:
       combat-xp-bonus: 0.0
       rune-potency-bonus: 0.0
@@ -422,7 +500,12 @@ races:
       ore-fortune-bonus: 0.0
       crop-yield-bonus: 0.0
     skill:
-      type: NONE
+      type: GRASP_OF_HELHEIM
+      cooldown-seconds: 30
+      radius: 8.0
+      duration-ticks: 300
+      aura-color: "#60A5FA"
+      instant-heal: 8.0
 
   bifrost_warden:
     display-name: "<gold><bold>Bifrost Warden</bold></gold>"
@@ -430,23 +513,30 @@ races:
     selectable: false
     legendary: true
     icon: AMETHYST_SHARD
+    passive-aura-color: "#F59E0B"
     lore:
-      - "<gold>Mythic Lineage:</gold>"
-      - "  <green>• +15% movement speed & heightened vigilance</green>"
-      - "  <green>• Active Skill: Threat Reveal + Prismatic Speed & Shield</green>"
+      - "<gold>Mythic Passives:</gold>"
+      - "  <green>• +6 hearts (32 HP), +25% speed, 60% KB resist & +20% melee/proj dmg</green>"
+      - "  <green>• 20% damage reduction & Bifrost Aegis (cheats death once per 60s)</green>"
+      - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
+      - "  <green>• Bifrost Overdrive (15s / 25s CD): 48b reveal, Speed III, Strength II, Resistance II & Knockback Pulse</green>"
     attributes:
-      max-health-delta: 2.0
-      movement-speed-multiplier: 0.15
-      knockback-resistance: 0.10
+      max-health-delta: 12.0
+      movement-speed-multiplier: 0.25
+      knockback-resistance: 0.60
       water-movement-efficiency: 0.0
     combat:
-      melee-damage-multiplier: 0.05
+      melee-damage-multiplier: 0.20
       axe-mace-damage-multiplier: 0.0
-      projectile-damage-multiplier: 0.05
+      projectile-damage-multiplier: 0.20
       spear-trident-damage-multiplier: 0.0
-      fall-damage-multiplier: 0.85
-      fire-damage-multiplier: 1.0
-      lightning-damage-multiplier: 1.0
+      fall-damage-multiplier: 0.50
+      fire-damage-multiplier: 0.80
+      lightning-damage-multiplier: 0.80
+      all-damage-reduction: 0.20
+      undying-cooldown-seconds: 60
+      undying-heal-amount: 10.0
+      undying-invuln-ticks: 120
     utility:
       combat-xp-bonus: 0.0
       rune-potency-bonus: 0.0
@@ -457,6 +547,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: BIFROST_VIGILANCE
-      cooldown-seconds: 30
-      radius: 32.0
-      duration-ticks: 140
+      cooldown-seconds: 25
+      radius: 48.0
+      duration-ticks: 300
+      aura-color: "#F59E0B"

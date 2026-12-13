@@ -41,7 +41,13 @@ class RaceModifierMathTest {
         assertEquals(7.0, RaceDamageCalculator.scaleIncomingDamage(10.0, allfather, EnvironmentalDamageKind.LIGHTNING, stormWardActive = false), 1e-6)
         assertEquals(1.75, RaceDamageCalculator.scaleIncomingDamage(10.0, allfather, EnvironmentalDamageKind.LIGHTNING, stormWardActive = true), 1e-6)
 
-        val helheim = RaceCombatConfig(immuneFreezeWitherPoison = true)
+        val helheim = RaceCombatConfig(
+            immuneFreezeWitherPoison = true,
+            immuneFire = true,
+            allDamageReduction = 0.15,
+        )
         assertEquals(0.0, RaceDamageCalculator.scaleIncomingDamage(6.0, helheim, EnvironmentalDamageKind.FREEZE_WITHER_POISON), 1e-6)
+        assertEquals(0.0, RaceDamageCalculator.scaleIncomingDamage(6.0, helheim, EnvironmentalDamageKind.FIRE_OR_LAVA), 1e-6)
+        assertEquals(8.5, RaceDamageCalculator.scaleIncomingDamage(10.0, helheim, EnvironmentalDamageKind.OTHER), 1e-6)
     }
 }

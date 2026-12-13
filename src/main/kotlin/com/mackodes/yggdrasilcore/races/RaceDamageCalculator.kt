@@ -43,7 +43,7 @@ object RaceDamageCalculator {
         stormWardActive: Boolean = false,
     ): Double {
         if (baseDamage <= 0.0) return 0.0
-        return when (kind) {
+        val afterKind = when (kind) {
             EnvironmentalDamageKind.FALL -> {
                 val multiplier = if (inForestBiome && combat.forestFallDamageMultiplier != null) {
                     minOf(combat.fallDamageMultiplier, combat.forestFallDamageMultiplier)
@@ -53,7 +53,7 @@ object RaceDamageCalculator {
                 (baseDamage * multiplier).coerceAtLeast(0.0)
             }
             EnvironmentalDamageKind.FIRE_OR_LAVA ->
-                (baseDamage * combat.fireDamageMultiplier).coerceAtLeast(0.0)
+                if (combat.immuneFire) 0.0 else (baseDamage * combat.fireDamageMultiplier).coerceAtLeast(0.0)
             EnvironmentalDamageKind.LIGHTNING -> {
                 val wardFactor = if (stormWardActive) 0.25 else 1.0
                 (baseDamage * combat.lightningDamageMultiplier * wardFactor).coerceAtLeast(0.0)
@@ -62,5 +62,8 @@ object RaceDamageCalculator {
                 if (combat.immuneFreezeWitherPoison) 0.0 else baseDamage
             EnvironmentalDamageKind.OTHER -> baseDamage
         }
+        if (afterKind <= 0.0) return 0.0
+        val dr = combat.allDamageReduction.coerceIn(0.0, 0.85)
+        return (afterKind * (1.0 - dr)).coerceAtLeast(0.0)
     }
 }

@@ -1,5 +1,6 @@
 package com.mackodes.yggdrasilcore.races
 
+import org.bukkit.Particle
 import org.bukkit.Tag
 import org.bukkit.attribute.Attribute
 import org.bukkit.block.BlockFace
@@ -8,6 +9,8 @@ import org.bukkit.plugin.Plugin
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.scheduler.BukkitTask
+import kotlin.math.cos
+import kotlin.math.sin
 
 class RaceAuraTask(
     private val plugin: Plugin,
@@ -38,7 +41,7 @@ class RaceAuraTask(
         skillService.tickDecoys()
 
         plugin.server.onlinePlayers.forEach { player ->
-            val race = raceManager.getPlayerRace(player.uniqueId)
+            val race = raceManager.getEffectivePlayerRace(player.uniqueId)
             if (race == null) {
                 raceManager.setConditionalHealthDelta(player, 0.0)
                 raceManager.setConditionalSpeedScalar(player, 0.0)
@@ -49,6 +52,33 @@ class RaceAuraTask(
             updateWaterAndSand(player, race)
             updateFloraRegen(player, race)
             updateStatusImmunities(player, race)
+            spawnPassiveAura(player, race)
+        }
+    }
+
+    private fun spawnPassiveAura(player: Player, race: RaceDefinition) {
+        val hex = race.passiveAuraColorHex ?: return
+        if (player.isInvisible || player.isDead || skillService.hasActiveAura(player.uniqueId)) return
+        val world = player.world
+        val base = player.location
+        val angle = (tickCounter / 20.0) * 1.1
+        val dust = Particle.DustOptions(skillService.parseColorPublic(hex), 0.95f)
+        val radius = 0.75
+
+        for (i in 0 until 2) {
+            val theta = angle + (i * Math.PI)
+            world.spawnParticle(
+                Particle.DUST,
+                base.x + cos(theta) * radius,
+                base.y + 0.95,
+                base.z + sin(theta) * radius,
+                1,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                dust,
+            )
         }
     }
 
@@ -128,6 +158,9 @@ class RaceAuraTask(
     }
 
     private fun updateStatusImmunities(player: Player, race: RaceDefinition) {
+        if (race.combat.immuneFire && player.fireTicks > 0) {
+            player.fireTicks = 0
+        }
         if (!race.combat.immuneFreezeWitherPoison) return
         if (player.freezeTicks > 0) {
             player.freezeTicks = 0

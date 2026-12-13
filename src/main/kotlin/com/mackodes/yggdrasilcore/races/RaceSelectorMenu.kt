@@ -4,13 +4,14 @@ import com.mackodes.yggdrasilcore.core.config.DataItemBuilder
 import com.mackodes.yggdrasilcore.core.config.MessageService
 import com.mackodes.yggdrasilcore.core.ui.MenuView
 import org.bukkit.Material
-import org.bukkit.Sound
 import org.bukkit.entity.Player
+import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.inventory.Inventory
 
 class RaceSelectorMenu(
     private val registry: RaceRegistry,
     private val raceManager: RaceManager,
+    private val selectionUi: RaceSelectionUi,
     private val messages: MessageService,
     private val isRebirth: Boolean,
 ) : MenuView(
@@ -19,6 +20,8 @@ class RaceSelectorMenu(
     ),
     rows = 4,
 ) {
+    private var completedSelection = false
+
     override fun render(player: Player, inventory: Inventory) {
         val borderPane = DataItemBuilder(Material.BLACK_STAINED_GLASS_PANE)
             .displayName(messages.parseItemText(" "))
@@ -56,72 +59,35 @@ class RaceSelectorMenu(
 
             setSlot(inventory, slot, icon) { event ->
                 val clicker = event.whoClicked as? Player ?: return@setSlot
-                handleSelect(clicker, race)
+                completedSelection = true
+                selectionUi.confirmSelection(clicker, race, isRebirth)
+                clicker.closeInventory()
             }
         }
-    }
 
-    private fun handleSelect(player: Player, race: RaceDefinition) {
-        val current = raceManager.getPlayerRace(player.uniqueId)
-        if (!isRebirth && current != null) {
-            messages.send(
-                player,
-                "races.already-chosen",
-                MessageService.placeholder("race", stripDisplay(current.displayName, current.id)),
+        val randomIcon = DataItemBuilder(Material.ENDER_EYE)
+            .displayName(messages.parseItemText("<light_purple><bold>Random Bloodline</bold></light_purple>"))
+            .lore(
+                listOf(
+                    messages.parseItemText("<gray>Let fate bind you to a random</gray>"),
+                    messages.parseItemText("<gray>standard bloodline.</gray>"),
+                )
             )
-            player.closeInventory()
-            return
-        }
+            .glint(true)
+            .build()
 
-        if (isRebirth) {
-            if (current != null && current.legendary && !registry.settings.rebirth.allowChangeFromLegendary) {
-                messages.send(
-                    player,
-                    "races.rebirth-legendary-locked",
-                    MessageService.placeholder("race", stripDisplay(current.displayName, current.id)),
-                )
-                player.closeInventory()
-                return
-            }
-            val remaining = raceManager.remainingRebirthCooldownSeconds(player.uniqueId)
-            if (remaining > 0L) {
-                messages.send(
-                    player,
-                    "races.rebirth-cooldown",
-                    MessageService.placeholder("remaining", formatDuration(remaining)),
-                )
-                player.closeInventory()
-                return
-            }
-            if (!raceManager.consumeOneRebirthDraught(player)) {
-                messages.send(player, "races.rebirth-missing-item")
-                player.closeInventory()
-                return
-            }
+        setSlot(inventory, 22, randomIcon) { event ->
+            val clicker = event.whoClicked as? Player ?: return@setSlot
+            completedSelection = true
+            selectionUi.assignRandom(clicker, isRebirth)
+            clicker.closeInventory()
         }
-
-        raceManager.assignRace(player, race.id, recordChangeTimestamp = true)
-        val messageKey = if (isRebirth) "races.rebirth-used" else "races.selected"
-        messages.send(
-            player,
-            messageKey,
-            MessageService.placeholder("race", stripDisplay(race.displayName, race.id)),
-        )
-        player.playSound(player.location, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.15f)
-        player.closeInventory()
     }
 
-    private fun stripDisplay(raw: String, fallback: String): String =
-        raw.replace(Regex("<[^>]+>"), "").ifBlank { fallback }
-
-    private fun formatDuration(totalSeconds: Long): String {
-        val hours = totalSeconds / 3600
-        val minutes = (totalSeconds % 3600) / 60
-        val seconds = totalSeconds % 60
-        return when {
-            hours > 0 -> "${hours}h ${minutes}m"
-            minutes > 0 -> "${minutes}m ${seconds}s"
-            else -> "${seconds}s"
-        }
+    override fun onClose(event: InventoryCloseEvent) {
+        if (completedSelection || isRebirth) return
+        if (!registry.settings.firstJoin.assignRandomOnDismiss) return
+        val player = event.player as? Player ?: return
+        selectionUi.assignRandomIfUnchosen(player)
     }
 }

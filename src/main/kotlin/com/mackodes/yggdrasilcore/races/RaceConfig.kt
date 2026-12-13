@@ -5,11 +5,17 @@ import org.bukkit.Material
 
 enum class RaceActiveSkillType(val displayName: String) {
     NONE("None"),
-    SONG_OF_RENEWAL("Song of Renewal"),
-    FORESIGHT_PULSE("Foresight Pulse"),
-    ALLFATHER_SIGHT_WARD("Allfather's Sight & Storm Ward"),
-    TRICKSTER_DECOY("Smoke Dash & Decoy"),
-    BIFROST_VIGILANCE("Bifrost Vigilance"),
+    VALKYRIE_ASCENT("Valkyrie's Ascent"),
+    BERSERKER_FURY("Berserker's Fury"),
+    HYMN_OF_RENEWAL("Hymn of Renewal"),
+    TEMPEST_SURGE("Tempest Surge"),
+    WORLD_TREE_EMBRACE("World-Tree's Embrace"),
+    SEER_REFLEX("Seer's Reflex"),
+    ALLFATHER_SIGHT_WARD("Allfather's Decree"),
+    WRATH_OF_MIDGARD("Wrath of Midgard"),
+    TRICKSTER_DECOY("Shadow of Jotunheim"),
+    GRASP_OF_HELHEIM("Grasp of Helheim"),
+    BIFROST_VIGILANCE("Bifrost Overdrive"),
 }
 
 data class RebirthItemSpec(
@@ -25,16 +31,35 @@ data class RebirthSettings(
     val item: RebirthItemSpec,
 )
 
+enum class RaceUiMode {
+    NATIVE,
+    CHEST,
+}
+
+data class RaceUiSettings(
+    val mode: RaceUiMode,
+    val columns: Int,
+    val randomGlyph: String,
+    val randomBedrockIcon: String,
+)
+
+data class ActiveSkillTriggerSettings(
+    val doubleSneakTrigger: Boolean,
+    val doubleSneakWindowMs: Long,
+    val sneakSwapTrigger: Boolean,
+)
+
 data class FirstJoinSettings(
     val enabled: Boolean,
     val openDelayTicks: Long,
-    val allowCloseWithoutChoosing: Boolean,
+    val assignRandomOnDismiss: Boolean,
 )
 
 data class RaceSettings(
     val firstJoin: FirstJoinSettings,
+    val ui: RaceUiSettings,
     val rebirth: RebirthSettings,
-    val sneakSwapTrigger: Boolean,
+    val activeSkill: ActiveSkillTriggerSettings,
 )
 
 data class RaceAttributeConfig(
@@ -65,6 +90,13 @@ data class RaceCombatConfig(
     val lightningDischargeCooldownMs: Long = 5000L,
     val lightningDischargeDamage: Double = 0.0,
     val immuneFreezeWitherPoison: Boolean = false,
+    val immuneFire: Boolean = false,
+    val allDamageReduction: Double = 0.0,
+    val dodgeChance: Double = 0.0,
+    val meleeLifesteal: Double = 0.0,
+    val undyingCooldownSeconds: Long = 0L,
+    val undyingHealAmount: Double = 8.0,
+    val undyingInvulnTicks: Int = 100,
     val soulDrainHeal: Double = 0.0,
     val frostAuraSlowTicks: Int = 0,
     val frostAuraFreezeTicks: Int = 0,
@@ -92,6 +124,9 @@ data class RaceActiveSkillConfig(
     val cooldownSeconds: Long = 30L,
     val radius: Double = 12.0,
     val durationTicks: Int = 100,
+    val auraColorHex: String = "#FFFFFF",
+    val instantHeal: Double = 0.0,
+    val bonusDamage: Double = 0.0,
 )
 
 data class RaceDefinition(
@@ -101,6 +136,10 @@ data class RaceDefinition(
     val selectable: Boolean,
     val legendary: Boolean,
     val icon: Material,
+    val iconModel: String?,
+    val iconGlyph: String,
+    val bedrockIcon: String?,
+    val passiveAuraColorHex: String?,
     val menuSlot: Int?,
     val lore: List<String>,
     val attributes: RaceAttributeConfig,
