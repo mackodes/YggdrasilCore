@@ -21,9 +21,10 @@ object RaceDamageCalculator {
         baseDamage: Double,
         combat: RaceCombatConfig,
         weaponKind: AttackWeaponKind,
+        inWaterOrRain: Boolean = false,
     ): Double {
         if (baseDamage <= 0.0) return 0.0
-        val bonus = when (weaponKind) {
+        var bonus = when (weaponKind) {
             AttackWeaponKind.MELEE_OTHER -> combat.meleeDamageMultiplier
             AttackWeaponKind.AXE_OR_MACE -> combat.meleeDamageMultiplier + combat.axeMaceDamageMultiplier
             AttackWeaponKind.SPEAR_OR_TRIDENT_MELEE ->
@@ -31,6 +32,11 @@ object RaceDamageCalculator {
             AttackWeaponKind.PROJECTILE_GENERIC -> combat.projectileDamageMultiplier
             AttackWeaponKind.PROJECTILE_SPEAR_OR_TRIDENT ->
                 combat.projectileDamageMultiplier + combat.spearTridentDamageMultiplier
+        }
+        if (inWaterOrRain && combat.wetDamageMultiplier != 0.0 &&
+            (weaponKind == AttackWeaponKind.MELEE_OTHER || weaponKind == AttackWeaponKind.SPEAR_OR_TRIDENT_MELEE || weaponKind == AttackWeaponKind.PROJECTILE_SPEAR_OR_TRIDENT)
+        ) {
+            bonus += combat.wetDamageMultiplier
         }
         return (baseDamage * (1.0 + bonus)).coerceAtLeast(0.0)
     }

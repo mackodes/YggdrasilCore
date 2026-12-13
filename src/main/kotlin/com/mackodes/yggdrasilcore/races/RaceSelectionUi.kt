@@ -57,8 +57,8 @@ class RaceSelectionUi(
 
     fun openProfile(viewer: Player, target: Player = viewer) {
         if (!viewer.isOnline) return
-        val race = raceManager.getPlayerRace(target.uniqueId)
-        if (race == null) {
+        val baseRace = raceManager.getPlayerRace(target.uniqueId)
+        if (baseRace == null) {
             if (viewer.uniqueId == target.uniqueId) {
                 open(viewer, isRebirth = false)
             } else {
@@ -71,35 +71,174 @@ class RaceSelectionUi(
             return
         }
 
-        val lines = buildProfileLines(target, race)
-        if (hooks.bedrock.isBedrockPlayer(viewer)) {
-            openBedrockProfile(viewer, race, lines)
-        } else {
-            openJavaProfile(viewer, race, lines)
-        }
+        val tier = raceManager.getPlayerTier(target.uniqueId)
+        val race = baseRace.forTier(tier)
+        val lines = buildProfileLines(target, race, tier)
+        val tierLabel = RaceTier.displayName(tier)
+        openNoticeCard(
+            viewer = viewer,
+            race = race,
+            subtitleSuffix = " · $tierLabel",
+            bedrockTitle = "${plainName(race)} · $tierLabel",
+            lines = lines,
+        )
+    }
+
+    fun openRaceInfo(viewer: Player, race: RaceDefinition) {
+        if (!viewer.isOnline) return
+        val baseRace = race.forTier(if (race.legendary) RaceTier.MASTER else RaceTier.MIN)
+        val lines = buildInfoLines(baseRace)
+        openNoticeCard(
+            viewer = viewer,
+            race = baseRace,
+            subtitleSuffix = " · Bloodline Codex",
+            bedrockTitle = plainName(baseRace),
+            lines = lines,
+        )
     }
 
     private fun buildProfileLines(
         target: Player,
         race: RaceDefinition,
+        tier: Int,
     ): List<String> = buildList {
         if (raceManager.isSuppressed(target.uniqueId)) {
             add("<dark_purple><bold>✦ Sealed by the Norns ✦</bold></dark_purple> <gray>(Bloodline powers suppressed)</gray>")
             add("")
         }
-        addAll(race.lore)
+        val activeSeconds = (race.skill.durationTicks / 20).coerceAtLeast(1)
+        val cooldown = race.skill.cooldownSeconds
+        val desc = race.skill.description.ifBlank { race.skill.type.displayName }
+        add("<aqua>Active Skill (${activeSeconds}s / ${cooldown}s CD):</aqua>")
+        add("  <white>• ${race.skill.type.displayName}:</white> <gray>$desc</gray>")
+        add("")
+
+        if (!race.legendary && race.tierSummaries.isNotEmpty()) {
+            add("<gold>Skills Tier:</gold>")
+            for (level in RaceTier.MIN..RaceTier.MASTER) {
+                val summary = race.tierSummaries[level] ?: continue
+                val unlocked = tier >= level
+                val detail = summary.lore.joinToString("; ")
+                if (unlocked) {
+                    val timingNote = tierTimingNote(race, level).let { if (it.isNotEmpty()) " ($it)" else "" }
+                    add("  <green>✔ ${summary.name} — $detail$timingNote</green>")
+                } else {
+                    val requirement = when (level) {
+                        RaceTier.MASTER -> {
+                            val masterName = race.masterRuneName ?: "Master Rune"
+                            "Requires Tier III + $masterName"
+                        }
+                        else -> "Bloodline Rune"
+                    }
+                    add("  <gray>✖ ${summary.name} — Locked ($requirement)</gray>")
+                }
+            }
+        } else {
+            add("<gold>Bloodline Tier:</gold> <aqua><bold>Master</bold></aqua> <gray>(Mythic Lineage)</gray>")
+            addAll(race.lore)
+        }
+
+        if (race.tradeOffs.isNotEmpty()) {
+            add("")
+            add("<red>Trade-Off:</red>")
+            race.tradeOffs.forEach { add("  <red>• $it</red>") }
+        }
+
         val extraSections = profileSections.collect(target)
         if (extraSections.isNotEmpty()) {
             add("")
             addAll(extraSections)
         }
+        if (!race.legendary) {
+            add("")
+            add("<dark_gray>Run /ygginfo to view full race info.</dark_gray>")
+        }
     }
 
-    private fun openJavaProfile(
+    private fun buildInfoLines(race: RaceDefinition): List<String> = buildList {
+        val t1 = race.forTier(RaceTier.MIN)
+        val baseSeconds = (t1.skill.durationTicks / 20).coerceAtLeast(1)
+        val desc = t1.skill.description.ifBlank { t1.skill.type.displayName }
+        add("<aqua>Active Skill:</aqua> <white>${t1.skill.type.displayName}</white> <gray>(Double-Sneak / /ygg skill)</gray>")
+        add("  <gray>• $desc</gray>")
+        add("")
+
+        if (!race.legendary && race.tierSummaries.isNotEmpty()) {
+            add("<gold>Tiers & Skills:</gold>")
+            for (level in RaceTier.MIN..RaceTier.MASTER) {
+                val summary = race.tierSummaries[level] ?: continue
+                val detail = summary.lore.joinToString("; ")
+                val meta = when (level) {
+                    RaceTier.MIN -> "${baseSeconds}s active (${t1.skill.cooldownSeconds}s CD)"
+                    RaceTier.MASTER -> {
+                        val timing = tierTimingNote(race, level)
+                        val masterName = race.masterRuneName ?: "Master Rune"
+                        if (timing.isNotEmpty()) "$timing · $masterName" else masterName
+                    }
+                    else -> {
+                        val timing = tierTimingNote(race, level)
+                        if (timing.isNotEmpty()) "$timing · Bloodline Rune" else "Bloodline Rune"
+                    }
+                }
+                add("  <gold>${summary.name}</gold> <gray>—</gray> <green>$detail</green> <gray>($meta)</gray>")
+            }
+        } else {
+            add("<gold>Mythic Lineage (Master):</gold>")
+            addAll(race.lore)
+        }
+
+        if (race.tradeOffs.isNotEmpty()) {
+            add("")
+            add("<red>Trade-Off:</red>")
+            race.tradeOffs.forEach { add("  <red>• $it</red>") }
+        }
+    }
+
+    private fun buildSelectDetailLines(race: RaceDefinition): List<String> {
+        if (race.tierSummaries.isEmpty() || race.legendary) return race.lore
+        return buildInfoLines(race)
+    }
+
+    private fun tierTimingNote(race: RaceDefinition, tier: Int): String {
+        if (tier <= RaceTier.MIN) return ""
+        val t1 = race.forTier(RaceTier.MIN).skill
+        val snap = race.forTier(tier).skill
+        val extraSec = ((snap.durationTicks - t1.durationTicks) / 20).coerceAtLeast(0)
+        val hasCdDrop = snap.cooldownSeconds < t1.cooldownSeconds
+        return buildList {
+            if (extraSec > 0) add("+${extraSec}s active")
+            if (hasCdDrop) add("-10% CD")
+        }.joinToString(", ")
+    }
+
+    private fun openNoticeCard(
         viewer: Player,
         race: RaceDefinition,
+        subtitleSuffix: String,
+        bedrockTitle: String,
         lines: List<String>,
     ) {
+        if (hooks.bedrock.isBedrockPlayer(viewer)) {
+            val body = buildString {
+                if (race.subtitle.isNotBlank()) {
+                    append(toLegacy(race.subtitle)).append("\n\n")
+                }
+                lines.forEach { line ->
+                    append(if (line.isEmpty()) "" else toLegacy(line)).append('\n')
+                }
+            }.trimEnd()
+
+            val sent = hooks.bedrock.sendSimpleForm(
+                playerId = viewer.uniqueId,
+                title = bedrockTitle,
+                content = body,
+                buttons = listOf(BedrockFormButton("§7Close")),
+                onSelect = {},
+                onClose = {},
+            )
+            if (sent) return
+        }
+
         val bodyComponent = joinMiniMessageLines(lines)
         val closeButton = ActionButton.builder(messages.parse("<gray>Close</gray>"))
             .width(120)
@@ -112,8 +251,8 @@ class RaceSelectionUi(
                     DialogBase.builder(messages.parse(race.displayName))
                         .body(
                             listOf(
-                                buildRaceHeaderBody(race, subtitleSuffix = " · Active Bloodline"),
-                                DialogBody.plainMessage(bodyComponent, 280),
+                                buildRaceHeaderBody(race, subtitleSuffix = subtitleSuffix),
+                                DialogBody.plainMessage(bodyComponent, 300),
                             )
                         )
                         .canCloseWithEscape(true)
@@ -126,35 +265,6 @@ class RaceSelectionUi(
         viewer.showDialog(dialog)
     }
 
-    private fun openBedrockProfile(
-        viewer: Player,
-        race: RaceDefinition,
-        lines: List<String>,
-    ) {
-        val title = plainName(race)
-        val body = buildString {
-            if (race.subtitle.isNotBlank()) {
-                append(toLegacy(race.subtitle)).append("\n\n")
-            }
-            lines.forEach { line ->
-                append(if (line.isEmpty()) "" else toLegacy(line)).append('\n')
-            }
-        }.trimEnd()
-
-        val sent = hooks.bedrock.sendSimpleForm(
-            playerId = viewer.uniqueId,
-            title = title,
-            content = body,
-            buttons = listOf(BedrockFormButton("§7Close")),
-            onSelect = {},
-            onClose = {},
-        )
-
-        if (!sent) {
-            openJavaProfile(viewer, race, lines)
-        }
-    }
-
     fun confirmSelection(
         player: Player,
         race: RaceDefinition,
@@ -162,6 +272,7 @@ class RaceSelectionUi(
         fromRandom: Boolean = false,
     ): Boolean {
         val current = raceManager.getPlayerRace(player.uniqueId)
+        val pendingRebirth = raceManager.clearPendingRebirth(player.uniqueId)
         if (!isRebirth && current != null) {
             messages.send(
                 player,
@@ -171,7 +282,7 @@ class RaceSelectionUi(
             return false
         }
 
-        if (isRebirth) {
+        if (isRebirth && !pendingRebirth) {
             if (current != null && current.legendary && !registry.settings.rebirth.allowChangeFromLegendary) {
                 messages.send(
                     player,
@@ -193,9 +304,10 @@ class RaceSelectionUi(
                 messages.send(player, "races.rebirth-missing-item")
                 return false
             }
+            raceManager.beginRebirth(player)
         }
 
-        raceManager.assignRace(player, race.id, recordChangeTimestamp = true)
+        raceManager.assignRace(player, race.id, recordChangeTimestamp = !isRebirth, resetTiers = false)
         val (messageKey, subtitleKey) = when {
             fromRandom && !isRebirth -> "races.random-assigned" to "races.acquired-random-subtitle"
             isRebirth -> "races.rebirth-used" to "races.acquired-rebirth-subtitle"
@@ -215,10 +327,10 @@ class RaceSelectionUi(
         return confirmSelection(player, picked, isRebirth, fromRandom = true)
     }
 
-    fun assignRandomIfUnchosen(player: Player) {
+    fun assignRandomIfUnchosen(player: Player, isRebirth: Boolean = false) {
         if (!player.isOnline) return
         if (raceManager.getPlayerRaceId(player.uniqueId) != null) return
-        assignRandom(player, isRebirth = false)
+        assignRandom(player, isRebirth = isRebirth)
     }
 
     private fun openJavaList(player: Player, isRebirth: Boolean) {
@@ -267,11 +379,11 @@ class RaceSelectionUi(
 
         val buttons = raceButtons + randomButton
 
-        val exitButton = if (!isRebirth && registry.settings.firstJoin.assignRandomOnDismiss) {
+        val exitButton = if (isRebirth || registry.settings.firstJoin.assignRandomOnDismiss) {
             ActionButton.builder(messages.parse("<gray>Skip (Random Bloodline)</gray>"))
                 .width(180)
                 .tooltip(messages.parse("<gray>Skip selection and receive a random standard bloodline.</gray>"))
-                .action(callbackAction { assignRandomIfUnchosen(player) })
+                .action(callbackAction { assignRandomIfUnchosen(player, isRebirth) })
                 .build()
         } else {
             ActionButton.builder(messages.parse("<red>Cancel</red>"))
@@ -280,7 +392,7 @@ class RaceSelectionUi(
                 .build()
         }
 
-        val allowEscape = isRebirth || !registry.settings.firstJoin.assignRandomOnDismiss
+        val allowEscape = !isRebirth && !registry.settings.firstJoin.assignRandomOnDismiss
         val dialog = Dialog.create { factory ->
             factory.empty()
                 .base(
@@ -302,7 +414,7 @@ class RaceSelectionUi(
     }
 
     private fun openJavaDetail(player: Player, race: RaceDefinition, isRebirth: Boolean) {
-        val detailBody = joinMiniMessageLines(race.lore)
+        val detailBody = joinMiniMessageLines(buildSelectDetailLines(race))
 
         val confirmButton = ActionButton.builder(messages.parse("<green><bold>Swear Bloodline</bold></green>"))
             .width(150)
@@ -399,8 +511,8 @@ class RaceSelectionUi(
                 }
             },
             onClose = {
-                if (!isRebirth && registry.settings.firstJoin.assignRandomOnDismiss) {
-                    assignRandomIfUnchosen(player)
+                if (isRebirth || registry.settings.firstJoin.assignRandomOnDismiss) {
+                    assignRandomIfUnchosen(player, isRebirth)
                 }
             },
         )
@@ -416,7 +528,7 @@ class RaceSelectionUi(
             if (race.subtitle.isNotBlank()) {
                 append(toLegacy(race.subtitle)).append("\n\n")
             }
-            race.lore.forEach { line ->
+            buildSelectDetailLines(race).forEach { line ->
                 append(toLegacy(line)).append('\n')
             }
         }.trimEnd()
@@ -438,8 +550,8 @@ class RaceSelectionUi(
                 }
             },
             onClose = {
-                if (!isRebirth && registry.settings.firstJoin.assignRandomOnDismiss) {
-                    assignRandomIfUnchosen(player)
+                if (isRebirth || registry.settings.firstJoin.assignRandomOnDismiss) {
+                    assignRandomIfUnchosen(player, isRebirth)
                 }
             },
         )

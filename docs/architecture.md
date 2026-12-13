@@ -9,7 +9,7 @@ YggdrasilCore is written in Kotlin for **Paper 1.26+**. Gameplay features live i
 ## Package Layout
 
 - **`core/config`**: YAML file handling (`ConfigManager`), MiniMessage formatting (`MessageService`), shared PDC/attribute keys (`PluginKeys`), and item builders using `DataComponentTypes` (`DataItemBuilder`).
-- **`core/database`**: `HikariCP` pool management (`DatabaseManager`), schema migrations (`SchemaMigrator`: `v1` base tables and `v2` `race_suppressed`), JDBC queries (`PlayerProfileRepository`), and dirty-tracked caching (`PlayerProfileCache`). All database reads and writes run on a virtual-thread `CoroutineDispatcher`.
+- **`core/database`**: `HikariCP` pool management (`DatabaseManager`), schema migrations (`SchemaMigrator`: `v1` base tables, `v2` `race_suppressed`, `v3` `ygg_race_tiers`), JDBC queries (`PlayerProfileRepository`), and dirty-tracked caching (`PlayerProfileCache`). All database reads and writes run on a virtual-thread `CoroutineDispatcher`.
 - **`core/hooks`**: Safe wrappers for optional plugins (`Floodgate` with Cumulus forms, `Vault`, `PlaceholderAPI`, and `AuthMe` plus command-based auth fallback). Everything degrades cleanly when a plugin isn't installed.
 - **`core/model`**: Native visuals via `VanillaItemModelProvider` (`DataComponentTypes.ITEM_MODEL` with optional `custom_model_data`) and `DisplayEntityRigProvider` (`ItemDisplay` / `BlockDisplay` rigs).
 - **`core/ui`**: Click-locked chest menus (`MenuView`, `MenuManager`) for inventory GUIs, paired with native Paper `Dialog` and Bedrock Cumulus forms (`RaceSelectionUi`).
@@ -23,7 +23,7 @@ YggdrasilCore is written in Kotlin for **Paper 1.26+**. Gameplay features live i
 ## Modules
 
 1. `races` — Bloodlines & Origins 
-2. `runic` — Runic Blacksmithing *(future)*
-3. `artifacts` — Mythic Artifacts *(future)*
-4. `vaults` — Jarl's Vaults *(future)*
-5. `bosses` — World Bosses *(future)*
+2. `talismans` — Norse Talismans 
+3. `artifacts` — Mythic Artifacts 
+4. `vaults` — Jarl's Vaults 
+5. `bosses` — World Bosses

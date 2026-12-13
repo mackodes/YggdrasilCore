@@ -88,4 +88,7 @@ class RacesModule(
 
     override fun subcommands(): List<LiteralArgumentBuilder<CommandSourceStack>> =
         command.subcommands()
+
+    override fun rootCommands(): List<Pair<LiteralArgumentBuilder<CommandSourceStack>, String>> =
+        command.rootCommands()
 }

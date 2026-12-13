@@ -19,6 +19,11 @@ class RootCommandRegistrar(
                 "YggdrasilCore administration and gameplay commands",
                 listOf("ygg", "yg"),
             )
+            plugin.moduleRegistry.allModules().forEach { module ->
+                module.rootCommands().forEach { (cmd, description) ->
+                    event.registrar().register(cmd.build(), description)
+                }
+            }
         }
     }
 

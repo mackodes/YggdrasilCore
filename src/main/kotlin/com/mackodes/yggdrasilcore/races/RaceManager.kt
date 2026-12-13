@@ -6,10 +6,12 @@ import com.mackodes.yggdrasilcore.core.config.MessageService
 import com.mackodes.yggdrasilcore.core.config.PluginKeys
 import com.mackodes.yggdrasilcore.core.database.PlayerProfileCache
 import com.mackodes.yggdrasilcore.core.hooks.HookRegistry
+import com.mackodes.yggdrasilcore.core.model.ItemVisualSpec
 import com.mackodes.yggdrasilcore.core.model.VanillaItemModelProvider
 import com.mackodes.yggdrasilcore.core.module.BonusModifierService
 import com.mackodes.yggdrasilcore.core.module.BonusType
 import com.mackodes.yggdrasilcore.core.module.ItemGrantRegistry
+import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.Sound
 import org.bukkit.attribute.Attribute
@@ -17,6 +19,8 @@ import org.bukkit.attribute.AttributeModifier
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
+import org.bukkit.potion.PotionEffect
+import org.bukkit.potion.PotionEffectType
 import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -41,6 +45,8 @@ class RaceManager(
 
     private val meleeFragilityUntil = ConcurrentHashMap<UUID, Long>()
     private val stormWardUntil = ConcurrentHashMap<UUID, Long>()
+    private val pendingRebirth = ConcurrentHashMap.newKeySet<UUID>()
+    private val registeredRuneItemKeys = mutableListOf<String>()
 
     fun start() {
         bonusService.registerProvider(BONUS_SOURCE) { playerId, type ->
@@ -58,6 +64,19 @@ class RaceManager(
         itemGrantRegistry.register(REBIRTH_ITEM_KEY) { _, amount ->
             createRebirthDraught(amount)
         }
+        registeredRuneItemKeys.clear()
+        registry.all().filter { !it.legendary }.forEach { race ->
+            val upgradeKey = "$UPGRADE_RUNE_ITEM_PREFIX${race.id}"
+            registeredRuneItemKeys += upgradeKey
+            itemGrantRegistry.register(upgradeKey) { _, amount ->
+                createUpgradeRune(race, amount)
+            }
+            val masterKey = "$MASTER_RUNE_ITEM_PREFIX${race.id}"
+            registeredRuneItemKeys += masterKey
+            itemGrantRegistry.register(masterKey) { _, amount ->
+                createMasterRune(race, amount)
+            }
+        }
 
         hooks.placeholders.register("race") { offlinePlayer, param ->
             val uuid = offlinePlayer?.uniqueId ?: return@register null
@@ -68,6 +87,9 @@ class RaceManager(
                 "subtitle" -> race?.subtitle ?: ""
                 "legendary" -> (race?.legendary == true).toString()
                 "suppressed" -> isSuppressed(uuid).toString()
+                "tier" -> getPlayerTier(uuid).toString()
+                "tier_name" -> RaceTier.displayName(getPlayerTier(uuid))
+                "tier_short" -> RaceTier.shortName(getPlayerTier(uuid))
                 else -> null
             }
         }
@@ -76,10 +98,13 @@ class RaceManager(
     fun stop(onlinePlayers: Iterable<Player>) {
         bonusService.unregisterProvider(BONUS_SOURCE)
         itemGrantRegistry.unregister(REBIRTH_ITEM_KEY)
+        registeredRuneItemKeys.forEach { itemGrantRegistry.unregister(it) }
+        registeredRuneItemKeys.clear()
         hooks.placeholders.unregister("race")
         onlinePlayers.forEach { clearAllModifiers(it) }
         meleeFragilityUntil.clear()
         stormWardUntil.clear()
+        pendingRebirth.clear()
     }
 
     fun hasLoadedProfile(playerId: UUID): Boolean =
@@ -102,9 +127,16 @@ class RaceManager(
         return isGlobalStandardSuppressed() || (profileCache.get(playerId)?.raceSuppressed == true)
     }
 
+    fun getPlayerTier(playerId: UUID): Int {
+        val race = getPlayerRace(playerId) ?: return RaceTier.MIN
+        if (race.legendary) return RaceTier.MASTER
+        return profileCache.get(playerId)?.getRaceTier(race.id) ?: RaceTier.MIN
+    }
+
     fun getEffectivePlayerRace(playerId: UUID): RaceDefinition? {
         if (isSuppressed(playerId)) return null
-        return getPlayerRace(playerId)
+        val race = getPlayerRace(playerId) ?: return null
+        return race.forTier(getPlayerTier(playerId))
     }
 
     fun togglePlayerSuppression(target: Player): Boolean {
@@ -174,13 +206,58 @@ class RaceManager(
         }
     }
 
-    fun assignRace(player: Player, raceId: String, recordChangeTimestamp: Boolean = true): RaceDefinition? {
+    fun isPendingRebirth(playerId: UUID): Boolean =
+        pendingRebirth.contains(playerId)
+
+    fun clearPendingRebirth(playerId: UUID): Boolean =
+        pendingRebirth.remove(playerId)
+
+    fun beginRebirth(player: Player) {
+        val resetTiers = registry.settings.rebirth.resetTierOnRebirth
+        profileCache.update(player.uniqueId) { profile ->
+            profile.raceId = null
+            profile.raceSuppressed = false
+            profile.lastRaceChangeEpochMs = System.currentTimeMillis()
+            if (resetTiers) {
+                profile.clearAllRaceTiers()
+            }
+        }
+        profileCache.saveAsync(player.uniqueId)
+        pendingRebirth.add(player.uniqueId)
+        meleeFragilityUntil.remove(player.uniqueId)
+        stormWardUntil.remove(player.uniqueId)
+        clearAllModifiers(player)
+        applyRebirthPulse(player)
+    }
+
+    fun assignRandomOfflineSafe(playerId: UUID): RaceDefinition? {
+        val picked = registry.randomSelectable() ?: return null
+        profileCache.update(playerId) { profile ->
+            if (profile.raceId == null) {
+                profile.raceId = picked.id
+            }
+        }
+        return picked
+    }
+
+    fun assignRace(
+        player: Player,
+        raceId: String,
+        recordChangeTimestamp: Boolean = true,
+        resetTiers: Boolean = false,
+    ): RaceDefinition? {
         val definition = registry.get(raceId) ?: return null
         profileCache.update(player.uniqueId) { profile ->
             profile.raceId = definition.id
             if (recordChangeTimestamp) {
                 profile.lastRaceChangeEpochMs = System.currentTimeMillis()
             }
+            if (resetTiers) {
+                profile.clearAllRaceTiers()
+            }
+        }
+        if (resetTiers) {
+            profileCache.saveAsync(player.uniqueId)
         }
         meleeFragilityUntil.remove(player.uniqueId)
         stormWardUntil.remove(player.uniqueId)
@@ -192,10 +269,174 @@ class RaceManager(
         profileCache.update(player.uniqueId) { profile ->
             profile.raceId = null
             profile.raceSuppressed = false
+            profile.clearAllRaceTiers()
         }
+        profileCache.saveAsync(player.uniqueId)
         meleeFragilityUntil.remove(player.uniqueId)
         stormWardUntil.remove(player.uniqueId)
         clearAllModifiers(player)
+    }
+
+    fun setPlayerTier(player: Player, tier: Int): Int? {
+        val race = getPlayerRace(player.uniqueId) ?: return null
+        if (race.legendary) return null
+        val clamped = RaceTier.clamp(tier)
+        profileCache.update(player.uniqueId) { profile ->
+            profile.setRaceTier(race.id, clamped)
+        }
+        profileCache.saveAsync(player.uniqueId)
+        applyBaseModifiers(player)
+        return clamped
+    }
+
+    fun upgradePlayerTier(player: Player, requireMasterRune: Boolean = false): Int? {
+        val race = getPlayerRace(player.uniqueId) ?: return null
+        if (race.legendary) return null
+        val current = getPlayerTier(player.uniqueId)
+        if (current >= RaceTier.MASTER) return null
+        if (requireMasterRune && current != RaceTier.TIER_III) return null
+        if (!requireMasterRune && current >= RaceTier.TIER_III) return null
+        val upgraded = setPlayerTier(player, current + 1) ?: return null
+        announceTierUpgraded(player, race, upgraded)
+        return upgraded
+    }
+
+    fun announceTierUpgraded(player: Player, race: RaceDefinition, tier: Int) {
+        val plainName = race.displayName.replace(Regex("<[^>]+>"), "").ifBlank { race.id }
+        val tierLabel = RaceTier.displayName(tier)
+        messages.title(
+            player,
+            messages.raw("races.tier-upgraded-title"),
+            messages.raw("races.tier-upgraded-subtitle"),
+            fadeIn = Duration.ofMillis(250),
+            stay = Duration.ofMillis(2400),
+            fadeOut = Duration.ofMillis(500),
+            MessageService.placeholder("race", plainName),
+            MessageService.placeholder("tier", tierLabel),
+        )
+        messages.send(
+            player,
+            "races.tier-upgraded-chat",
+            MessageService.placeholder("race", plainName),
+            MessageService.placeholder("tier", tierLabel),
+        )
+        player.playSound(player.location, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.15f)
+        player.playSound(player.location, Sound.BLOCK_ANVIL_USE, 0.6f, 1.25f)
+    }
+
+    fun applyRebirthPulse(player: Player) {
+        val rebirth = registry.settings.rebirth
+        if (rebirth.nauseaTicks > 0) {
+            player.addPotionEffect(PotionEffect(PotionEffectType.NAUSEA, rebirth.nauseaTicks, 0, true, false, false))
+        }
+        if (rebirth.visionTicks > 0) {
+            val visionType = if (rebirth.visionEffect.equals("BLINDNESS", ignoreCase = true)) {
+                PotionEffectType.BLINDNESS
+            } else {
+                PotionEffectType.DARKNESS
+            }
+            player.addPotionEffect(PotionEffect(visionType, rebirth.visionTicks, 0, true, false, false))
+        }
+        player.playSound(player.location, Sound.BLOCK_END_PORTAL_SPAWN, 0.7f, 0.75f)
+        player.playSound(player.location, Sound.BLOCK_BEACON_DEACTIVATE, 0.8f, 0.85f)
+    }
+
+    fun createUpgradeRune(race: RaceDefinition, amount: Int = 1): ItemStack {
+        val spec = registry.settings.upgradeRune
+        return buildAttunedRune(
+            race = race,
+            amount = amount,
+            material = spec.material,
+            displayNameTemplate = spec.displayName,
+            loreTemplates = spec.lore,
+            maxStackSize = spec.maxStackSize,
+            pdcKey = keys.raceUpgradeRune,
+            visual = ItemVisualSpec(
+                itemModel = race.upgradeRuneModel,
+                customModelData = race.upgradeRuneCustomModelData,
+                glint = spec.glint,
+            ),
+        )
+    }
+
+    fun createMasterRune(race: RaceDefinition, amount: Int = 1): ItemStack {
+        val spec = registry.settings.masterRune
+        return buildAttunedRune(
+            race = race,
+            amount = amount,
+            material = spec.material,
+            displayNameTemplate = spec.displayName,
+            loreTemplates = spec.lore,
+            maxStackSize = spec.maxStackSize,
+            pdcKey = keys.raceMasterRune,
+            visual = ItemVisualSpec(
+                itemModel = race.masterRuneModel,
+                customModelData = race.masterRuneCustomModelData,
+                glint = spec.glint,
+            ),
+        )
+    }
+
+    private fun buildAttunedRune(
+        race: RaceDefinition,
+        amount: Int,
+        material: Material,
+        displayNameTemplate: String,
+        loreTemplates: List<String>,
+        maxStackSize: Int,
+        pdcKey: NamespacedKey,
+        visual: ItemVisualSpec,
+    ): ItemStack {
+        val plainName = race.displayName.replace(Regex("<[^>]+>"), "").ifBlank { race.id }
+        val masterName = race.masterRuneName ?: "Master Rune ($plainName)"
+        fun fill(template: String): String = template
+            .replace("<race>", race.displayName)
+            .replace("<race_plain>", plainName)
+            .replace("<master_rune>", masterName)
+
+        val builder = DataItemBuilder(material, amount.coerceIn(1, maxStackSize))
+            .displayName(messages.parseItemText(fill(displayNameTemplate)))
+            .lore(loreTemplates.map { messages.parseItemText(fill(it)) })
+            .maxStackSize(maxStackSize)
+            .pdcString(pdcKey, race.id)
+        itemModelProvider.apply(builder, visual)
+        return builder.build()
+    }
+
+    fun getUpgradeRuneRaceId(item: ItemStack?): String? =
+        readRuneRaceId(item, keys.raceUpgradeRune)
+
+    fun getMasterRuneRaceId(item: ItemStack?): String? =
+        readRuneRaceId(item, keys.raceMasterRune)
+
+    fun consumeOneUpgradeRune(player: Player, raceId: String): Boolean =
+        consumeHeldRune(player, keys.raceUpgradeRune, raceId)
+
+    fun consumeOneMasterRune(player: Player, raceId: String): Boolean =
+        consumeHeldRune(player, keys.raceMasterRune, raceId)
+
+    private fun readRuneRaceId(item: ItemStack?, key: NamespacedKey): String? {
+        if (item == null || item.type.isAir) return null
+        return item.persistentDataContainer.get(key, PersistentDataType.STRING)
+    }
+
+    private fun consumeHeldRune(player: Player, key: NamespacedKey, raceId: String): Boolean {
+        val inventory = player.inventory
+        val mainHand = inventory.itemInMainHand
+        if (readRuneRaceId(mainHand, key) == raceId) {
+            decrementHandOrSlot(inventory.heldItemSlot, mainHand, player)
+            return true
+        }
+        val offHand = inventory.itemInOffHand
+        if (readRuneRaceId(offHand, key) == raceId) {
+            if (offHand.amount > 1) {
+                offHand.amount -= 1
+            } else {
+                inventory.setItemInOffHand(null)
+            }
+            return true
+        }
+        return false
     }
 
     fun clearTransientState(playerId: UUID) {
@@ -390,5 +631,7 @@ class RaceManager(
     companion object {
         const val BONUS_SOURCE = "races"
         const val REBIRTH_ITEM_KEY = "rebirth_draught"
+        const val UPGRADE_RUNE_ITEM_PREFIX = "race_upgrade_rune_"
+        const val MASTER_RUNE_ITEM_PREFIX = "race_master_rune_"
     }
 }

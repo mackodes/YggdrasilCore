@@ -85,9 +85,9 @@ class RaceSelectorMenu(
     }
 
     override fun onClose(event: InventoryCloseEvent) {
-        if (completedSelection || isRebirth) return
-        if (!registry.settings.firstJoin.assignRandomOnDismiss) return
+        if (completedSelection) return
+        if (!isRebirth && !registry.settings.firstJoin.assignRandomOnDismiss) return
         val player = event.player as? Player ?: return
-        selectionUi.assignRandomIfUnchosen(player)
+        selectionUi.assignRandomIfUnchosen(player, isRebirth)
     }
 }

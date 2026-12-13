@@ -50,6 +50,19 @@ class PlayerProfileCache(
         return profile
     }
 
+    fun saveAsync(uuid: UUID) {
+        val profile = cache[uuid] ?: return
+        dirty.remove(uuid)
+        scope.launch {
+            try {
+                repository.save(profile)
+            } catch (ex: Exception) {
+                dirty.add(uuid)
+                logger.severe("Failed to save profile for $uuid: ${ex.message}")
+            }
+        }
+    }
+
     fun saveAndEvictAsync(uuid: UUID) {
         val profile = cache.remove(uuid) ?: return
         val wasDirty = dirty.remove(uuid)

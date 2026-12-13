@@ -10,6 +10,7 @@ Turn individual gameplay modules on or off without restarting:
 ```yaml
 modules:
   races: true
+  talismans: true
   runic: true
   artifacts: true
   vaults: true
@@ -42,9 +43,19 @@ Configures the Bloodlines & Origins (`races`) module:
 
 - **`settings.first-join`**: Delay (`open-delay-ticks`) and dismiss behavior (`assign-random-on-dismiss`) for players who join without a bloodline. Players who already have a standard or legendary race aren't prompted.
 - **`settings.ui`**: `mode` (`native` for Paper Dialogs + Bedrock Forms, or `chest` for inventory menus), Java grid `columns` (`1–3`, default `2`), `random-glyph`, and `random-bedrock-icon`.
-- **`settings.rebirth`**: Cooldown (`cooldown-seconds`), `allow-change-from-legendary`, and the **Draught of Yggdrasil Rebirth** item (`material`, `display-name`, `lore`, `item-model`, `custom-model-data`, `glint`).
+- **`settings.rebirth`**: Cooldown (`cooldown-seconds`), `allow-change-from-legendary`, sensory pulse triggered when drinking the Draught (`nausea-ticks`, `vision-effect`: `DARKNESS` or `BLINDNESS`, `vision-ticks`), `reset-tier-on-rebirth` (deletes saved tier rows when drunk, with random standard bloodline assignment if dismissed or disconnected), and the **Draught of Yggdrasil Rebirth** item (`material`, `display-name`, `lore`, `item-model`, `custom-model-data`, `glint`).
+- **`settings.upgrade-rune`**: Base item template (`material`, `display-name`, `lore`, `glint`, `max-stack-size`) for Bloodline Upgrade Runes (`Tier I → Tier III`).
+- **`settings.master-rune`**: Base item template for Norse Master Runes (`Tier III → Master`).
 - **`settings.active-skill`**: `double-sneak-trigger` (default `true`), `double-sneak-window-ms` (default `400`), and optional `sneak-swap-trigger` (default `false`), all alongside `/ygg skill`.
 - **`races.<id>`**: Defines each standard (`selectable: true`) or legendary (`selectable: false`, `legendary: true`) bloodline:
-  - **Icons & display:** `icon`, `icon-model`, `icon-glyph`, `menu-slot`, `bedrock-icon` (pack path or HTTP/HTTPS URL), and optional `passive-aura-color`.
-  - **Stats & combat:** `attributes`, `combat` multipliers (including `all-damage-reduction`, `dodge-chance`, `melee-lifesteal`, `immune-fire`, `undying-cooldown-seconds`, `undying-heal-amount`, `undying-invuln-ticks`), and `utility` bonuses.
-  - **Active skill:** `skill.type` (`VALKYRIE_ASCENT`, `BERSERKER_FURY`, `HYMN_OF_RENEWAL`, `TEMPEST_SURGE`, `WORLD_TREE_EMBRACE`, `SEER_REFLEX`, `ALLFATHER_SIGHT_WARD`, `WRATH_OF_MIDGARD`, `TRICKSTER_DECOY`, `GRASP_OF_HELHEIM`, `BIFROST_VIGILANCE`, or `NONE`), cooldown, duration, `aura-color`, `instant-heal`, and `bonus-damage`.
+  - **Icons & display:** `icon`, `icon-model`, `icon-glyph`, `menu-slot`, `bedrock-icon` (pack path or HTTP/HTTPS URL), `upgrade-rune-model`, `upgrade-rune-custom-model-data`, `master-rune-name`, `master-rune-model`, `master-rune-custom-model-data`, `trade-off`, and optional `passive-aura-color`.
+  - **Stats & combat:** `attributes`, `combat` multipliers (including `all-damage-reduction`, `dodge-chance`, `projectile-dodge-chance`, `melee-lifesteal`, `immune-fire`, `low-health-resist-*`, `kill-heal-*`, `ally-aura-damage-reduction`, `wet-damage-multiplier`, `flora-projectile-reduction`, `undying-cooldown-seconds`, `undying-heal-amount`, `undying-invuln-ticks`), and `utility` bonuses (including `xp-orb-bonus`, `water-breathing-in-water`, `glide-no-hunger-drain`, `golden-fortune-chance`).
+  - **Active skill:** `skill.type` (`VALKYRIE_ASCENT`, `BERSERKER_FURY`, `HYMN_OF_RENEWAL`, `TEMPEST_SURGE`, `WORLD_TREE_EMBRACE`, `SEER_REFLEX`, `ALLFATHER_SIGHT_WARD`, `WRATH_OF_MIDGARD`, `TRICKSTER_DECOY`, `GRASP_OF_HELHEIM`, `BIFROST_VIGILANCE`, or `NONE`), cooldown, duration, `aura-color`, `instant-heal`, `bonus-damage`, `cleanse-debuffs`, and `cure-fire-and-poison`.
+  - **Tiers (`tiers.2`, `tiers.3`, `tiers.4`):** Cumulative overrides for **Tier II**, **Tier III**, and **Master** (`name`, `lore`, `attributes`, `combat`, `utility`, and `skill` scaling via `duration-bonus-ticks`, `cooldown-multiplier`, `extra-heal`, `cleanse-debuffs`, `cure-fire-and-poison`). Legendary bloodlines always operate at **Master** power.
+
+## `talismans.yml`
+
+Configures portable Norse Talismans (`talismans` module):
+- **`settings.activation-mode`**: `OFFHAND_OR_HOTBAR` (off-hand first, then hotbar `0–8`, max 1 active at a time) or `OFFHAND_ONLY`.
+- **`settings.show-effect-feedback`**: Shows vanilla Water Breathing HUD icon for Ægir's Tide plus subtle particle/ActionBar proc cues for Yggdrasil's Root, Kvasir's Mead, and Naglfar's Fang (`true` by default).
+- **`talismans.<id>`**: Defines each talisman's base `material`, `item-model`, `custom-model-data`, `glint`, `lore`, and `effects` (`out-of-combat-regen-amount`, `crop-growth-bonus`, `movement-speed-multiplier`, `fall-damage-multiplier`, `xp-bonus`, `enchant-lapis-save-chance`, `fire-damage-multiplier`, `auto-smelt-ores`, `water-breathing`, `boat-speed-multiplier`, `fishing-bonus-chance`, `sneak-reveal-radius`, `projectile-damage-multiplier`, `first-strike-*`).

@@ -26,6 +26,21 @@ class PlayerProfileRepository(
             }
         }
 
+        val raceTiers = ConcurrentHashMap<String, Int>()
+        conn.prepareStatement(
+            "SELECT race_id, tier FROM ygg_race_tiers WHERE uuid = ?"
+        ).use { ps ->
+            ps.setString(1, id)
+            ps.executeQuery().use { rs ->
+                while (rs.next()) {
+                    val tier = rs.getInt("tier").coerceIn(1, 4)
+                    if (tier > 1) {
+                        raceTiers[rs.getString("race_id").lowercase()] = tier
+                    }
+                }
+            }
+        }
+
         val pity = ConcurrentHashMap<String, Int>()
         conn.prepareStatement(
             "SELECT vault_id, pity_count FROM ygg_vault_pity WHERE uuid = ?"
@@ -57,6 +72,7 @@ class PlayerProfileRepository(
             raceId = raceId,
             lastRaceChangeEpochMs = lastRaceChange,
             raceSuppressed = raceSuppressed,
+            raceTiers = raceTiers,
             vaultPity = pity,
             cooldowns = cooldowns,
         )
@@ -103,6 +119,28 @@ class PlayerProfileRepository(
                 ps.setInt(4, if (profile.raceSuppressed) 1 else 0)
                 ps.setLong(5, now)
                 ps.executeUpdate()
+            }
+
+            conn.prepareStatement("DELETE FROM ygg_race_tiers WHERE uuid = ?").use { ps ->
+                ps.setString(1, id)
+                ps.executeUpdate()
+            }
+
+            if (profile.raceTiers.isNotEmpty()) {
+                conn.prepareStatement(
+                    "INSERT INTO ygg_race_tiers (uuid, race_id, tier) VALUES (?, ?, ?)"
+                ).use { ps ->
+                    profile.raceTiers.forEach { (raceId, tier) ->
+                        val clamped = tier.coerceIn(1, 4)
+                        if (clamped > 1) {
+                            ps.setString(1, id)
+                            ps.setString(2, raceId.lowercase())
+                            ps.setInt(3, clamped)
+                            ps.addBatch()
+                        }
+                    }
+                    ps.executeBatch()
+                }
             }
 
             val upsertPitySql = when (databaseManager.dialect) {

@@ -1,5 +1,6 @@
 modules:
   races: true
+  talismans: true
   runic: true
   artifacts: true
   vaults: true

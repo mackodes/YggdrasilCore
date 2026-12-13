@@ -4,9 +4,10 @@ YggdrasilCore sticks to native Paper (1.26+) APIs and Floodgate so Java and Bedr
 
 ## Custom Items
 
-- Items use Paper's native `minecraft:item_model` component (`DataComponentTypes.ITEM_MODEL`) via `VanillaItemModelProvider`, pointing to keys like `yggdrasilcore:mjolnir`.
-- Numeric `custom_model_data` floats can also be written alongside `item_model` if you support older resource packs.
+- Items use Paper's native `minecraft:item_model` component (`DataComponentTypes.ITEM_MODEL`) via `VanillaItemModelProvider`, pointing to keys like `yggdrasilcore:mjolnir`, `yggdrasilcore:rune_valkyrie_sworn`, or `yggdrasilcore:talisman_sleipnir`.
+- Numeric `custom_model_data` floats (`1001` for Draught, `1101–1106` for Bloodline Upgrade Runes, `1201–1207` for Talismans) are also written alongside `item_model` when enabled.
 - For Bedrock clients, map each `yggdrasilcore:*` `item_model` entry in Geyser's v2 `custom_mappings/` JSON and ship the matching Bedrock texture/model pack.
+
 
 ## Boss Rigs
 
