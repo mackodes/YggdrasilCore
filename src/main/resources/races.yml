@@ -11,15 +11,35 @@ settings:
   rebirth:
     cooldown-seconds: 86400
     allow-change-from-legendary: false
+    nausea-ticks: 20
+    vision-effect: DARKNESS
+    vision-ticks: 20
+    reset-tier-on-rebirth: true
     item:
       material: POTION
       display-name: "<gold><bold>Draught of Yggdrasil Rebirth</bold></gold>"
       lore:
         - "<gray>A shimmering elixir brewed from World-Tree sap.</gray>"
-        - "<yellow>Drink or right-click</yellow> <gray>to choose a new bloodline.</gray>"
+        - "<yellow>Drink</yellow> <gray>to choose a new bloodline (resets tier to Tier I).</gray>"
       item-model: rebirth_draught
       custom-model-data: 1001
       glint: true
+  upgrade-rune:
+    material: AMETHYST_SHARD
+    display-name: "<gold><bold>Bloodline Rune:</bold></gold> <race>"
+    lore:
+      - "<gray>An etched fragment of the World-Tree attuned to <white><race_plain></white>.</gray>"
+      - "<yellow>Right-click</yellow> <gray>while bearing this bloodline to ascend up to Tier III.</gray>"
+    glint: true
+    max-stack-size: 16
+  master-rune:
+    material: NETHER_STAR
+    display-name: "<gold><bold><master_rune></bold></gold>"
+    lore:
+      - "<gray>Mythic ascension relic attuned to <white><race_plain></white>.</gray>"
+      - "<yellow>Right-click</yellow> <gray>at <aqua>Tier III</aqua> to awaken <gold>Master</gold> tier.</gray>"
+    glint: true
+    max-stack-size: 1
   active-skill:
     double-sneak-trigger: true
     double-sneak-window-ms: 400
@@ -35,30 +55,37 @@ races:
     icon-model: ""
     icon-glyph: ""
     bedrock-icon: "textures/items/trident.png"
+    upgrade-rune-model: rune_valkyrie_sworn
+    upgrade-rune-custom-model-data: 1101
+    master-rune-name: "Master Rune of Brynhildr's Wing"
+    master-rune-model: master_rune_valkyrie_sworn
+    master-rune-custom-model-data: 1151
     menu-slot: 10
+    trade-off:
+      - "-1 max heart (18 HP) in close melee"
     lore:
-      - "<gold>Passives:</gold>"
-      - "  <green>• +10% movement speed & +10% projectile/spear/trident damage</green>"
-      - "  <green>• -35% fall damage & upward wind-gust on landing</green>"
+      - "<gold>Passives (Tier I → Master):</gold>"
+      - "  <green>• +5%→10% speed & -20%→35% fall damage (+landing gust at Tier III)</green>"
+      - "  <green>• Tier II: +10% bow/spear/trident dmg | Master: heal +1 heart on ranged/spear kills</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Valkyrie's Ascent (10s / 45s CD): Wind launch, Speed II, Jump II, Slow Falling & +15% ranged/spear dmg</green>"
+      - "  <green>• Valkyrie's Ascent (8s→18s / 45s CD): Wind launch, Speed II, Jump II, Slow Falling & +15% ranged dmg</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -1 max heart (18 HP) in close melee</red>"
     attributes:
       max-health-delta: 0.0
-      movement-speed-multiplier: 0.10
+      movement-speed-multiplier: 0.05
       knockback-resistance: 0.0
       water-movement-efficiency: 0.0
     combat:
       melee-damage-multiplier: 0.0
       axe-mace-damage-multiplier: 0.0
-      projectile-damage-multiplier: 0.10
-      spear-trident-damage-multiplier: 0.10
-      fall-damage-multiplier: 0.65
+      projectile-damage-multiplier: 0.0
+      spear-trident-damage-multiplier: 0.0
+      fall-damage-multiplier: 0.80
       fire-damage-multiplier: 1.0
       lightning-damage-multiplier: 1.0
-      landing-gust-min-fall: 4.0
-      landing-gust-velocity: 0.42
+      landing-gust-min-fall: 0.0
+      landing-gust-velocity: 0.0
       melee-fragility-health-delta: -2.0
       melee-fragility-duration-ticks: 100
     utility:
@@ -71,10 +98,52 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: VALKYRIE_ASCENT
+      description: "Wind launch, Speed II, Jump II, Slow Falling & +15% ranged/spear dmg"
       cooldown-seconds: 45
-      duration-ticks: 200
+      duration-ticks: 160
       aura-color: "#55FFFF"
       bonus-damage: 0.15
+    tiers:
+      1:
+        name: "Tier I"
+        lore:
+          - "+5% speed & -20% fall damage"
+      2:
+        name: "Tier II"
+        lore:
+          - "+10% speed, +10% bow/spear/trident dmg & Ascent Wingbeat knockback gust"
+        attributes:
+          movement-speed-multiplier: 0.10
+        combat:
+          projectile-damage-multiplier: 0.10
+          spear-trident-damage-multiplier: 0.10
+        skill:
+          duration-bonus-ticks: 40
+      3:
+        name: "Tier III"
+        lore:
+          - "-35% fall dmg, landing gust; Ascent +25% ranged/spear dmg & fall immunity"
+        combat:
+          fall-damage-multiplier: 0.65
+          landing-gust-min-fall: 4.0
+          landing-gust-velocity: 0.42
+        skill:
+          duration-bonus-ticks: 60
+          bonus-damage: 0.25
+      4:
+        name: "Master"
+        lore:
+          - "Chooser of the Slain (1h kill heal + no glide hunger); Ascent Absorption & +3 wind-burst hit"
+        combat:
+          kill-heal-amount: 2.0
+          kill-heal-ranged-only: true
+          kill-speed-ticks: 40
+          kill-speed-amplifier: 1
+        utility:
+          glide-no-hunger-drain: true
+        skill:
+          duration-bonus-ticks: 80
+          cooldown-multiplier: 0.90
 
   einjar_born:
     display-name: "<red><bold>Einjar-Born</bold></red>"
@@ -85,13 +154,20 @@ races:
     icon-model: ""
     icon-glyph: ""
     bedrock-icon: "textures/items/iron_axe.png"
+    upgrade-rune-model: rune_einjar_born
+    upgrade-rune-custom-model-data: 1102
+    master-rune-name: "Master Rune of Valhalla's Oath"
+    master-rune-model: master_rune_einjar_born
+    master-rune-custom-model-data: 1152
     menu-slot: 11
+    trade-off:
+      - "+10% fire & lava burn damage"
     lore:
-      - "<gold>Passives:</gold>"
-      - "  <green>• +1 max heart (22 HP) & +10% melee/axe/mace damage</green>"
-      - "  <green>• +15% combat XP & post-kill Speed I burst</green>"
+      - "<gold>Passives (Tier I → Master):</gold>"
+      - "  <green>• +1 max heart (22 HP) & +5%→10% melee/axe/mace damage</green>"
+      - "  <green>• Tier II: +15% combat XP & kill Speed | Tier III: low-HP Resistance | Master: kill heal + CD trim</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Berserker's Fury (12s / 55s CD): Strength I, Resistance I, Speed I & +2 Absorption hearts</green>"
+      - "  <green>• Berserker's Fury (9s→19s / 55s CD): Strength I, Resistance I, Speed I & +2 Absorption hearts</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• +10% fire & lava burn damage</red>"
     attributes:
@@ -100,17 +176,17 @@ races:
       knockback-resistance: 0.0
       water-movement-efficiency: 0.0
     combat:
-      melee-damage-multiplier: 0.10
-      axe-mace-damage-multiplier: 0.10
+      melee-damage-multiplier: 0.05
+      axe-mace-damage-multiplier: 0.05
       projectile-damage-multiplier: 0.0
       spear-trident-damage-multiplier: 0.0
       fall-damage-multiplier: 1.0
       fire-damage-multiplier: 1.10
       lightning-damage-multiplier: 1.0
-      post-kill-speed-ticks: 80
+      post-kill-speed-ticks: 0
       post-kill-speed-amplifier: 0
     utility:
-      combat-xp-bonus: 0.15
+      combat-xp-bonus: 0.0
       rune-potency-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
@@ -119,9 +195,49 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: BERSERKER_FURY
+      description: "Strength I, Resistance I, Speed I & +2 Absorption hearts"
       cooldown-seconds: 55
-      duration-ticks: 240
+      duration-ticks: 180
       aura-color: "#FF4444"
+    tiers:
+      1:
+        name: "Tier I"
+        lore:
+          - "+1 max heart (22 HP) & +5% melee/axe/mace damage"
+      2:
+        name: "Tier II"
+        lore:
+          - "+15% combat XP, kill Speed & Battle-Cry (+1 heart heal + cleanse on Fury)"
+        combat:
+          post-kill-speed-ticks: 80
+          post-kill-speed-amplifier: 0
+        utility:
+          combat-xp-bonus: 0.15
+        skill:
+          duration-bonus-ticks: 40
+          extra-heal: 2.0
+      3:
+        name: "Tier III"
+        lore:
+          - "+10% melee/axe/mace, low-HP Resistance & Fury grants +4 Absorption hearts + pressure"
+        combat:
+          melee-damage-multiplier: 0.10
+          axe-mace-damage-multiplier: 0.10
+          low-health-resist-threshold: 0.40
+          low-health-resist-ticks: 60
+          low-health-resist-cooldown-ms: 20000
+        skill:
+          duration-bonus-ticks: 60
+      4:
+        name: "Master"
+        lore:
+          - "Blood-Drunk (1.5h kill heal + -3s CD); Fury grants Strength II (4s) & +3 AoE cleave"
+        combat:
+          kill-heal-amount: 3.0
+          kill-skill-cooldown-reduction-seconds: 3
+        skill:
+          duration-bonus-ticks: 80
+          cooldown-multiplier: 0.90
 
   skald_weaver:
     display-name: "<light_purple><bold>Skald-Weaver</bold></light_purple>"
@@ -132,12 +248,20 @@ races:
     icon-model: ""
     icon-glyph: ""
     bedrock-icon: "textures/items/book_enchanted.png"
+    upgrade-rune-model: rune_skald_weaver
+    upgrade-rune-custom-model-data: 1103
+    master-rune-name: "Master Rune of Bragi's Harp"
+    master-rune-model: master_rune_skald_weaver
+    master-rune-custom-model-data: 1153
     menu-slot: 12
+    trade-off:
+      - "-1 max heart (18 HP) when solo (>16 blocks from allies)"
     lore:
-      - "<gold>Passives:</gold>"
-      - "  <green>• +15% rune etching potency & +10% enchanting efficiency</green>"
+      - "<gold>Passives (Tier I → Master):</gold>"
+      - "  <green>• +8%→15% rune potency & +5%→10% enchanting efficiency</green>"
+      - "  <green>• Tier II: +10% XP orbs | Tier III: 5% ally ward aura | Master: cleanses debuffs + extra heal</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Hymn of Renewal (12s / 50s CD): Self Regen II, Speed I & +2 Absorption hearts</green>"
+      - "  <green>• Hymn of Renewal (9s→19s / 50s CD): Self Regen II, Speed I & +2 Absorption hearts</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -1 max heart (18 HP) when solo (>16 blocks from allies)</red>"
     attributes:
@@ -157,17 +281,54 @@ races:
       ally-check-radius: 16.0
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.15
-      enchanting-efficiency-bonus: 0.10
+      rune-potency-bonus: 0.08
+      enchanting-efficiency-bonus: 0.05
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
       ore-fortune-bonus: 0.0
       crop-yield-bonus: 0.0
     skill:
       type: HYMN_OF_RENEWAL
+      description: "Self Regen II, Speed I & +2 Absorption hearts"
       cooldown-seconds: 50
-      duration-ticks: 240
+      duration-ticks: 180
       aura-color: "#D870FF"
+    tiers:
+      1:
+        name: "Tier I"
+        lore:
+          - "+8% rune potency & +5% enchanting efficiency"
+      2:
+        name: "Tier II"
+        lore:
+          - "+10% XP orbs, +12% rune potency & Hymn bursts +1.5 instant hearts"
+        utility:
+          rune-potency-bonus: 0.12
+          xp-orb-bonus: 0.10
+        skill:
+          duration-bonus-ticks: 40
+          extra-heal: 3.0
+      3:
+        name: "Tier III"
+        lore:
+          - "+15% rune, +10% ench, 5% ally ward; Hymn grants Resistance I & ally Regen I"
+        combat:
+          ally-aura-damage-reduction: 0.05
+          ally-aura-radius: 12.0
+        utility:
+          rune-potency-bonus: 0.15
+          enchanting-efficiency-bonus: 0.10
+        skill:
+          duration-bonus-ticks: 60
+      4:
+        name: "Master"
+        lore:
+          - "Harp of Bragi: Hymn heals +2.5 hearts, cleanses debuffs & grants Haste II"
+        skill:
+          duration-bonus-ticks: 80
+          cooldown-multiplier: 0.90
+          extra-heal: 5.0
+          cleanse-debuffs: true
 
   fjord_voyager:
     display-name: "<blue><bold>Fjord-Voyager</bold></blue>"
@@ -178,20 +339,27 @@ races:
     icon-model: ""
     icon-glyph: ""
     bedrock-icon: "textures/items/boat_oak.png"
+    upgrade-rune-model: rune_fjord_voyager
+    upgrade-rune-custom-model-data: 1104
+    master-rune-name: "Master Rune of Njörðr's Gale"
+    master-rune-model: master_rune_fjord_voyager
+    master-rune-custom-model-data: 1154
     menu-slot: 14
+    trade-off:
+      - "-5% sprint speed on dry desert/badlands sand"
     lore:
-      - "<gold>Passives:</gold>"
-      - "  <green>• +15% water/boat speed & -15% lightning/storm damage</green>"
-      - "  <green>• Dolphin's Grace in water & +15% fishing catch bonus</green>"
+      - "<gold>Passives (Tier I → Master):</gold>"
+      - "  <green>• +10%→15% water/boat speed & -10%→15% lightning damage</green>"
+      - "  <green>• Tier II: Dolphin's Grace & +15% fish | Tier III: Water Breathing | Master: +10% wet melee/trident dmg</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Tempest Surge (12s / 50s CD): Speed II, Resistance I, Conduit Power & +2 shock dmg on hit</green>"
+      - "  <green>• Tempest Surge (9s→19s / 50s CD): Speed II, Resistance I, Conduit Power & +2 shock dmg on hit</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -5% sprint speed on dry desert/badlands sand</red>"
     attributes:
       max-health-delta: 0.0
       movement-speed-multiplier: 0.0
       knockback-resistance: 0.0
-      water-movement-efficiency: 0.15
+      water-movement-efficiency: 0.10
     combat:
       melee-damage-multiplier: 0.0
       axe-mace-damage-multiplier: 0.0
@@ -199,7 +367,7 @@ races:
       spear-trident-damage-multiplier: 0.0
       fall-damage-multiplier: 1.0
       fire-damage-multiplier: 1.0
-      lightning-damage-multiplier: 0.85
+      lightning-damage-multiplier: 0.90
     utility:
       combat-xp-bonus: 0.0
       rune-potency-bonus: 0.0
@@ -208,16 +376,54 @@ races:
       vault-luck-bonus: 0.0
       ore-fortune-bonus: 0.0
       crop-yield-bonus: 0.0
-      water-dolphins-grace: true
-      boat-speed-multiplier: 0.15
-      fishing-bonus-chance: 0.15
+      water-dolphins-grace: false
+      boat-speed-multiplier: 0.10
+      fishing-bonus-chance: 0.0
       sand-speed-penalty: -0.05
     skill:
       type: TEMPEST_SURGE
+      description: "Speed II, Resistance I, Conduit Power & +2 shock dmg on hit"
       cooldown-seconds: 50
-      duration-ticks: 240
+      duration-ticks: 180
       aura-color: "#38BDF8"
       bonus-damage: 2.0
+    tiers:
+      1:
+        name: "Tier I"
+        lore:
+          - "+10% water/boat speed & -10% lightning damage"
+      2:
+        name: "Tier II"
+        lore:
+          - "Dolphin's Grace, +15% fish & Surge launches a forward Tide-Dash"
+        utility:
+          water-dolphins-grace: true
+          fishing-bonus-chance: 0.15
+        skill:
+          duration-bonus-ticks: 40
+      3:
+        name: "Tier III"
+        lore:
+          - "+15% water/boat, Water Breathing; Surge +3 shock dmg & Slowness I (1s)"
+        attributes:
+          water-movement-efficiency: 0.15
+        combat:
+          lightning-damage-multiplier: 0.85
+        utility:
+          boat-speed-multiplier: 0.15
+          water-breathing-in-water: true
+        skill:
+          duration-bonus-ticks: 60
+          bonus-damage: 3.0
+      4:
+        name: "Master"
+        lore:
+          - "+10% wet melee/trident dmg & Surge calls storm lightning bolts every 3s"
+        combat:
+          wet-damage-multiplier: 0.10
+        skill:
+          duration-bonus-ticks: 80
+          cooldown-multiplier: 0.90
 
   yggdrasil_verdant:
     display-name: "<green><bold>Yggdrasil-Verdant</bold></green>"
@@ -228,13 +434,20 @@ races:
     icon-model: ""
     icon-glyph: ""
     bedrock-icon: "textures/items/sapling_oak.png"
+    upgrade-rune-model: rune_yggdrasil_verdant
+    upgrade-rune-custom-model-data: 1105
+    master-rune-name: "Master Rune of Mímisbrunnr's Root"
+    master-rune-model: master_rune_yggdrasil_verdant
+    master-rune-custom-model-data: 1155
     menu-slot: 15
+    trade-off:
+      - "+10% fire & flame damage"
     lore:
-      - "<gold>Passives:</gold>"
-      - "  <green>• +15% crop/sapling yield & -25% forest/taiga/grove fall damage</green>"
-      - "  <green>• Nature's Mend: gentle regen near trees/flowers in daylight</green>"
+      - "<gold>Passives (Tier I → Master):</gold>"
+      - "  <green>• +10%→15% crop/sapling yield & -15%→25% forest fall damage</green>"
+      - "  <green>• Tier II: Nature's Mend regen | Tier III: Ironbark -10% proj dmg | Master: faster Mend + cure</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• World-Tree's Embrace (14s / 55s CD): Instant +2 hearts heal, Regen I, Resistance I & Fire Resistance</green>"
+      - "  <green>• World-Tree's Embrace (10s→20s / 55s CD): +2 hearts heal, Regen I, Resistance I & Fire Resistance</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• +10% fire & flame damage</red>"
     attributes:
@@ -248,7 +461,7 @@ races:
       projectile-damage-multiplier: 0.0
       spear-trident-damage-multiplier: 0.0
       fall-damage-multiplier: 1.0
-      forest-fall-damage-multiplier: 0.75
+      forest-fall-damage-multiplier: 0.85
       fire-damage-multiplier: 1.10
       lightning-damage-multiplier: 1.0
     utility:
@@ -258,16 +471,51 @@ races:
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
       ore-fortune-bonus: 0.0
-      crop-yield-bonus: 0.15
-      daylight-flora-regen: true
+      crop-yield-bonus: 0.10
+      daylight-flora-regen: false
       flora-regen-interval-ticks: 80
       flora-regen-amount: 1.0
     skill:
       type: WORLD_TREE_EMBRACE
+      description: "Instant +2 hearts heal, Regen I, Resistance I & Fire Resistance"
       cooldown-seconds: 55
-      duration-ticks: 280
+      duration-ticks: 200
       aura-color: "#4ADE80"
       instant-heal: 4.0
+    tiers:
+      1:
+        name: "Tier I"
+        lore:
+          - "+10% crop/sapling yield & -15% forest fall damage"
+      2:
+        name: "Tier II"
+        lore:
+          - "Nature's Mend regen, +15% crops & Embrace heals +3 hearts + hunger"
+        utility:
+          crop-yield-bonus: 0.15
+          daylight-flora-regen: true
+        skill:
+          duration-bonus-ticks: 40
+          extra-heal: 2.0
+      3:
+        name: "Tier III"
+        lore:
+          - "-25% forest fall, Ironbark (-10% proj); Embrace slows foes (4b) & Regen II (5s)"
+        combat:
+          forest-fall-damage-multiplier: 0.75
+          flora-projectile-reduction: 0.10
+        skill:
+          duration-bonus-ticks: 60
+      4:
+        name: "Master"
+        lore:
+          - "Heartwood Sap (50% stronger Mend); Embrace cures burn/debuffs + Absorption & Resistance II (4s)"
+        utility:
+          flora-regen-amount: 1.5
+        skill:
+          duration-bonus-ticks: 80
+          cooldown-multiplier: 0.90
+          cure-fire-and-poison: true
 
   vanaheim_seer:
     display-name: "<gold><bold>Vanaheim-Seer</bold></gold>"
@@ -278,12 +526,20 @@ races:
     icon-model: ""
     icon-glyph: ""
     bedrock-icon: "textures/items/spyglass.png"
+    upgrade-rune-model: rune_vanaheim_seer
+    upgrade-rune-custom-model-data: 1106
+    master-rune-name: "Master Rune of Freyja's Seiðr"
+    master-rune-model: master_rune_vanaheim_seer
+    master-rune-custom-model-data: 1156
     menu-slot: 16
+    trade-off:
+      - "-5% raw melee strike damage"
     lore:
-      - "<gold>Passives:</gold>"
-      - "  <green>• +15% trade/economy payout & +10% vault luck & ore drops</green>"
+      - "<gold>Passives (Tier I → Master):</gold>"
+      - "  <green>• +8%→15% trade payout & +5%→10% ore drops</green>"
+      - "  <green>• Tier II: +10% Vault luck | Tier III: +10% projectile dodge | Master: bonus gold nuggets</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Seer's Reflex (12s / 50s CD): Reveals nearby targets, Speed II, Haste II & +2 Absorption hearts</green>"
+      - "  <green>• Seer's Reflex (9s→19s / 50s CD): Reveals nearby targets, Speed II, Haste II & +2 Absorption hearts</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -5% raw melee strike damage</red>"
     attributes:
@@ -303,16 +559,54 @@ races:
       combat-xp-bonus: 0.0
       rune-potency-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
-      trade-payout-bonus: 0.15
-      vault-luck-bonus: 0.10
-      ore-fortune-bonus: 0.10
+      trade-payout-bonus: 0.08
+      vault-luck-bonus: 0.0
+      ore-fortune-bonus: 0.05
       crop-yield-bonus: 0.0
     skill:
       type: SEER_REFLEX
+      description: "Reveals nearby targets (28b), Speed II, Haste II & +2 Absorption hearts"
       cooldown-seconds: 50
       radius: 28.0
-      duration-ticks: 240
+      duration-ticks: 180
       aura-color: "#FACC15"
+    tiers:
+      1:
+        name: "Tier I"
+        lore:
+          - "+8% trade payout & +5% ore drops"
+      2:
+        name: "Tier II"
+        lore:
+          - "+10% Vault luck, +12% trade & Reflex widens (36b) + Night Vision + Jump I"
+        utility:
+          trade-payout-bonus: 0.12
+          vault-luck-bonus: 0.10
+        skill:
+          duration-bonus-ticks: 40
+          radius: 36.0
+      3:
+        name: "Tier III"
+        lore:
+          - "+15% trade, +10% ore, +10% proj dodge & +15% active dodge during Reflex"
+        combat:
+          projectile-dodge-chance: 0.10
+        utility:
+          trade-payout-bonus: 0.15
+          ore-fortune-bonus: 0.10
+        skill:
+          duration-bonus-ticks: 60
+      4:
+        name: "Master"
+        lore:
+          - "Golden Fortune (18% gold nuggets); Reflex (44b) dashes & +4 first hit on revealed foes"
+        utility:
+          golden-fortune-chance: 0.18
+        skill:
+          duration-bonus-ticks: 80
+          cooldown-multiplier: 0.90
+          radius: 44.0
+          bonus-damage: 4.0
 
   allfathers_chosen:
     display-name: "<dark_aqua><bold>Allfather's Chosen</bold></dark_aqua>"
@@ -355,6 +649,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: ALLFATHER_SIGHT_WARD
+      description: "48b reveal, Strength II, Resistance II, Regen II & Absorption III"
       cooldown-seconds: 30
       radius: 48.0
       duration-ticks: 300
@@ -404,6 +699,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: WRATH_OF_MIDGARD
+      description: "Strength II, Resistance II, Speed II, Absorption IV & storm hits"
       cooldown-seconds: 30
       duration-ticks: 300
       aura-color: "#FACC15"
@@ -449,6 +745,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: TRICKSTER_DECOY
+      description: "Decoy dash, Invisibility, Speed III, Strength II, Regen II & Absorption III"
       cooldown-seconds: 25
       radius: 8.0
       duration-ticks: 280
@@ -501,6 +798,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: GRASP_OF_HELHEIM
+      description: "+4 hearts heal, Strength II, Resistance II, Regen II & Frost Wave"
       cooldown-seconds: 30
       radius: 8.0
       duration-ticks: 300
@@ -547,6 +845,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: BIFROST_VIGILANCE
+      description: "48b reveal, Speed III, Strength II, Resistance II & Knockback Pulse"
       cooldown-seconds: 25
       radius: 48.0
       duration-ticks: 300

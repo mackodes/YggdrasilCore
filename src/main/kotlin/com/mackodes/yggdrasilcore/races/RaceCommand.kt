@@ -24,6 +24,64 @@ class RaceCommand(
         buildSkillBranch(),
     )
 
+    fun rootCommands(): List<Pair<LiteralArgumentBuilder<CommandSourceStack>, String>> = listOf(
+        buildPublicProfileCommand() to "Open your active Bloodline Profile",
+        buildPublicInfoCommand() to "View bloodline tiers and skill progression",
+    )
+
+    private fun buildPublicProfileCommand(): LiteralArgumentBuilder<CommandSourceStack> =
+        Commands.literal("yggprofile")
+            .requires { it.sender.hasPermission(PERM_INFO) }
+            .executes { ctx ->
+                val player = ctx.source.sender as? Player
+                if (player == null) {
+                    messages.send(ctx.source.sender, "general.player-only")
+                } else {
+                    selectionUi.openProfile(player, player)
+                }
+                Command.SINGLE_SUCCESS
+            }
+
+    private fun buildPublicInfoCommand(): LiteralArgumentBuilder<CommandSourceStack> =
+        Commands.literal("ygginfo")
+            .requires { it.sender.hasPermission(PERM_INFO) }
+            .executes { ctx ->
+                val player = ctx.source.sender as? Player
+                if (player == null) {
+                    messages.send(ctx.source.sender, "general.player-only")
+                } else {
+                    val race = raceManager.getPlayerRace(player.uniqueId)
+                    if (race == null) {
+                        messages.send(player, "races.info-none", MessageService.placeholder("player", player.name))
+                    } else {
+                        selectionUi.openRaceInfo(player, race)
+                    }
+                }
+                Command.SINGLE_SUCCESS
+            }
+            .then(
+                Commands.argument("raceId", StringArgumentType.word())
+                    .suggests { _, builder ->
+                        registry.all().forEach { builder.suggest(it.id) }
+                        builder.buildFuture()
+                    }
+                    .executes { ctx ->
+                        val raceId = StringArgumentType.getString(ctx, "raceId")
+                        val race = registry.get(raceId)
+                        if (race == null) {
+                            messages.send(ctx.source.sender, "races.not-found", MessageService.placeholder("id", raceId))
+                            return@executes Command.SINGLE_SUCCESS
+                        }
+                        val player = ctx.source.sender as? Player
+                        if (player != null) {
+                            selectionUi.openRaceInfo(player, race)
+                        } else {
+                            sendRaceCodexConsole(ctx.source.sender, race)
+                        }
+                        Command.SINGLE_SUCCESS
+                    }
+            )
+
     private fun buildProfileBranch(): LiteralArgumentBuilder<CommandSourceStack> =
         Commands.literal("profile")
             .requires { it.sender.hasPermission(PERM_INFO) }
@@ -36,6 +94,29 @@ class RaceCommand(
                 }
                 Command.SINGLE_SUCCESS
             }
+            .then(
+                Commands.argument("target", StringArgumentType.word())
+                    .requires { it.sender.hasPermission(PERM_INFO_OTHERS) }
+                    .suggests { _, builder ->
+                        Bukkit.getOnlinePlayers().forEach { builder.suggest(it.name) }
+                        builder.buildFuture()
+                    }
+                    .executes { ctx ->
+                        val targetName = StringArgumentType.getString(ctx, "target")
+                        val target = Bukkit.getPlayerExact(targetName)
+                        if (target == null) {
+                            messages.send(ctx.source.sender, "races.player-not-found", MessageService.placeholder("player", targetName))
+                        } else {
+                            val viewer = ctx.source.sender as? Player
+                            if (viewer != null) {
+                                selectionUi.openProfile(viewer, target)
+                            } else {
+                                sendRaceInfo(ctx.source.sender, target)
+                            }
+                        }
+                        Command.SINGLE_SUCCESS
+                    }
+            )
 
     private fun buildSkillBranch(): LiteralArgumentBuilder<CommandSourceStack> =
         Commands.literal("skill")
@@ -82,7 +163,12 @@ class RaceCommand(
                         if (player == null) {
                             messages.send(ctx.source.sender, "general.player-only")
                         } else {
-                            selectionUi.openProfile(player, player)
+                            val race = raceManager.getPlayerRace(player.uniqueId)
+                            if (race == null) {
+                                messages.send(player, "races.info-none", MessageService.placeholder("player", player.name))
+                            } else {
+                                selectionUi.openRaceInfo(player, race)
+                            }
                         }
                         Command.SINGLE_SUCCESS
                     }
@@ -103,9 +189,12 @@ class RaceCommand(
                                         MessageService.placeholder("player", targetName),
                                     )
                                 } else {
+                                    val race = raceManager.getPlayerRace(target.uniqueId)
                                     val viewer = ctx.source.sender as? Player
-                                    if (viewer != null) {
-                                        selectionUi.openProfile(viewer, target)
+                                    if (race == null) {
+                                        messages.send(ctx.source.sender, "races.info-none", MessageService.placeholder("player", target.name))
+                                    } else if (viewer != null) {
+                                        selectionUi.openRaceInfo(viewer, race)
                                     } else {
                                         sendRaceInfo(ctx.source.sender, target)
                                     }
@@ -239,6 +328,110 @@ class RaceCommand(
                             }
                     )
             )
+            .then(
+                Commands.literal("tier")
+                    .requires { it.sender.hasPermission(PERM_ADMIN_TIER) }
+                    .then(
+                        Commands.argument("target", StringArgumentType.word())
+                            .suggests { _, builder ->
+                                Bukkit.getOnlinePlayers().forEach { builder.suggest(it.name) }
+                                builder.buildFuture()
+                            }
+                            .then(
+                                Commands.argument("tier", StringArgumentType.word())
+                                    .suggests { _, builder ->
+                                        listOf("1", "2", "3", "4", "master").forEach { builder.suggest(it) }
+                                        builder.buildFuture()
+                                    }
+                                    .executes { ctx ->
+                                        setPlayerTierCommand(
+                                            ctx.source.sender,
+                                            StringArgumentType.getString(ctx, "target"),
+                                            StringArgumentType.getString(ctx, "tier"),
+                                        )
+                                        Command.SINGLE_SUCCESS
+                                    }
+                            )
+                    )
+            )
+            .then(
+                Commands.literal("give-upgrade-rune")
+                    .requires { it.sender.hasPermission(PERM_ADMIN_GIVE) }
+                    .then(
+                        Commands.argument("target", StringArgumentType.word())
+                            .suggests { _, builder ->
+                                Bukkit.getOnlinePlayers().forEach { builder.suggest(it.name) }
+                                builder.buildFuture()
+                            }
+                            .then(
+                                Commands.argument("raceId", StringArgumentType.word())
+                                    .suggests { _, builder ->
+                                        registry.all().filter { !it.legendary }.forEach { builder.suggest(it.id) }
+                                        builder.buildFuture()
+                                    }
+                                    .executes { ctx ->
+                                        giveUpgradeRune(
+                                            ctx.source.sender,
+                                            StringArgumentType.getString(ctx, "target"),
+                                            StringArgumentType.getString(ctx, "raceId"),
+                                            1,
+                                        )
+                                        Command.SINGLE_SUCCESS
+                                    }
+                                    .then(
+                                        Commands.argument("amount", IntegerArgumentType.integer(1, 64))
+                                            .executes { ctx ->
+                                                giveUpgradeRune(
+                                                    ctx.source.sender,
+                                                    StringArgumentType.getString(ctx, "target"),
+                                                    StringArgumentType.getString(ctx, "raceId"),
+                                                    IntegerArgumentType.getInteger(ctx, "amount"),
+                                                )
+                                                Command.SINGLE_SUCCESS
+                                            }
+                                    )
+                            )
+                    )
+            )
+            .then(
+                Commands.literal("give-master-rune")
+                    .requires { it.sender.hasPermission(PERM_ADMIN_GIVE) }
+                    .then(
+                        Commands.argument("target", StringArgumentType.word())
+                            .suggests { _, builder ->
+                                Bukkit.getOnlinePlayers().forEach { builder.suggest(it.name) }
+                                builder.buildFuture()
+                            }
+                            .then(
+                                Commands.argument("raceId", StringArgumentType.word())
+                                    .suggests { _, builder ->
+                                        registry.all().filter { !it.legendary }.forEach { builder.suggest(it.id) }
+                                        builder.buildFuture()
+                                    }
+                                    .executes { ctx ->
+                                        giveMasterRune(
+                                            ctx.source.sender,
+                                            StringArgumentType.getString(ctx, "target"),
+                                            StringArgumentType.getString(ctx, "raceId"),
+                                            1,
+                                        )
+                                        Command.SINGLE_SUCCESS
+                                    }
+                                    .then(
+                                        Commands.argument("amount", IntegerArgumentType.integer(1, 64))
+                                            .executes { ctx ->
+                                                giveMasterRune(
+                                                    ctx.source.sender,
+                                                    StringArgumentType.getString(ctx, "target"),
+                                                    StringArgumentType.getString(ctx, "raceId"),
+                                                    IntegerArgumentType.getInteger(ctx, "amount"),
+                                                )
+                                                Command.SINGLE_SUCCESS
+                                            }
+                                    )
+                            )
+                    )
+            )
 
     private fun toggleGlobalSuppression(sender: org.bukkit.command.CommandSender) {
         val online = Bukkit.getOnlinePlayers().toList()
@@ -345,6 +538,136 @@ class RaceCommand(
         )
     }
 
+    private fun setPlayerTierCommand(sender: org.bukkit.command.CommandSender, targetName: String, rawTier: String) {
+        val target = Bukkit.getPlayerExact(targetName)
+        if (target == null) {
+            messages.send(
+                sender,
+                "races.player-not-found",
+                MessageService.placeholder("player", targetName),
+            )
+            return
+        }
+        val parsed = RaceTier.parse(rawTier)
+        if (parsed == null) {
+            messages.send(
+                sender,
+                "races.tier-invalid",
+                MessageService.placeholder("tier", rawTier),
+            )
+            return
+        }
+        val currentRace = raceManager.getPlayerRace(target.uniqueId)
+        if (currentRace == null) {
+            messages.send(
+                sender,
+                "races.info-none",
+                MessageService.placeholder("player", target.name),
+            )
+            return
+        }
+        if (currentRace.legendary) {
+            messages.send(sender, "races.tier-legendary-max")
+            return
+        }
+        val applied = raceManager.setPlayerTier(target, parsed) ?: return
+        val tierName = RaceTier.displayName(applied)
+        messages.send(
+            sender,
+            "races.admin-tier-set",
+            MessageService.placeholder("player", target.name),
+            MessageService.placeholder("tier", tierName),
+            MessageService.placeholder("race", stripDisplay(currentRace.displayName, currentRace.id)),
+        )
+        raceManager.announceTierUpgraded(target, currentRace, applied)
+    }
+
+    private fun giveUpgradeRune(
+        sender: org.bukkit.command.CommandSender,
+        targetName: String,
+        raceId: String,
+        amount: Int,
+    ) {
+        val target = Bukkit.getPlayerExact(targetName)
+        if (target == null) {
+            messages.send(
+                sender,
+                "races.player-not-found",
+                MessageService.placeholder("player", targetName),
+            )
+            return
+        }
+        val race = registry.get(raceId)
+        if (race == null || race.legendary) {
+            messages.send(
+                sender,
+                "races.not-found",
+                MessageService.placeholder("id", raceId),
+            )
+            return
+        }
+        val stack = raceManager.createUpgradeRune(race, amount)
+        val overflow = target.inventory.addItem(stack)
+        overflow.values.forEach { target.world.dropItemNaturally(target.location, it) }
+        messages.send(
+            sender,
+            "races.upgrade-rune-given",
+            MessageService.placeholder("player", target.name),
+            MessageService.placeholder("amount", amount.toString()),
+            MessageService.placeholder("race", stripDisplay(race.displayName, race.id)),
+        )
+    }
+
+    private fun giveMasterRune(
+        sender: org.bukkit.command.CommandSender,
+        targetName: String,
+        raceId: String,
+        amount: Int,
+    ) {
+        val target = Bukkit.getPlayerExact(targetName)
+        if (target == null) {
+            messages.send(
+                sender,
+                "races.player-not-found",
+                MessageService.placeholder("player", targetName),
+            )
+            return
+        }
+        val race = registry.get(raceId)
+        if (race == null || race.legendary) {
+            messages.send(
+                sender,
+                "races.not-found",
+                MessageService.placeholder("id", raceId),
+            )
+            return
+        }
+        val stack = raceManager.createMasterRune(race, amount)
+        val overflow = target.inventory.addItem(stack)
+        overflow.values.forEach { target.world.dropItemNaturally(target.location, it) }
+        val masterName = race.masterRuneName ?: stripDisplay(race.displayName, race.id)
+        messages.send(
+            sender,
+            "races.master-rune-given",
+            MessageService.placeholder("player", target.name),
+            MessageService.placeholder("amount", amount.toString()),
+            MessageService.placeholder("master_rune", masterName),
+        )
+    }
+
+    private fun sendRaceCodexConsole(viewer: org.bukkit.command.CommandSender, race: RaceDefinition) {
+        messages.send(
+            viewer,
+            "races.info-header",
+            MessageService.placeholder("player", "Codex"),
+            MessageService.placeholder("race", stripDisplay(race.displayName, race.id)),
+            MessageService.placeholder("subtitle", stripDisplay(race.subtitle, race.id)),
+        )
+        race.tierSummaries.values.forEach { summary ->
+            viewer.sendMessage(messages.parse("<gold>${summary.name}</gold> <gray>— ${summary.lore.joinToString("; ")}</gray>"))
+        }
+    }
+
     private fun sendRaceInfo(viewer: org.bukkit.command.CommandSender, target: Player) {
         val race = raceManager.getPlayerRace(target.uniqueId)
         if (race == null) {
@@ -355,11 +678,12 @@ class RaceCommand(
             )
             return
         }
+        val tierName = RaceTier.displayName(raceManager.getPlayerTier(target.uniqueId))
         messages.send(
             viewer,
             "races.info-header",
             MessageService.placeholder("player", target.name),
-            MessageService.placeholder("race", stripDisplay(race.displayName, race.id)),
+            MessageService.placeholder("race", "${stripDisplay(race.displayName, race.id)} [$tierName]"),
             MessageService.placeholder("subtitle", stripDisplay(race.subtitle, race.id)),
         )
         race.lore.forEach { line ->
@@ -379,5 +703,6 @@ class RaceCommand(
         const val PERM_ADMIN_RESET = "yggdrasilcore.admin.race.reset"
         const val PERM_ADMIN_GIVE = "yggdrasilcore.admin.race.give"
         const val PERM_ADMIN_SUPPRESS = "yggdrasilcore.admin.race.suppress"
+        const val PERM_ADMIN_TIER = "yggdrasilcore.admin.race.tier"
     }
 }

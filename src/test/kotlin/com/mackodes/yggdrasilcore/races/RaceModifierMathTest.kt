@@ -24,6 +24,12 @@ class RaceModifierMathTest {
 
         val seer = RaceCombatConfig(meleeDamageMultiplier = -0.05)
         assertEquals(9.5, RaceDamageCalculator.scaleOutgoingDamage(10.0, seer, AttackWeaponKind.MELEE_OTHER), 1e-6)
+
+        val fjordMaster = RaceCombatConfig(wetDamageMultiplier = 0.10)
+        assertEquals(10.0, RaceDamageCalculator.scaleOutgoingDamage(10.0, fjordMaster, AttackWeaponKind.MELEE_OTHER, inWaterOrRain = false), 1e-6)
+        assertEquals(11.0, RaceDamageCalculator.scaleOutgoingDamage(10.0, fjordMaster, AttackWeaponKind.MELEE_OTHER, inWaterOrRain = true), 1e-6)
+        assertEquals(11.0, RaceDamageCalculator.scaleOutgoingDamage(10.0, fjordMaster, AttackWeaponKind.SPEAR_OR_TRIDENT_MELEE, inWaterOrRain = true), 1e-6)
+        assertEquals(10.0, RaceDamageCalculator.scaleOutgoingDamage(10.0, fjordMaster, AttackWeaponKind.PROJECTILE_GENERIC, inWaterOrRain = true), 1e-6)
     }
 
     @Test

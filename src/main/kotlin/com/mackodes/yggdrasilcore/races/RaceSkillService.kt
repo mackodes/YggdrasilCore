@@ -46,6 +46,7 @@ class RaceSkillService(
 
     private val activeDecoys = ConcurrentHashMap<UUID, DecoyEntry>()
     private val activeAuras = ConcurrentHashMap<UUID, ActiveSkillAura>()
+    private val firstSkillHitArmed = ConcurrentHashMap<UUID, RaceActiveSkillType>()
     private var auraTask: BukkitTask? = null
 
     fun start() {
@@ -82,8 +83,21 @@ class RaceSkillService(
         return aura.type == type
     }
 
+    fun armFirstSkillHit(playerId: UUID, type: RaceActiveSkillType) {
+        firstSkillHitArmed[playerId] = type
+    }
+
+    fun consumeFirstSkillHit(playerId: UUID, type: RaceActiveSkillType): Boolean {
+        if (!isSkillActive(playerId, type)) {
+            firstSkillHitArmed.remove(playerId, type)
+            return false
+        }
+        return firstSkillHitArmed.remove(playerId, type)
+    }
+
     fun clearAura(playerId: UUID) {
         activeAuras.remove(playerId)
+        firstSkillHitArmed.remove(playerId)
     }
 
     fun remainingCooldownSeconds(playerId: UUID, race: RaceDefinition): Long {
@@ -96,17 +110,18 @@ class RaceSkillService(
     }
 
     fun trigger(player: Player): Boolean {
-        val race = raceManager.getPlayerRace(player.uniqueId)
-        val skill = race?.skill
-        if (race == null || skill == null || skill.type == RaceActiveSkillType.NONE) {
+        val baseRace = raceManager.getPlayerRace(player.uniqueId)
+        if (baseRace == null || baseRace.skill.type == RaceActiveSkillType.NONE) {
             messages.send(player, "races.skill-unavailable")
             return false
         }
-        if (raceManager.isSuppressed(player.uniqueId)) {
+        val race = raceManager.getEffectivePlayerRace(player.uniqueId)
+        if (race == null) {
             messages.send(player, "races.suppressed-blocked")
             player.playSound(player.location, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.7f, 0.7f)
             return false
         }
+        val skill = race.skill
 
         val remainingSeconds = remainingCooldownSeconds(player.uniqueId, race)
         if (remainingSeconds > 0L) {
@@ -123,12 +138,12 @@ class RaceSkillService(
         val now = System.currentTimeMillis()
 
         when (skill.type) {
-            RaceActiveSkillType.VALKYRIE_ASCENT -> executeValkyrieAscent(player, skill)
-            RaceActiveSkillType.BERSERKER_FURY -> executeBerserkerFury(player, skill)
-            RaceActiveSkillType.HYMN_OF_RENEWAL -> executeHymnOfRenewal(player, skill)
-            RaceActiveSkillType.TEMPEST_SURGE -> executeTempestSurge(player, skill)
-            RaceActiveSkillType.WORLD_TREE_EMBRACE -> executeWorldTreeEmbrace(player, skill)
-            RaceActiveSkillType.SEER_REFLEX -> executeSeerReflex(player, skill)
+            RaceActiveSkillType.VALKYRIE_ASCENT -> executeValkyrieAscent(player, skill, race.tier)
+            RaceActiveSkillType.BERSERKER_FURY -> executeBerserkerFury(player, skill, race.tier)
+            RaceActiveSkillType.HYMN_OF_RENEWAL -> executeHymnOfRenewal(player, skill, race.tier)
+            RaceActiveSkillType.TEMPEST_SURGE -> executeTempestSurge(player, skill, race.tier)
+            RaceActiveSkillType.WORLD_TREE_EMBRACE -> executeWorldTreeEmbrace(player, skill, race.tier)
+            RaceActiveSkillType.SEER_REFLEX -> executeSeerReflex(player, skill, race.tier)
             RaceActiveSkillType.ALLFATHER_SIGHT_WARD -> executeAllfatherSightWard(player, skill)
             RaceActiveSkillType.WRATH_OF_MIDGARD -> executeWrathOfMidgard(player, skill)
             RaceActiveSkillType.TRICKSTER_DECOY -> executeTricksterDecoy(player, skill)
@@ -153,6 +168,18 @@ class RaceSkillService(
         return true
     }
 
+    fun reduceCooldown(playerId: UUID, raceId: String, seconds: Long) {
+        if (seconds <= 0L) return
+        val key = "race_skill:$raceId"
+        val profile = profileCache.get(playerId) ?: return
+        val currentExpiry = profile.getCooldownExpiry(key)
+        val now = System.currentTimeMillis()
+        if (currentExpiry <= now) return
+        profileCache.update(playerId) {
+            it.setCooldownExpiry(key, currentExpiry - (seconds * 1000L))
+        }
+    }
+
     fun tickDecoys() {
         val now = System.currentTimeMillis()
         activeDecoys.entries.removeIf { (_, entry) ->
@@ -171,6 +198,7 @@ class RaceSkillService(
         }
         activeDecoys.clear()
         activeAuras.clear()
+        firstSkillHitArmed.clear()
     }
 
     private fun tickAuras() {
@@ -238,7 +266,7 @@ class RaceSkillService(
         )
     }
 
-    private fun executeValkyrieAscent(caster: Player, skill: RaceActiveSkillConfig) {
+    private fun executeValkyrieAscent(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
         val launch = caster.location.direction.multiply(0.55).setY(0.68)
         caster.velocity = launch
@@ -246,62 +274,154 @@ class RaceSkillService(
         caster.addPotionEffect(PotionEffect(PotionEffectType.JUMP_BOOST, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.SLOW_FALLING, duration, 0, true, false, true))
 
+        if (tier >= RaceTier.TIER_II) {
+            val origin = caster.location.toVector()
+            caster.getNearbyEntities(3.5, 3.0, 3.5)
+                .filterIsInstance<LivingEntity>()
+                .filter { it.uniqueId != caster.uniqueId }
+                .forEach { target ->
+                    val push = target.location.toVector().subtract(origin)
+                    push.y = 0.0
+                    val horizontal = if (push.lengthSquared() > 0.001) push.normalize().multiply(0.65) else caster.location.direction.multiply(0.5)
+                    target.velocity = target.velocity.add(horizontal.setY(0.28))
+                }
+        }
+        if (tier >= RaceTier.MASTER) {
+            caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 0, true, false, true))
+            armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)
+        }
+
         caster.world.spawnParticle(Particle.GUST, caster.location, 3, 0.3, 0.1, 0.3, 0.02)
         caster.world.playSound(caster.location, Sound.ENTITY_BREEZE_JUMP, 1.0f, 1.15f)
     }
 
-    private fun executeBerserkerFury(caster: Player, skill: RaceActiveSkillConfig) {
+    private fun executeBerserkerFury(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
+        if (tier >= RaceTier.TIER_II) {
+            if (skill.instantHeal > 0.0 && !caster.isDead) {
+                val maxHp = caster.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
+                caster.health = (caster.health + skill.instantHeal).coerceAtMost(maxHp)
+            }
+            caster.removePotionEffect(PotionEffectType.SLOWNESS)
+            caster.removePotionEffect(PotionEffectType.WEAKNESS)
+        }
         caster.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, duration, 0, true, false, true))
+        if (tier >= RaceTier.MASTER) {
+            caster.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, 80, 1, true, false, true))
+            armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.BERSERKER_FURY)
+        }
         caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 0, true, false, true))
-        caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 0, true, false, true))
+        val absAmp = if (tier >= RaceTier.TIER_III) 1 else 0
+        caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, absAmp, true, false, true))
 
         caster.world.spawnParticle(Particle.FLAME, caster.location.add(0.0, 1.0, 0.0), 14, 0.45, 0.5, 0.45, 0.03)
         caster.world.playSound(caster.location, Sound.ENTITY_RAVAGER_ROAR, 0.7f, 1.25f)
     }
 
-    private fun executeHymnOfRenewal(caster: Player, skill: RaceActiveSkillConfig) {
+    private fun executeHymnOfRenewal(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
+        if (skill.instantHeal > 0.0 && !caster.isDead) {
+            val maxHp = caster.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
+            caster.health = (caster.health + skill.instantHeal).coerceAtMost(maxHp)
+        }
+        if (skill.cleanseDebuffs) {
+            caster.removePotionEffect(PotionEffectType.POISON)
+            caster.removePotionEffect(PotionEffectType.WEAKNESS)
+            caster.removePotionEffect(PotionEffectType.SLOWNESS)
+            caster.removePotionEffect(PotionEffectType.WITHER)
+        }
         caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 0, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 0, true, false, true))
+
+        if (tier >= RaceTier.TIER_III) {
+            caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
+            caster.getNearbyEntities(10.0, 6.0, 10.0)
+                .filterIsInstance<Player>()
+                .forEach { ally ->
+                    ally.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, 80, 0, true, false, true))
+                    ally.addPotionEffect(PotionEffect(PotionEffectType.SPEED, 80, 0, true, false, true))
+                }
+        }
+        if (tier >= RaceTier.MASTER) {
+            caster.addPotionEffect(PotionEffect(PotionEffectType.HASTE, duration, 1, true, false, true))
+        }
 
         caster.world.spawnParticle(Particle.NOTE, caster.location.add(0.0, 1.4, 0.0), 10, 0.8, 0.4, 0.8, 1.0)
         caster.world.playSound(caster.location, Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.25f)
     }
 
-    private fun executeTempestSurge(caster: Player, skill: RaceActiveSkillConfig) {
+    private fun executeTempestSurge(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
         caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.CONDUIT_POWER, duration, 0, true, false, true))
 
+        if (tier >= RaceTier.TIER_II) {
+            val scale = if (caster.isInWater || caster.world.hasStorm()) 0.95 else 0.65
+            val dash = caster.location.direction.normalize().multiply(scale).setY(0.18)
+            caster.velocity = dash
+            caster.world.spawnParticle(Particle.SPLASH, caster.location.add(0.0, 0.6, 0.0), 12, 0.4, 0.3, 0.4, 0.05)
+        }
+
         caster.world.spawnParticle(Particle.ELECTRIC_SPARK, caster.location.add(0.0, 1.0, 0.0), 16, 0.6, 0.6, 0.6, 0.05)
         caster.world.playSound(caster.location, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.5f, 1.6f)
     }
 
-    private fun executeWorldTreeEmbrace(caster: Player, skill: RaceActiveSkillConfig) {
+    private fun executeWorldTreeEmbrace(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
         val maxHp = caster.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
         if (skill.instantHeal > 0.0 && !caster.isDead) {
             caster.health = (caster.health + skill.instantHeal).coerceAtMost(maxHp)
         }
+        if (tier >= RaceTier.TIER_II) {
+            caster.foodLevel = (caster.foodLevel + 3).coerceAtMost(20)
+            caster.saturation = (caster.saturation + 2.0f).coerceAtMost(caster.foodLevel.toFloat())
+        }
+        if (skill.cureFireAndPoison) {
+            caster.fireTicks = 0
+            caster.removePotionEffect(PotionEffectType.POISON)
+            caster.removePotionEffect(PotionEffectType.WITHER)
+        }
         caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 0, true, false, true))
+        if (tier >= RaceTier.TIER_III) {
+            caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, 100, 1, true, false, true))
+            caster.getNearbyEntities(4.0, 3.0, 4.0)
+                .filterIsInstance<LivingEntity>()
+                .filter { it.uniqueId != caster.uniqueId }
+                .forEach { target ->
+                    target.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 50, 0, true, true, true))
+                }
+        }
         caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
+        if (tier >= RaceTier.MASTER) {
+            caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, 80, 1, true, false, true))
+            caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 0, true, false, true))
+        }
         caster.addPotionEffect(PotionEffect(PotionEffectType.FIRE_RESISTANCE, duration, 0, true, false, true))
 
         caster.world.spawnParticle(Particle.HAPPY_VILLAGER, caster.location.add(0.0, 1.0, 0.0), 12, 0.5, 0.5, 0.5, 0.02)
         caster.world.playSound(caster.location, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, 0.9f, 1.2f)
     }
 
-    private fun executeSeerReflex(caster: Player, skill: RaceActiveSkillConfig) {
+    private fun executeSeerReflex(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
         val isBedrock = hooks.bedrock.isBedrockPlayer(caster)
 
         caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.HASTE, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 0, true, false, true))
+        if (tier >= RaceTier.TIER_II) {
+            caster.addPotionEffect(PotionEffect(PotionEffectType.NIGHT_VISION, duration + 100, 0, true, false, true))
+            caster.addPotionEffect(PotionEffect(PotionEffectType.JUMP_BOOST, duration, 0, true, false, true))
+        }
+        if (tier >= RaceTier.MASTER) {
+            val dash = caster.location.direction.normalize().multiply(0.72).setY(0.22)
+            caster.velocity = dash
+            caster.world.spawnParticle(Particle.END_ROD, caster.location.add(0.0, 1.0, 0.0), 10, 0.35, 0.35, 0.35, 0.03)
+            armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.SEER_REFLEX)
+        }
 
         caster.getNearbyEntities(skill.radius, skill.radius, skill.radius)
             .filterIsInstance<LivingEntity>()

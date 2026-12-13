@@ -18,6 +18,37 @@ enum class RaceActiveSkillType(val displayName: String) {
     BIFROST_VIGILANCE("Bifrost Overdrive"),
 }
 
+object RaceTier {
+    const val MIN = 1
+    const val TIER_II = 2
+    const val TIER_III = 3
+    const val MASTER = 4
+
+    fun clamp(tier: Int): Int = tier.coerceIn(MIN, MASTER)
+
+    fun displayName(tier: Int): String = when (clamp(tier)) {
+        MIN -> "Tier I"
+        TIER_II -> "Tier II"
+        TIER_III -> "Tier III"
+        else -> "Master"
+    }
+
+    fun shortName(tier: Int): String = when (clamp(tier)) {
+        MIN -> "I"
+        TIER_II -> "II"
+        TIER_III -> "III"
+        else -> "Master"
+    }
+
+    fun parse(raw: String): Int? = when (raw.trim().lowercase()) {
+        "1", "i", "tier1", "tier_1" -> MIN
+        "2", "ii", "tier2", "tier_2" -> TIER_II
+        "3", "iii", "tier3", "tier_3" -> TIER_III
+        "4", "iv", "tier4", "tier_4", "master" -> MASTER
+        else -> null
+    }
+}
+
 data class RebirthItemSpec(
     val material: Material,
     val displayName: String,
@@ -28,7 +59,33 @@ data class RebirthItemSpec(
 data class RebirthSettings(
     val cooldownSeconds: Long,
     val allowChangeFromLegendary: Boolean,
+    val nauseaTicks: Int = 20,
+    val visionEffect: String = "DARKNESS",
+    val visionTicks: Int = 20,
+    val resetTierOnRebirth: Boolean = true,
     val item: RebirthItemSpec,
+)
+
+data class UpgradeRuneSettings(
+    val material: Material = Material.AMETHYST_SHARD,
+    val displayName: String = "<gold><bold>Bloodline Rune:</bold></gold> <race>",
+    val lore: List<String> = listOf(
+        "<gray>An etched fragment of the World-Tree attuned to <white><race_plain></white>.</gray>",
+        "<yellow>Right-click</yellow> <gray>while bearing this bloodline to ascend up to Tier III.</gray>",
+    ),
+    val glint: Boolean = true,
+    val maxStackSize: Int = 16,
+)
+
+data class MasterRuneSettings(
+    val material: Material = Material.NETHER_STAR,
+    val displayName: String = "<gold><bold><master_rune></bold></gold>",
+    val lore: List<String> = listOf(
+        "<gray>Mythic ascension relic attuned to <white><race_plain></white>.</gray>",
+        "<yellow>Right-click</yellow> <gray>at <aqua>Tier III</aqua> to awaken <gold>Master</gold> tier.</gray>",
+    ),
+    val glint: Boolean = true,
+    val maxStackSize: Int = 1,
 )
 
 enum class RaceUiMode {
@@ -59,6 +116,8 @@ data class RaceSettings(
     val firstJoin: FirstJoinSettings,
     val ui: RaceUiSettings,
     val rebirth: RebirthSettings,
+    val upgradeRune: UpgradeRuneSettings = UpgradeRuneSettings(),
+    val masterRune: MasterRuneSettings = MasterRuneSettings(),
     val activeSkill: ActiveSkillTriggerSettings,
 )
 
@@ -100,6 +159,19 @@ data class RaceCombatConfig(
     val soulDrainHeal: Double = 0.0,
     val frostAuraSlowTicks: Int = 0,
     val frostAuraFreezeTicks: Int = 0,
+    val lowHealthResistThreshold: Double = 0.0,
+    val lowHealthResistTicks: Int = 0,
+    val lowHealthResistCooldownMs: Long = 20000L,
+    val killHealAmount: Double = 0.0,
+    val killHealRangedOnly: Boolean = false,
+    val killSpeedTicks: Int = 0,
+    val killSpeedAmplifier: Int = 0,
+    val killSkillCooldownReductionSeconds: Long = 0L,
+    val allyAuraDamageReduction: Double = 0.0,
+    val allyAuraRadius: Double = 12.0,
+    val wetDamageMultiplier: Double = 0.0,
+    val floraProjectileReduction: Double = 0.0,
+    val projectileDodgeChance: Double = 0.0,
 )
 
 data class RaceUtilityConfig(
@@ -117,16 +189,29 @@ data class RaceUtilityConfig(
     val daylightFloraRegen: Boolean = false,
     val floraRegenIntervalTicks: Long = 80L,
     val floraRegenAmount: Double = 1.0,
+    val xpOrbBonus: Double = 0.0,
+    val waterBreathingInWater: Boolean = false,
+    val glideNoHungerDrain: Boolean = false,
+    val goldenFortuneChance: Double = 0.0,
 )
 
 data class RaceActiveSkillConfig(
     val type: RaceActiveSkillType = RaceActiveSkillType.NONE,
+    val description: String = "",
     val cooldownSeconds: Long = 30L,
     val radius: Double = 12.0,
     val durationTicks: Int = 100,
     val auraColorHex: String = "#FFFFFF",
     val instantHeal: Double = 0.0,
     val bonusDamage: Double = 0.0,
+    val cleanseDebuffs: Boolean = false,
+    val cureFireAndPoison: Boolean = false,
+)
+
+data class RaceTierSummary(
+    val tier: Int,
+    val name: String,
+    val lore: List<String>,
 )
 
 data class RaceDefinition(
@@ -140,10 +225,25 @@ data class RaceDefinition(
     val iconGlyph: String,
     val bedrockIcon: String?,
     val passiveAuraColorHex: String?,
+    val upgradeRuneModel: String? = null,
+    val upgradeRuneCustomModelData: Int? = null,
+    val masterRuneName: String? = null,
+    val masterRuneModel: String? = null,
+    val masterRuneCustomModelData: Int? = null,
+    val tradeOffs: List<String> = emptyList(),
     val menuSlot: Int?,
     val lore: List<String>,
     val attributes: RaceAttributeConfig,
     val combat: RaceCombatConfig,
     val utility: RaceUtilityConfig,
     val skill: RaceActiveSkillConfig,
-)
+    val tier: Int = RaceTier.MIN,
+    val tierSummaries: Map<Int, RaceTierSummary> = emptyMap(),
+    val tierSnapshots: List<RaceDefinition> = emptyList(),
+) {
+    fun forTier(targetTier: Int): RaceDefinition {
+        if (legendary) return this
+        val clamped = RaceTier.clamp(targetTier)
+        return if (tierSnapshots.size == RaceTier.MASTER) tierSnapshots[clamped - 1] else this
+    }
+}

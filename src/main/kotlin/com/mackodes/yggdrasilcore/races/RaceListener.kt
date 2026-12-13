@@ -7,6 +7,7 @@ import org.bukkit.Material
 import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.Tag
+import org.bukkit.block.BlockFace
 import org.bukkit.entity.Boat
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
@@ -22,7 +23,9 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.entity.EntityPotionEffectEvent
+import org.bukkit.event.entity.FoodLevelChangeEvent
 import org.bukkit.event.entity.PlayerDeathEvent
+import org.bukkit.event.player.PlayerExpChangeEvent
 import org.bukkit.event.player.PlayerFishEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.event.player.PlayerItemConsumeEvent
@@ -53,6 +56,7 @@ class RaceListener(
 ) : Listener {
     private val lightningDischargeCooldown = ConcurrentHashMap<UUID, Long>()
     private val tempestShockCooldown = ConcurrentHashMap<UUID, Long>()
+    private val lowHealthResistCooldown = ConcurrentHashMap<UUID, Long>()
     private val boatBoostCooldown = ConcurrentHashMap<UUID, Long>()
     private val lastSneakStartMs = ConcurrentHashMap<UUID, Long>()
     private val promptedThisSession = ConcurrentHashMap.newKeySet<UUID>()
@@ -77,6 +81,7 @@ class RaceListener(
         promptedThisSession.clear()
         lightningDischargeCooldown.clear()
         tempestShockCooldown.clear()
+        lowHealthResistCooldown.clear()
         boatBoostCooldown.clear()
         lastSneakStartMs.clear()
     }
@@ -115,12 +120,16 @@ class RaceListener(
         )
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.HIGH)
     fun onPlayerQuit(event: PlayerQuitEvent) {
         val uuid = event.player.uniqueId
+        if (raceManager.clearPendingRebirth(uuid) && raceManager.getPlayerRaceId(uuid) == null) {
+            raceManager.assignRandomOfflineSafe(uuid)
+        }
         raceManager.clearTransientState(uuid)
         lightningDischargeCooldown.remove(uuid)
         tempestShockCooldown.remove(uuid)
+        lowHealthResistCooldown.remove(uuid)
         boatBoostCooldown.remove(uuid)
         lastSneakStartMs.remove(uuid)
         promptedThisSession.remove(uuid)
@@ -140,17 +149,32 @@ class RaceListener(
         if (victim != null) {
             val victimRace = raceManager.getEffectivePlayerRace(victim.uniqueId)
             if (victimRace != null) {
-                if (victimRace.combat.dodgeChance > 0.0 &&
-                    ThreadLocalRandom.current().nextDouble() < victimRace.combat.dodgeChance
+                val passiveDodge = victimRace.combat.dodgeChance
+                val projDodge = if (isProjectile) victimRace.combat.projectileDodgeChance else 0.0
+                val seerActiveDodge = if (victimRace.tier >= RaceTier.TIER_III &&
+                    skillService.isSkillActive(victim.uniqueId, RaceActiveSkillType.SEER_REFLEX)
                 ) {
+                    0.15
+                } else {
+                    0.0
+                }
+                val totalDodge = (maxOf(passiveDodge, projDodge) + seerActiveDodge).coerceAtMost(0.75)
+                if (totalDodge > 0.0 && ThreadLocalRandom.current().nextDouble() < totalDodge) {
                     event.isCancelled = true
                     victim.world.spawnParticle(Particle.LARGE_SMOKE, victim.location.add(0.0, 1.0, 0.0), 8, 0.35, 0.4, 0.35, 0.02)
                     victim.world.playSound(victim.location, Sound.ENTITY_ENDERMAN_TELEPORT, 0.45f, 1.6f)
                     return
                 }
+                if (isProjectile && victimRace.combat.floraProjectileReduction > 0.0 && isStandingOnFloraBlock(victim)) {
+                    event.damage *= (1.0 - victimRace.combat.floraProjectileReduction)
+                }
                 if (!isProjectile && victimRace.combat.meleeFragilityHealthDelta != 0.0) {
                     raceManager.triggerMeleeFragility(victim.uniqueId, victimRace.combat.meleeFragilityDurationTicks)
                 }
+            }
+            val allyReduction = findHighestAllyAuraReduction(victim)
+            if (allyReduction > 0.0) {
+                event.damage *= (1.0 - allyReduction)
             }
         }
 
@@ -158,7 +182,14 @@ class RaceListener(
             val race = raceManager.getEffectivePlayerRace(attacker.uniqueId)
             if (race != null) {
                 val weaponKind = classifyWeapon(attacker, event.damager, isProjectile)
-                event.damage = RaceDamageCalculator.scaleOutgoingDamage(event.damage, race.combat, weaponKind)
+                val inWaterOrRain = race.combat.wetDamageMultiplier != 0.0 &&
+                    (attacker.isInWater || (attacker.world.hasStorm() && attacker.location.block.lightFromSky >= 15))
+                event.damage = RaceDamageCalculator.scaleOutgoingDamage(
+                    event.damage,
+                    race.combat,
+                    weaponKind,
+                    inWaterOrRain = inWaterOrRain,
+                )
 
                 if (race.skill.type == RaceActiveSkillType.VALKYRIE_ASCENT &&
                     race.skill.bonusDamage > 0.0 &&
@@ -167,6 +198,18 @@ class RaceListener(
                     weaponKind != AttackWeaponKind.AXE_OR_MACE
                 ) {
                     event.damage *= (1.0 + race.skill.bonusDamage)
+                    if (race.tier >= RaceTier.MASTER &&
+                        skillService.consumeFirstSkillHit(attacker.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)
+                    ) {
+                        event.damage += 3.0
+                        val targetEntity = event.entity
+                        val knock = targetEntity.location.toVector().subtract(attacker.location.toVector())
+                        knock.y = 0.0
+                        val push = if (knock.lengthSquared() > 0.001) knock.normalize().multiply(0.55) else attacker.location.direction.multiply(0.5)
+                        targetEntity.velocity = targetEntity.velocity.add(push.setY(0.28))
+                        targetEntity.world.spawnParticle(Particle.GUST, targetEntity.location.add(0.0, 1.0, 0.0), 3, 0.25, 0.25, 0.25, 0.02)
+                        targetEntity.world.playSound(targetEntity.location, Sound.ENTITY_BREEZE_WIND_BURST, 0.7f, 1.1f)
+                    }
                 }
 
                 if (race.skill.type == RaceActiveSkillType.TEMPEST_SURGE &&
@@ -178,6 +221,19 @@ class RaceListener(
                     if (now - lastShock >= 1000L) {
                         tempestShockCooldown[attacker.uniqueId] = now
                         event.damage += race.skill.bonusDamage
+                        if (race.tier >= RaceTier.TIER_III) {
+                            (event.entity as? LivingEntity)?.addPotionEffect(
+                                PotionEffect(PotionEffectType.SLOWNESS, 20, 0, true, true, true),
+                            )
+                        }
+                        if (race.tier >= RaceTier.MASTER) {
+                            val lastBolt = lightningDischargeCooldown[attacker.uniqueId] ?: 0L
+                            if (now - lastBolt >= 3000L) {
+                                lightningDischargeCooldown[attacker.uniqueId] = now
+                                event.damage += 2.0
+                                event.entity.world.strikeLightningEffect(event.entity.location)
+                            }
+                        }
                         event.entity.world.spawnParticle(
                             Particle.ELECTRIC_SPARK,
                             event.entity.location.add(0.0, 1.0, 0.0),
@@ -187,6 +243,43 @@ class RaceListener(
                             0.25,
                             0.02,
                         )
+                    }
+                }
+
+                if (race.skill.type == RaceActiveSkillType.BERSERKER_FURY &&
+                    !isProjectile &&
+                    skillService.isSkillActive(attacker.uniqueId, RaceActiveSkillType.BERSERKER_FURY)
+                ) {
+                    val targetLiving = event.entity as? LivingEntity
+                    if (race.tier >= RaceTier.TIER_III && targetLiving != null) {
+                        val push = attacker.location.direction.setY(0.0).normalize().multiply(0.20)
+                        targetLiving.velocity = targetLiving.velocity.add(push)
+                    }
+                    if (race.tier >= RaceTier.MASTER &&
+                        skillService.consumeFirstSkillHit(attacker.uniqueId, RaceActiveSkillType.BERSERKER_FURY)
+                    ) {
+                        val targetLoc = event.entity.location
+                        targetLoc.world?.spawnParticle(Particle.SWEEP_ATTACK, targetLoc.clone().add(0.0, 1.0, 0.0), 2, 0.3, 0.1, 0.3, 0.0)
+                        targetLoc.world?.spawnParticle(Particle.FLAME, targetLoc.clone().add(0.0, 1.0, 0.0), 10, 0.5, 0.3, 0.5, 0.03)
+                        event.entity.getNearbyEntities(3.0, 2.0, 3.0)
+                            .filterIsInstance<LivingEntity>()
+                            .filter { it.uniqueId != attacker.uniqueId && it.uniqueId != event.entity.uniqueId }
+                            .take(4)
+                            .forEach { cleaveTarget -> cleaveTarget.damage(3.0, attacker) }
+                    }
+                }
+
+                if (race.skill.type == RaceActiveSkillType.SEER_REFLEX &&
+                    race.tier >= RaceTier.MASTER &&
+                    race.skill.bonusDamage > 0.0
+                ) {
+                    val targetLiving = event.entity as? LivingEntity
+                    if (targetLiving != null &&
+                        targetLiving.hasPotionEffect(PotionEffectType.GLOWING) &&
+                        skillService.consumeFirstSkillHit(attacker.uniqueId, RaceActiveSkillType.SEER_REFLEX)
+                    ) {
+                        event.damage += race.skill.bonusDamage
+                        targetLiving.world.spawnParticle(Particle.END_ROD, targetLiving.location.add(0.0, 1.1, 0.0), 8, 0.25, 0.3, 0.25, 0.02)
                     }
                 }
 
@@ -227,6 +320,13 @@ class RaceListener(
         val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
 
         val kind = classifyDamageCause(event)
+        if (kind == EnvironmentalDamageKind.FALL &&
+            race.tier >= RaceTier.TIER_III &&
+            skillService.isSkillActive(player.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)
+        ) {
+            event.isCancelled = true
+            return
+        }
         val inForest = kind == EnvironmentalDamageKind.FALL && isForestBiome(player.location.block.biome.key.key)
         val stormWard = kind == EnvironmentalDamageKind.LIGHTNING && raceManager.isStormWardActive(player.uniqueId)
 
@@ -243,6 +343,22 @@ class RaceListener(
             return
         }
         event.damage = scaled
+
+        if (race.combat.lowHealthResistThreshold > 0.0 && race.combat.lowHealthResistTicks > 0) {
+            val maxHp = player.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
+            val projected = player.health - event.finalDamage
+            if (projected > 0.0 && (projected / maxHp) <= race.combat.lowHealthResistThreshold) {
+                val now = System.currentTimeMillis()
+                val last = lowHealthResistCooldown[player.uniqueId] ?: 0L
+                if (now - last >= race.combat.lowHealthResistCooldownMs) {
+                    lowHealthResistCooldown[player.uniqueId] = now
+                    player.addPotionEffect(
+                        PotionEffect(PotionEffectType.RESISTANCE, race.combat.lowHealthResistTicks, 0, true, true, true),
+                    )
+                    player.world.playSound(player.location, Sound.ITEM_SHIELD_BLOCK, 0.7f, 0.9f)
+                }
+            }
+        }
 
         if (kind == EnvironmentalDamageKind.FALL &&
             race.combat.landingGustVelocity > 0.0 &&
@@ -331,6 +447,49 @@ class RaceListener(
             killer.health = (killer.health + race.combat.soulDrainHeal).coerceAtMost(maxHp)
             killer.world.spawnParticle(Particle.SOUL, killer.location.add(0.0, 1.0, 0.0), 8, 0.3, 0.4, 0.3, 0.02)
         }
+
+        if (race.combat.killHealAmount > 0.0 && !killer.isDead) {
+            val validWeapon = !race.combat.killHealRangedOnly || isRangedOrSpearKill(killer, event.entity.lastDamageCause)
+            if (validWeapon) {
+                val maxHp = killer.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
+                killer.health = (killer.health + race.combat.killHealAmount).coerceAtMost(maxHp)
+                if (race.combat.killSpeedTicks > 0) {
+                    killer.addPotionEffect(
+                        PotionEffect(
+                            PotionEffectType.SPEED,
+                            race.combat.killSpeedTicks,
+                            race.combat.killSpeedAmplifier,
+                            true,
+                            false,
+                            true,
+                        ),
+                    )
+                }
+            }
+        }
+
+        if (race.combat.killSkillCooldownReductionSeconds > 0L) {
+            skillService.reduceCooldown(killer.uniqueId, race.id, race.combat.killSkillCooldownReductionSeconds)
+        }
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    fun onExpChange(event: PlayerExpChangeEvent) {
+        if (event.amount <= 0) return
+        val race = raceManager.getEffectivePlayerRace(event.player.uniqueId) ?: return
+        if (race.utility.xpOrbBonus <= 0.0) return
+        event.amount = (event.amount * (1.0 + race.utility.xpOrbBonus)).toInt().coerceAtLeast(event.amount)
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    fun onFoodLevelChange(event: FoodLevelChangeEvent) {
+        val player = event.entity as? Player ?: return
+        if (event.foodLevel >= player.foodLevel) return
+        if (!player.isGliding && !player.hasPotionEffect(PotionEffectType.SLOW_FALLING)) return
+        val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
+        if (race.utility.glideNoHungerDrain) {
+            event.isCancelled = true
+        }
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -403,6 +562,13 @@ class RaceListener(
                 }
             }
         }
+
+        if (race.utility.goldenFortuneChance > 0.0 && isNaturalOre(type)) {
+            if (ThreadLocalRandom.current().nextDouble() < race.utility.goldenFortuneChance) {
+                val nuggets = ItemStack.of(Material.GOLD_NUGGET, ThreadLocalRandom.current().nextInt(1, 3))
+                block.world.dropItemNaturally(block.location.add(0.5, 0.3, 0.5), nuggets)
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -410,13 +576,20 @@ class RaceListener(
         val player = event.player
         val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
         val payoutBonus = race.utility.tradePayoutBonus
-        if (payoutBonus <= 0.0) return
-
-        if (hooks.economy.available) {
-            val baseAmount = 10.0 * payoutBonus
-            hooks.economy.deposit(player, baseAmount)
-        } else if (ThreadLocalRandom.current().nextDouble() < payoutBonus) {
-            val overflow = player.inventory.addItem(ItemStack.of(Material.EMERALD, 1))
+        if (payoutBonus > 0.0) {
+            if (hooks.economy.available) {
+                val baseAmount = 10.0 * payoutBonus
+                hooks.economy.deposit(player, baseAmount)
+            } else if (ThreadLocalRandom.current().nextDouble() < payoutBonus) {
+                val overflow = player.inventory.addItem(ItemStack.of(Material.EMERALD, 1))
+                overflow.values.forEach { player.world.dropItemNaturally(player.location, it) }
+            }
+        }
+        if (race.utility.goldenFortuneChance > 0.0 &&
+            ThreadLocalRandom.current().nextDouble() < race.utility.goldenFortuneChance
+        ) {
+            val nuggets = ItemStack.of(Material.GOLD_NUGGET, ThreadLocalRandom.current().nextInt(1, 3))
+            val overflow = player.inventory.addItem(nuggets)
             overflow.values.forEach { player.world.dropItemNaturally(player.location, it) }
         }
     }
@@ -477,21 +650,152 @@ class RaceListener(
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
-    fun onInteractRebirth(event: PlayerInteractEvent) {
+    fun onInteractRebirthOrRune(event: PlayerInteractEvent) {
         if (event.hand != EquipmentSlot.HAND) return
         if (event.action != Action.RIGHT_CLICK_AIR && event.action != Action.RIGHT_CLICK_BLOCK) return
         val item = event.item ?: return
+        val player = event.player
+
+        val runeRaceId = raceManager.getUpgradeRuneRaceId(item)
+        if (runeRaceId != null) {
+            event.isCancelled = true
+            handleRuneUse(player, runeRaceId, isMasterRune = false)
+            return
+        }
+
+        val masterRuneRaceId = raceManager.getMasterRuneRaceId(item)
+        if (masterRuneRaceId != null) {
+            event.isCancelled = true
+            handleRuneUse(player, masterRuneRaceId, isMasterRune = true)
+            return
+        }
+
         if (!raceManager.isRebirthDraught(item)) return
+        if (!canStartRebirth(player)) {
+            event.isCancelled = true
+            return
+        }
+        if (isDrinkableOrEdible(item.type)) return
 
         event.isCancelled = true
-        selectionUi.open(event.player, isRebirth = true)
+        if (!raceManager.consumeOneRebirthDraught(player)) return
+        startRebirthFlow(player)
+    }
+
+    private fun handleRuneUse(player: Player, runeRaceId: String, isMasterRune: Boolean) {
+        val current = raceManager.getPlayerRace(player.uniqueId)
+        val targetRace = registry.get(runeRaceId)
+        val runeDisplay = targetRace?.displayName?.replace(Regex("<[^>]+>"), "") ?: runeRaceId
+        if (current == null || current.id != runeRaceId) {
+            messages.send(
+                player,
+                "races.tier-wrong-race",
+                MessageService.placeholder("race", runeDisplay),
+            )
+            return
+        }
+        if (current.legendary) {
+            messages.send(player, "races.tier-legendary-max")
+            return
+        }
+        val currentTier = raceManager.getPlayerTier(player.uniqueId)
+        if (currentTier >= RaceTier.MASTER) {
+            messages.send(
+                player,
+                "races.tier-already-max",
+                MessageService.placeholder("race", runeDisplay),
+            )
+            return
+        }
+        if (!isMasterRune && currentTier >= RaceTier.TIER_III) {
+            val masterName = current.masterRuneName ?: "Master Rune ($runeDisplay)"
+            messages.send(
+                player,
+                "races.tier-requires-master-rune",
+                MessageService.placeholder("race", runeDisplay),
+                MessageService.placeholder("master_rune", masterName),
+            )
+            return
+        }
+        if (isMasterRune && currentTier < RaceTier.TIER_III) {
+            messages.send(
+                player,
+                "races.tier-requires-tier3",
+                MessageService.placeholder("race", runeDisplay),
+                MessageService.placeholder("tier", RaceTier.displayName(currentTier)),
+            )
+            return
+        }
+        val consumed = if (isMasterRune) {
+            raceManager.consumeOneMasterRune(player, runeRaceId)
+        } else {
+            raceManager.consumeOneUpgradeRune(player, runeRaceId)
+        }
+        if (!consumed) return
+        raceManager.upgradePlayerTier(player, requireMasterRune = isMasterRune)
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     fun onConsumeRebirth(event: PlayerItemConsumeEvent) {
         if (!raceManager.isRebirthDraught(event.item)) return
-        event.isCancelled = true
-        selectionUi.open(event.player, isRebirth = true)
+        val player = event.player
+        if (!canStartRebirth(player)) {
+            event.isCancelled = true
+            return
+        }
+        startRebirthFlow(player)
+    }
+
+    private fun canStartRebirth(player: Player): Boolean {
+        val current = raceManager.getPlayerRace(player.uniqueId)
+        if (current != null && current.legendary && !registry.settings.rebirth.allowChangeFromLegendary) {
+            messages.send(
+                player,
+                "races.rebirth-legendary-locked",
+                MessageService.placeholder("race", current.displayName.replace(Regex("<[^>]+>"), "").ifBlank { current.id }),
+            )
+            return false
+        }
+        val remaining = raceManager.remainingRebirthCooldownSeconds(player.uniqueId)
+        if (remaining > 0L) {
+            messages.send(
+                player,
+                "races.rebirth-cooldown",
+                MessageService.placeholder("remaining", formatSeconds(remaining)),
+            )
+            return false
+        }
+        return true
+    }
+
+    private fun startRebirthFlow(player: Player) {
+        skillService.clearAura(player.uniqueId)
+        raceManager.beginRebirth(player)
+        plugin.server.scheduler.runTask(
+            plugin,
+            Runnable {
+                if (player.isOnline) {
+                    selectionUi.open(player, isRebirth = true)
+                }
+            },
+        )
+    }
+
+    private fun isDrinkableOrEdible(material: Material): Boolean =
+        material == Material.POTION ||
+            material == Material.MILK_BUCKET ||
+            material == Material.HONEY_BOTTLE ||
+            material.isEdible
+
+    private fun formatSeconds(seconds: Long): String {
+        val hours = seconds / 3600L
+        val mins = (seconds % 3600L) / 60L
+        val secs = seconds % 60L
+        return when {
+            hours > 0 -> "${hours}h ${mins}m"
+            mins > 0 -> "${mins}m ${secs}s"
+            else -> "${secs}s"
+        }
     }
 
     private fun applyMeleeOnHitEffects(attacker: Player, target: LivingEntity?, race: RaceDefinition) {
@@ -558,6 +862,38 @@ class RaceListener(
             EntityDamageEvent.DamageCause.POISON -> EnvironmentalDamageKind.FREEZE_WITHER_POISON
             else -> EnvironmentalDamageKind.OTHER
         }
+    }
+
+    private fun findHighestAllyAuraReduction(victim: Player): Double {
+        var best = 0.0
+        for (other in victim.world.players) {
+            if (other.uniqueId == victim.uniqueId) continue
+            val race = raceManager.getEffectivePlayerRace(other.uniqueId) ?: continue
+            val reduction = race.combat.allyAuraDamageReduction
+            if (reduction <= best) continue
+            val radius = race.combat.allyAuraRadius
+            if (other.location.distanceSquared(victim.location) <= radius * radius) {
+                best = reduction
+            }
+        }
+        return best
+    }
+
+    private fun isStandingOnFloraBlock(player: Player): Boolean {
+        val below = player.location.block.getRelative(BlockFace.DOWN).type
+        return below == Material.GRASS_BLOCK ||
+            below == Material.MOSS_BLOCK ||
+            Tag.DIRT.isTagged(below) ||
+            Tag.LOGS.isTagged(below)
+    }
+
+    private fun isRangedOrSpearKill(killer: Player, lastDamage: EntityDamageEvent?): Boolean {
+        if (lastDamage is EntityDamageByEntityEvent && lastDamage.damager is Projectile) return true
+        val mainHand = killer.inventory.itemInMainHand.type
+        return mainHand == Material.TRIDENT ||
+            mainHand == Material.BOW ||
+            mainHand == Material.CROSSBOW ||
+            mainHand.name.endsWith("_SPEAR")
     }
 
     private fun isForestBiome(biomeKey: String): Boolean =

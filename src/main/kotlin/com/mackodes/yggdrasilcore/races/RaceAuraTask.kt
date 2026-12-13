@@ -101,8 +101,13 @@ class RaceAuraTask(
     }
 
     private fun updateWaterAndSand(player: Player, race: RaceDefinition) {
-        if (race.utility.waterDolphinsGrace && player.isInWater) {
-            player.addPotionEffect(PotionEffect(PotionEffectType.DOLPHINS_GRACE, 45, 0, true, false, false))
+        if (player.isInWater) {
+            if (race.utility.waterDolphinsGrace) {
+                player.addPotionEffect(PotionEffect(PotionEffectType.DOLPHINS_GRACE, 45, 0, true, false, false))
+            }
+            if (race.utility.waterBreathingInWater) {
+                player.addPotionEffect(PotionEffect(PotionEffectType.WATER_BREATHING, 45, 0, true, false, false))
+            }
         }
 
         val penalty = race.utility.sandSpeedPenalty
