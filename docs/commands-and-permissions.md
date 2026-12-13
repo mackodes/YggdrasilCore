@@ -14,13 +14,25 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | Command | Description | Permission |
 | :--- | :--- | :--- |
 | `/ygg race select` | Opens the bloodline selector if you don't have a race yet. | `yggdrasilcore.race.select` |
-| `/ygg profile` | Opens your read-only Bloodline Profile (passives, trade-offs, active skill info, and module summaries). | `yggdrasilcore.race.info` |
-| `/ygg race info [player]` | Opens the profile view (or prints details to console) for yourself or another player. | `yggdrasilcore.race.info` / `yggdrasilcore.admin.race.info` |
+| `/yggprofile` *(or `/ygg profile`)* | Opens your live Bloodline Profile (active skill stats, unified tier list with unlocked/locked status, trade-off, and active talisman). | `yggdrasilcore.race.info` |
+| `/ygg profile <player>` | Admin view of another player's live Bloodline Profile. | `yggdrasilcore.admin.race.info` |
+| `/ygginfo [raceId]` | Publicly views the full Bloodline Codex (skills & passives across Tier I → Master) for your race or any race ID. | `yggdrasilcore.race.info` |
+| `/ygg race info [player]` | Views the informative Bloodline Codex for your race or another player's race. | `yggdrasilcore.race.info` / `yggdrasilcore.admin.race.info` |
 | `/ygg skill` | Activates your bloodline's active skill (alternative to Double-Sneak). | `yggdrasilcore.race.skill` |
 | `/ygg race set <player> <raceId>` | Assigns any bloodline (including Legendary ones) to an online player. | `yggdrasilcore.admin.race.set` |
 | `/ygg race reset <player> [openSelect]` | Clears a player's race and opens the selector (`true`, default) or assigns a random standard race (`false`). | `yggdrasilcore.admin.race.reset` |
 | `/ygg race give-draught <player> [amount]` | Gives Draught of Yggdrasil Rebirth item(s). | `yggdrasilcore.admin.race.give` |
+| `/ygg race give-upgrade-rune <player> <raceId> [amount]` | Gives race-specific Bloodline Upgrade Rune(s) (`Tier I → III`). | `yggdrasilcore.admin.race.give` |
+| `/ygg race give-master-rune <player> <raceId> [amount]` | Gives race-specific Norse Master Rune(s) (`Tier III → Master`). | `yggdrasilcore.admin.race.give` |
+| `/ygg race tier <player> <tier>` | Sets a player's standard bloodline tier (`1`, `2`, `3`, `4`, or `master`). | `yggdrasilcore.admin.race.tier` |
 | `/ygg race suppress [player]` | Toggles Norns suppression on all standard bloodlines globally (no arg) or on a single player without deleting their race. | `yggdrasilcore.admin.race.suppress` |
+
+## Norse Talismans (`talismans`)
+
+| Command | Description | Permission |
+| :--- | :--- | :--- |
+| `/ygg talisman list` | Lists all configured portable Talismans and their IDs. | `yggdrasilcore.talisman.list` |
+| `/ygg talisman give <player> <talismanId> [amount]` | Gives portable Talisman item(s) to an online player. | `yggdrasilcore.admin.talisman.give` |
 
 ## Notes
 

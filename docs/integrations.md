@@ -24,6 +24,12 @@ YggdrasilCore runs standalone on Paper 1.26+. When any of these plugins are inst
 | `%yggdrasil_race_subtitle%` | Race subtitle |
 | `%yggdrasil_race_legendary%` | `true` or `false` |
 | `%yggdrasil_race_suppressed%` | `true` when sealed by the Norns, else `false` |
+| `%yggdrasil_race_tier%` | Numeric bloodline tier (`1`–`4`) |
+| `%yggdrasil_race_tier_name%` | Display tier (`Tier I`, `Tier II`, `Tier III`, or `Master`) |
+| `%yggdrasil_race_tier_short%` | Short tier label (`I`, `II`, `III`, or `Master`) |
+| `%yggdrasil_talisman%` / `%yggdrasil_talisman_id%` | Active talisman ID (`none` if inactive) |
+| `%yggdrasil_talisman_name%` | Active talisman display name (`None` if inactive) |
+| `%yggdrasil_talisman_subtitle%` | Active talisman subtitle |
 
 - **Without it:** Expansion registration is simply skipped.
 

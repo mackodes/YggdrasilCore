@@ -7,14 +7,16 @@ YggdrasilCore is a Vanilla+ gameplay plugin for Paper (1.26+) inspired by Norse 
 ### Bloodlines & Origins 
 Players choose a Norse bloodline that shapes how they fight, explore, and progress:
 
-- **Standard Bloodlines:** 6 selectable origins (`Valkyrie-Sworn`, `Einjar-Born`, `Skald-Weaver`, `Fjord-Voyager`, `Yggdrasil-Verdant`, and `Vanaheim-Seer`), each with its own passives, minor trade-off, and active skill with aura particles.
-- **Legendary Bloodlines:** 5 rare admin-granted origins (`Allfather's Chosen`, `Thunder-Sworn`, `Trickster's Shadow`, `Helheim Sovereign`, and `Bifrost Warden`) featuring stronger stats, passive and active auras, and unique survival mechanics.
-- **Cross-Platform Menus:** Native UIs on both Java and Bedrock for picking a bloodline, rolling a random one, and checking stats with `/ygg profile`.
+- **Standard Bloodlines:** 6 selectable origins (`Valkyrie-Sworn`, `Einjar-Born`, `Skald-Weaver`, `Fjord-Voyager`, `Yggdrasil-Verdant`, and `Vanaheim-Seer`) that progress from **Tier I** to **Master**, unlocking stronger passives and longer active skills as they ascend.
+- **Legendary Bloodlines:** 5 rare origins (`Allfather's Chosen`, `Thunder-Sworn`, `Trickster's Shadow`, `Helheim Sovereign`, and `Bifrost Warden`) starting at Master power with mythic passives, auras, and unique survival mechanics.
+- **Cross-Platform Menus:** Native UIs on both Java and Bedrock for picking a bloodline, rolling a random one, checking your live progress with `/yggprofile`, and browsing full tier details with `/ygginfo`.
 - **Simple Skill Activation:** Trigger active abilities mid-combat with Double-Sneak or `/ygg skill`.
-- **Rebirth & Admin Controls:** Switch bloodlines using the **Draught of Yggdrasil Rebirth**, assign or reset player races, or temporarily seal standard bloodline powers during events.
+- **Rebirth, Ascension & Admin Controls:** Ascend from **Tier I → III** with Bloodline Runes and unlock **Master** with each bloodline's Norse Master Rune, switch races using the **Draught of Yggdrasil Rebirth**  assign or reset player races, or temporarily seal standard bloodline powers during events.
+
+### Portable Talismans 
+7 Norse talisman items (`Yggdrasil's Root`, `Sleipnir`, `Kvasir's Mead`, `Muspel's Ember`, `Ægir's Tide`, `Hliðskjálf`, and `Naglfar's Fang`) with general utility, travel, and combat effects active while carried in your off-hand or hotbar (one active at a time).
 
 ### Upcoming Features
-- **Runic Blacksmithing:** Custom runes and weapon/armor forging.
 - **Mythic Artifacts:** Norse relics with unique abilities and visuals.
 - **Jarl's Vaults:** Crate and loot-roll rewards with pity protection.
 - **World Bosses:** Multi-phase Nordic boss encounters.
