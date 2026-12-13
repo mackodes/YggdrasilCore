@@ -1,0 +1,120 @@
+Locked Tierssettings:
+  # OFFHAND_OR_HOTBAR checks off-hand first, then hotbar slots 0-8 (max 1 active talisman at a time).
+  # OFFHAND_ONLY requires holding the talisman in the off-hand slot.
+  activation-mode: OFFHAND_OR_HOTBAR
+  show-effect-feedback: true
+
+talismans:
+  yggdrasil_root:
+    display-name: "<green><bold>Talisman of Yggdrasil's Root</bold></green>"
+    subtitle: "<gray>World-Tree Vitality</gray>"
+    material: EMERALD
+    item-model: talisman_yggdrasil_root
+    custom-model-data: 1201
+    glint: true
+    lore:
+      - "<gray>A living sliver of the World-Tree's deep roots.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• Gentle regeneration (+0.5 heart / 4s) while still or sneaking out of combat</green>"
+      - "  <green>• +10% mature crop harvest bonus</green>"
+    effects:
+      out-of-combat-regen-amount: 1.0
+      regen-interval-ticks: 80
+      crop-growth-bonus: 0.10
+
+  sleipnir:
+    display-name: "<aqua><bold>Talisman of Sleipnir</bold></aqua>"
+    subtitle: "<gray>Eight-Legged Stride</gray>"
+    material: FEATHER
+    item-model: talisman_sleipnir
+    custom-model-data: 1202
+    glint: true
+    lore:
+      - "<gray>Carved in the likeness of Odin's swift steed.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• +10% movement speed</green>"
+      - "  <green>• -25% fall damage</green>"
+    effects:
+      movement-speed-multiplier: 0.10
+      fall-damage-multiplier: 0.75
+
+  kvasir_mead:
+    display-name: "<gold><bold>Talisman of Kvasir's Mead</bold></gold>"
+    subtitle: "<gray>Draught of Wisdom</gray>"
+    material: BOOK
+    item-model: talisman_kvasir_mead
+    custom-model-data: 1203
+    glint: true
+    lore:
+      - "<gray>A sealed vial of the Mead of Poetry.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• +15% all XP orb gain</green>"
+      - "  <green>• 25% chance to preserve Lapis when enchanting</green>"
+    effects:
+      xp-bonus: 0.15
+      enchant-lapis-save-chance: 0.25
+
+  muspel_ember:
+    display-name: "<red><bold>Talisman of Muspel's Ember</bold></red>"
+    subtitle: "<gray>Forge of Surtr</gray>"
+    material: BLAZE_POWDER
+    item-model: talisman_muspel_ember
+    custom-model-data: 1204
+    glint: true
+    lore:
+      - "<gray>Radiates an undying spark from Muspelheim.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• -30% fire & lava damage</green>"
+      - "  <green>• Auto-smelts mined iron, copper & gold ores</green>"
+    effects:
+      fire-damage-multiplier: 0.70
+      auto-smelt-ores: true
+
+  aegir_tide:
+    display-name: "<blue><bold>Talisman of Ægir's Tide</bold></blue>"
+    subtitle: "<gray>Sea-King's Favor</gray>"
+    material: HEART_OF_THE_SEA
+    item-model: talisman_aegir_tide
+    custom-model-data: 1205
+    glint: true
+    lore:
+      - "<gray>Blessed by Ægir and the daughters of the waves.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• Water Breathing while submerged & +15% boat speed</green>"
+      - "  <green>• +15% bonus fishing catch chance</green>"
+    effects:
+      water-breathing: true
+      boat-speed-multiplier: 0.15
+      fishing-bonus-chance: 0.15
+
+  hlidskjalf:
+    display-name: "<yellow><bold>Talisman of Hliðskjálf</bold></yellow>"
+    subtitle: "<gray>All-Seeing Watch</gray>"
+    material: ECHO_SHARD
+    item-model: talisman_hlidskjalf
+    custom-model-data: 1206
+    glint: true
+    lore:
+      - "<gray>Echoes the high-seat overlooking the Nine Realms.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• Sneaking reveals hostile mobs within 18 blocks</green>"
+      - "  <green>• -10% incoming projectile damage</green>"
+    effects:
+      sneak-reveal-radius: 18.0
+      projectile-damage-multiplier: 0.90
+
+  naglfar_fang:
+    display-name: "<dark_purple><bold>Talisman of Naglfar's Fang</bold></dark_purple>"
+    subtitle: "<gray>Ragnarök Edge</gray>"
+    material: PRISMARINE_SHARD
+    item-model: talisman_naglfar_fang
+    custom-model-data: 1207
+    glint: true
+    lore:
+      - "<gray>A jagged shard bound with winter-sea malice.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• First melee strike every 12s deals +15% damage & Slowness I (1.5s)</green>"
+    effects:
+      first-strike-bonus: 0.15
+      first-strike-slow-ticks: 30
+      first-strike-cooldown-ms: 12000

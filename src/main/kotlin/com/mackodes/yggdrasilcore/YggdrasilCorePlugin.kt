@@ -19,6 +19,7 @@ import com.mackodes.yggdrasilcore.core.module.ModuleRegistry
 import com.mackodes.yggdrasilcore.core.module.ProfileSectionRegistry
 import com.mackodes.yggdrasilcore.core.ui.MenuManager
 import com.mackodes.yggdrasilcore.races.RacesModule
+import com.mackodes.yggdrasilcore.talismans.TalismansModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -141,6 +142,7 @@ class YggdrasilCorePlugin : JavaPlugin() {
 
     private fun registerFeatureModules() {
         moduleRegistry.register(RacesModule(this))
+        moduleRegistry.register(TalismansModule(this))
     }
 
     private fun startAutosave(intervalSeconds: Long) {
