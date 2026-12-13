@@ -4,8 +4,8 @@ YggdrasilCore runs standalone on Paper 26.3 and automatically integrates with th
 
 ## Floodgate (GeyserMC)
 - **Plugin name:** `floodgate`
-- **Usage:** Detects Bedrock players (`BedrockHook`) to enable Bedrock-friendly visual feedback (such as particle awareness markers alongside Java glowing effects).
-- **Fallback:** When absent, all players use standard behavior without errors.
+- **Usage:** Detects Bedrock players (`BedrockHook`), renders native Cumulus `SimpleForm` and `ModalForm` UIs (with Bedrock texture path and HTTP/HTTPS URL icon support), and enables Bedrock-friendly visual feedback (such as particle awareness markers alongside Java glowing effects).
+- **Fallback:** When absent, all players use standard Java behavior without errors.
 
 ## Vault
 - **Plugin name:** `Vault`
@@ -21,4 +21,10 @@ YggdrasilCore runs standalone on Paper 26.3 and automatically integrates with th
   - `%yggdrasil_race_name%` — MiniMessage display name (`Unchosen` if unchosen)
   - `%yggdrasil_race_subtitle%` — Race subtitle
   - `%yggdrasil_race_legendary%` — `true` or `false`
+  - `%yggdrasil_race_suppressed%` — `true` if sealed by the Norns, else `false`
 - **Fallback:** Skipped cleanly when PlaceholderAPI is not installed.
+
+## AuthMe / Authentication Plugins
+- **Plugin names:** `AuthMe` (native API + `LoginEvent` / `RegisterEvent` / `RestoreSessionEvent`), with command-based fallback for `nLogin`, `LoginSecurity`, and `OpeNLogin`.
+- **Usage:** Delays the first-join Bloodline Selection UI until the player finishes `/register`, `/login`, or session restore (`AuthHook`), preventing the selection dialog/form from appearing before authentication.
+- **Fallback:** When no auth plugin is installed, players are treated as authenticated immediately upon join.
