@@ -1,17 +1,23 @@
-# Java & Bedrock Parity and Resource Pack Guide
+# Java & Bedrock Parity and Resource Packs
 
-YggdrasilCore relies exclusively on native Minecraft 26.3 / Paper APIs so both Java and Bedrock (via Geyser + Floodgate) players share the same experience without client mods or third-party model plugins.
+YggdrasilCore sticks to native Paper (1.26+) APIs and Floodgate so Java and Bedrock players see the same content without client mods or third-party model plugins.
 
-## Custom Item Visuals
-- Items use Paper's native `minecraft:item_model` data component (`DataComponentTypes.ITEM_MODEL`) via `VanillaItemModelProvider`, pointing to keys under `yggdrasilcore:<id>` (e.g., `yggdrasilcore:mjolnir`).
-- Optional numeric `custom_model_data` values can be emitted alongside `item_model` for legacy pack compatibility.
-- For Bedrock clients, map each `yggdrasilcore:*` `item_model` predicate in Geyser's v2 `custom_mappings/` JSON and distribute the matching Bedrock resource pack.
+## Custom Items
 
-## Boss Visuals
-- World bosses render using native multi-part `ItemDisplay` and `BlockDisplay` rigs (`DisplayEntityRigProvider`), including trail-sampled segmented spines for serpentine bosses.
-- All rig entities are marked non-persistent and tagged with PDC `yggdrasilcore:boss_rig_owner`, allowing automatic orphan cleanup on despawn or restart.
+- Items use Paper's native `minecraft:item_model` component (`DataComponentTypes.ITEM_MODEL`) via `VanillaItemModelProvider`, pointing to keys like `yggdrasilcore:mjolnir`.
+- Numeric `custom_model_data` floats can also be written alongside `item_model` if you support older resource packs.
+- For Bedrock clients, map each `yggdrasilcore:*` `item_model` entry in Geyser's v2 `custom_mappings/` JSON and ship the matching Bedrock texture/model pack.
 
-## User Interface Parity
-- **Bloodline Selection & Profile (`RaceSelectionUi`):** Uses native **Paper 26.3 Dialogs** (2-column `DialogType.multiAction` grid + `DialogType.confirmation` detail view with side-by-side item icon/title headers, plus read-only `DialogType.notice` profile) on Java clients and native **Floodgate Cumulus Forms** (`SimpleForm` with left-side Bedrock path or URL item icons + `ModalForm` detail view) on Bedrock clients, with a dedicated **Random Bloodline** option and automatic random standard bloodline assignment on first-join dismissal.
-- **Chest Menus (`MenuView`):** Inventory-based menus (such as the optional `chest` fallback and upcoming Runic Forge / Jarl's Vaults) enforce full click/drag cancellation to prevent Bedrock cursor desynchronization.
-- **Controls:** Active bloodline skills trigger via **Double-Sneak (`Shift ×2`)** or `/ygg skill` so Java and Bedrock players share the same quick combat activation.
+## Boss Rigs
+
+- Custom world bosses use multi-part `ItemDisplay` and `BlockDisplay` rigs (`DisplayEntityRigProvider`), including trail-sampled spines for serpentine bosses.
+- Rig entities are non-persistent and tagged with PDC `yggdrasilcore:boss_rig_owner` so leftovers clean up automatically on despawn or restart.
+
+## UI Parity
+
+- **Bloodline Selector & Profile (`RaceSelectionUi`):**
+  - **Java:** Native Paper Dialogs — a 2-column `multiAction` grid, a `confirmation` detail screen with inline item icon + title headers, and a read-only `notice` screen for `/ygg profile`.
+  - **Bedrock:** Native Floodgate Cumulus Forms — `SimpleForm` with Bedrock texture-path or HTTP/HTTPS URL icons, paired with a `ModalForm` detail view.
+  - Both UIs include a **Random Bloodline** button, and first-join dismissal falls back to a random standard bloodline when configured.
+- **Chest Menus (`MenuView`):** The optional `chest` selector fallback and upcoming inventory GUIs cancel all clicks and drags to avoid Bedrock cursor desync.
+- **Skill Controls:** Active skills run on **Double-Sneak (`Shift ×2`)** or `/ygg skill`, which works cleanly on keyboard, controller, and touch.

@@ -1,26 +1,29 @@
-# YggdrasilCore Architecture
+# Architecture
 
-## Overview
-YggdrasilCore targets **Paper 26.3** on **Java 25** and **Kotlin 2.5.0**. Gameplay features are separated into isolated modules that communicate exclusively through core services rather than direct cross-module imports.
+YggdrasilCore is written in Kotlin for **Paper 1.26+**. Gameplay features live in separate modules and talk through core services instead of importing one another directly.
 
-## Runtime Dependency Loading
-`YggdrasilPluginLoader` implements Paper's `PluginLoader` and reads the Gradle-generated `runtime-libraries.txt` resource during plugin startup. Runtime libraries (`kotlin-stdlib`, `kotlinx-coroutines-core`, `HikariCP`, `sqlite-jdbc`, `mariadb-java-client`) are resolved via `MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR` before `YggdrasilCorePlugin` is instantiated.
+## Startup & Dependency Loading
 
-## Layer Structure
-- **`core/config`**: YAML lifecycle (`ConfigManager`), MiniMessage formatting (`MessageService`), centralized PDC/attribute keys (`PluginKeys`), and Paper `DataComponentTypes` item construction (`DataItemBuilder`).
-- **`core/database`**: `HikariCP` connection pooling (`DatabaseManager`), schema migrations (`SchemaMigrator` `v1` base tables and `v2` `race_suppressed`), JDBC persistence (`PlayerProfileRepository`), and dirty-tracked memory caching (`PlayerProfileCache`). All database I/O executes on a Java 25 virtual-thread `CoroutineDispatcher`.
-- **`core/hooks`**: Optional runtime integrations (`Floodgate` including Cumulus Forms, `Vault`, `PlaceholderAPI`, `AuthMe` + generic auth command fallback) behind safe fallback interfaces.
-- **`core/model`**: Native Paper visual helpers (`VanillaItemModelProvider` using `DataComponentTypes.ITEM_MODEL` + optional `custom_model_data`, and `DisplayEntityRigProvider` using `ItemDisplay` / `BlockDisplay` rigs).
-- **`core/ui`**: Click-safe, tickable Chest GUI framework (`MenuView`, `MenuManager`), alongside native Paper 26.3 `Dialog` and Bedrock Floodgate Cumulus Forms (`RaceSelectionUi`) for cross-platform modal UIs.
-- **`core/module`**: Module lifecycle (`FeatureModule`, `ModuleRegistry`), cross-module stat aggregation (`BonusModifierService`), cross-module item resolution (`ItemGrantRegistry`), extensible `/ygg profile` summaries (`ProfileSectionRegistry`), and boss tagging (`BossEntityTag`).
-- **`core/command`**: Brigadier root command (`/yggdrasil`, aliases `/ygg`, `/yg`) registered through `LifecycleEvents.COMMANDS`.
+`YggdrasilPluginLoader` implements Paper's `PluginLoader` and reads the Gradle-generated `runtime-libraries.txt` file on boot. Before `YggdrasilCorePlugin` is created, it resolves `kotlin-stdlib`, `kotlinx-coroutines-core`, `HikariCP`, `sqlite-jdbc`, and `mariadb-java-client` from `MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR`.
 
-## Build & Local Deployment
-`build.gradle.kts` provides a `deployJar` task wired into `build` that copies the compiled plugin JAR to the directory configured by `deployPluginsDir` in `gradle.properties`. If the destination JAR is locked by a running Paper server on Windows, `deployJar` automatically stages it into `plugins/update/` for swap on next restart.
+## Package Layout
 
-## Feature Module Roadmap
-1. `races` — Bloodlines & Origins **(Implemented)**
-2. `runic` — Runic Blacksmithing
-3. `artifacts` — Mythic Artifacts
-4. `vaults` — Jarl's Vaults
-5. `bosses` — Custom World Bosses
+- **`core/config`**: YAML file handling (`ConfigManager`), MiniMessage formatting (`MessageService`), shared PDC/attribute keys (`PluginKeys`), and item builders using `DataComponentTypes` (`DataItemBuilder`).
+- **`core/database`**: `HikariCP` pool management (`DatabaseManager`), schema migrations (`SchemaMigrator`: `v1` base tables and `v2` `race_suppressed`), JDBC queries (`PlayerProfileRepository`), and dirty-tracked caching (`PlayerProfileCache`). All database reads and writes run on a virtual-thread `CoroutineDispatcher`.
+- **`core/hooks`**: Safe wrappers for optional plugins (`Floodgate` with Cumulus forms, `Vault`, `PlaceholderAPI`, and `AuthMe` plus command-based auth fallback). Everything degrades cleanly when a plugin isn't installed.
+- **`core/model`**: Native visuals via `VanillaItemModelProvider` (`DataComponentTypes.ITEM_MODEL` with optional `custom_model_data`) and `DisplayEntityRigProvider` (`ItemDisplay` / `BlockDisplay` rigs).
+- **`core/ui`**: Click-locked chest menus (`MenuView`, `MenuManager`) for inventory GUIs, paired with native Paper `Dialog` and Bedrock Cumulus forms (`RaceSelectionUi`).
+- **`core/module`**: Module lifecycle (`FeatureModule`, `ModuleRegistry`), cross-module stat stacking (`BonusModifierService`), item grants (`ItemGrantRegistry`), profile summaries (`ProfileSectionRegistry`), and boss entity tagging (`BossEntityTag`).
+- **`core/command`**: Brigadier root command (`/yggdrasil`, aliases `/ygg`, `/yg`) registered on `LifecycleEvents.COMMANDS`.
+
+## Local Build & Server Deploy
+
+`build.gradle.kts` hooks a `deployJar` task onto `build`. When `deployPluginsDir` is set in your user Gradle config (`~/.gradle/gradle.properties`) or passed via `-PdeployPluginsDir=/path/to/plugins`, it copies the compiled JAR into that server's `plugins/` folder. If the running server has the JAR locked on Windows, it falls back to `plugins/update/` so Paper swaps it on the next restart.
+
+## Modules
+
+1. `races` — Bloodlines & Origins 
+2. `runic` — Runic Blacksmithing *(future)*
+3. `artifacts` — Mythic Artifacts *(future)*
+4. `vaults` — Jarl's Vaults *(future)*
+5. `bosses` — World Bosses *(future)*
