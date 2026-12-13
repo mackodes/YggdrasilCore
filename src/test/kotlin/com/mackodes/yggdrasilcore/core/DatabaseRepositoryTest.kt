@@ -11,6 +11,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -46,6 +47,7 @@ class DatabaseRepositoryTest {
             val profile = PlayerProfile(uuid).apply {
                 raceId = "valkyrie_sworn"
                 lastRaceChangeEpochMs = 1_700_000_000_000L
+                raceSuppressed = true
                 setPity("odins_mythic", 14)
                 setPity("jarls_runic", 3)
                 cooldowns["mjolnir_throw"] = futureExpiry
@@ -57,6 +59,7 @@ class DatabaseRepositoryTest {
 
             assertEquals("valkyrie_sworn", reloaded.raceId)
             assertEquals(1_700_000_000_000L, reloaded.lastRaceChangeEpochMs)
+            assertTrue(reloaded.raceSuppressed)
             assertEquals(14, reloaded.getPity("odins_mythic"))
             assertEquals(3, reloaded.getPity("jarls_runic"))
             assertEquals(futureExpiry, reloaded.getCooldownExpiry("mjolnir_throw"))

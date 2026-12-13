@@ -16,6 +16,7 @@ import com.mackodes.yggdrasilcore.core.module.BonusModifierService
 import com.mackodes.yggdrasilcore.core.module.BossEntityTag
 import com.mackodes.yggdrasilcore.core.module.ItemGrantRegistry
 import com.mackodes.yggdrasilcore.core.module.ModuleRegistry
+import com.mackodes.yggdrasilcore.core.module.ProfileSectionRegistry
 import com.mackodes.yggdrasilcore.core.ui.MenuManager
 import com.mackodes.yggdrasilcore.races.RacesModule
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +52,8 @@ class YggdrasilCorePlugin : JavaPlugin() {
         private set
     lateinit var bossEntityTag: BossEntityTag
         private set
+    lateinit var profileSections: ProfileSectionRegistry
+        private set
     lateinit var moduleRegistry: ModuleRegistry
         private set
     lateinit var pluginScope: CoroutineScope
@@ -85,6 +88,7 @@ class YggdrasilCorePlugin : JavaPlugin() {
         bonusService = BonusModifierService()
         itemGrantRegistry = ItemGrantRegistry()
         bossEntityTag = BossEntityTag(keys)
+        profileSections = ProfileSectionRegistry()
         moduleRegistry = ModuleRegistry(configManager, logger)
 
         server.pluginManager.registerEvents(ProfileLifecycleListener(profileCache), this)

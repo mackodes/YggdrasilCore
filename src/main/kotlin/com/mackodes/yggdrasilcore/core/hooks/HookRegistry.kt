@@ -11,6 +11,8 @@ class HookRegistry(
         private set
     var economy: EconomyHook = FallbackEconomyHook
         private set
+    var auth: AuthHook = NoOpAuthHook
+        private set
 
     private var placeholderExpansion: YggdrasilPlaceholderExpansion? = null
 
@@ -18,9 +20,11 @@ class HookRegistry(
         val pm = plugin.server.pluginManager
 
         if (pm.isPluginEnabled("floodgate")) {
-            runCatching { FloodgateBedrockHook() }
-                .onSuccess { bedrock = it }
-                .onFailure { plugin.logger.warning("Floodgate detected but hook failed: ${it.message}") }
+            try {
+                bedrock = FloodgateBedrockHook(plugin)
+            } catch (ex: Throwable) {
+                plugin.logger.warning("Floodgate detected but hook failed: ${ex.message}")
+            }
         }
 
         if (pm.isPluginEnabled("Vault")) {
@@ -40,9 +44,26 @@ class HookRegistry(
                 plugin.logger.warning("PlaceholderAPI detected but expansion failed: ${it.message}")
             }
         }
+
+        val authMePlugin = pm.getPlugin("AuthMe")
+        if (authMePlugin != null && authMePlugin.isEnabled) {
+            try {
+                auth = AuthMeAuthHook(plugin, authMePlugin)
+            } catch (ex: Throwable) {
+                plugin.logger.warning("AuthMe detected but hook failed: ${ex.message}")
+            }
+        } else {
+            val fallbackAuth = listOf("nLogin", "LoginSecurity", "OpeNLogin")
+                .firstOrNull { pm.isPluginEnabled(it) }
+            if (fallbackAuth != null) {
+                auth = CommandAuthHook(plugin, fallbackAuth)
+            }
+        }
     }
 
     fun shutdown() {
+        auth.unregister()
+        auth = NoOpAuthHook
         placeholderExpansion?.let { expansion ->
             try {
                 expansion.unregister()
@@ -56,5 +77,6 @@ class HookRegistry(
         if (bedrock.available) add("Floodgate")
         if (economy.available) add("Vault")
         if (placeholderExpansion != null) add("PlaceholderAPI")
+        auth.pluginName?.let { add(it) }
     }
 }

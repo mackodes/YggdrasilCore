@@ -25,3 +25,6 @@ ui:
 visuals:
   namespace: yggdrasilcore
   enable-custom-model-data-fallback: true
+
+races:
+  standard-suppressed: false

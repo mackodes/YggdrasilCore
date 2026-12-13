@@ -7,6 +7,7 @@ class PlayerProfile(
     val uuid: UUID,
     @Volatile var raceId: String? = null,
     @Volatile var lastRaceChangeEpochMs: Long = 0L,
+    @Volatile var raceSuppressed: Boolean = false,
     val vaultPity: MutableMap<String, Int> = ConcurrentHashMap(),
     val cooldowns: MutableMap<String, Long> = ConcurrentHashMap(),
 ) {

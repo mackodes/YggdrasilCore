@@ -21,6 +21,10 @@ class SchemaMigrator(
                 applyV1(conn)
                 writeSchemaVersion(conn, 1)
             }
+            if (current < 2) {
+                applyV2(conn)
+                writeSchemaVersion(conn, 2)
+            }
         }
     }
 
@@ -102,6 +106,12 @@ class SchemaMigrator(
                 )
                 """.trimIndent()
             )
+        }
+    }
+
+    private fun applyV2(conn: Connection) {
+        conn.createStatement().use { stmt ->
+            stmt.execute("ALTER TABLE ygg_players ADD COLUMN race_suppressed INT NOT NULL DEFAULT 0")
         }
     }
 }

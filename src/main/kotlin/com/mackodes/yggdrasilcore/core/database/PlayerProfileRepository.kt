@@ -11,15 +11,17 @@ class PlayerProfileRepository(
         val id = uuid.toString()
         var raceId: String? = null
         var lastRaceChange = 0L
+        var raceSuppressed = false
 
         conn.prepareStatement(
-            "SELECT race_id, last_race_change FROM ygg_players WHERE uuid = ?"
+            "SELECT race_id, last_race_change, race_suppressed FROM ygg_players WHERE uuid = ?"
         ).use { ps ->
             ps.setString(1, id)
             ps.executeQuery().use { rs ->
                 if (rs.next()) {
                     raceId = rs.getString("race_id")
                     lastRaceChange = rs.getLong("last_race_change")
+                    raceSuppressed = rs.getInt("race_suppressed") != 0
                 }
             }
         }
@@ -54,6 +56,7 @@ class PlayerProfileRepository(
             uuid = uuid,
             raceId = raceId,
             lastRaceChangeEpochMs = lastRaceChange,
+            raceSuppressed = raceSuppressed,
             vaultPity = pity,
             cooldowns = cooldowns,
         )
@@ -68,20 +71,22 @@ class PlayerProfileRepository(
             val upsertPlayerSql = when (databaseManager.dialect) {
                 DatabaseDialect.SQLITE ->
                     """
-                    INSERT INTO ygg_players (uuid, race_id, last_race_change, updated_at)
-                    VALUES (?, ?, ?, ?)
+                    INSERT INTO ygg_players (uuid, race_id, last_race_change, race_suppressed, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
                     ON CONFLICT(uuid) DO UPDATE SET
                         race_id = excluded.race_id,
                         last_race_change = excluded.last_race_change,
+                        race_suppressed = excluded.race_suppressed,
                         updated_at = excluded.updated_at
                     """.trimIndent()
                 DatabaseDialect.MARIADB ->
                     """
-                    INSERT INTO ygg_players (uuid, race_id, last_race_change, updated_at)
-                    VALUES (?, ?, ?, ?)
+                    INSERT INTO ygg_players (uuid, race_id, last_race_change, race_suppressed, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
                     ON DUPLICATE KEY UPDATE
                         race_id = VALUES(race_id),
                         last_race_change = VALUES(last_race_change),
+                        race_suppressed = VALUES(race_suppressed),
                         updated_at = VALUES(updated_at)
                     """.trimIndent()
             }
@@ -95,7 +100,8 @@ class PlayerProfileRepository(
                     ps.setNull(2, Types.VARCHAR)
                 }
                 ps.setLong(3, profile.lastRaceChangeEpochMs)
-                ps.setLong(4, now)
+                ps.setInt(4, if (profile.raceSuppressed) 1 else 0)
+                ps.setLong(5, now)
                 ps.executeUpdate()
             }
 
