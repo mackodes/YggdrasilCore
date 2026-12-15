@@ -1,5 +1,6 @@
 package com.mackodes.yggdrasilcore
 
+import com.mackodes.yggdrasilcore.artifacts.ArtifactsModule
 import com.mackodes.yggdrasilcore.core.command.RootCommandRegistrar
 import com.mackodes.yggdrasilcore.core.config.ConfigManager
 import com.mackodes.yggdrasilcore.core.config.MessageService
@@ -14,6 +15,7 @@ import com.mackodes.yggdrasilcore.core.model.DisplayEntityRigProvider
 import com.mackodes.yggdrasilcore.core.model.VanillaItemModelProvider
 import com.mackodes.yggdrasilcore.core.module.BonusModifierService
 import com.mackodes.yggdrasilcore.core.module.BossEntityTag
+import com.mackodes.yggdrasilcore.core.module.DoubleJumpService
 import com.mackodes.yggdrasilcore.core.module.ItemGrantRegistry
 import com.mackodes.yggdrasilcore.core.module.ModuleRegistry
 import com.mackodes.yggdrasilcore.core.module.ProfileSectionRegistry
@@ -48,6 +50,8 @@ class YggdrasilCorePlugin : JavaPlugin() {
     lateinit var menuManager: MenuManager
         private set
     lateinit var bonusService: BonusModifierService
+        private set
+    lateinit var doubleJumpService: DoubleJumpService
         private set
     lateinit var itemGrantRegistry: ItemGrantRegistry
         private set
@@ -87,6 +91,7 @@ class YggdrasilCorePlugin : JavaPlugin() {
         displayRigProvider = DisplayEntityRigProvider(keys, itemModelProvider)
         menuManager = MenuManager(this)
         bonusService = BonusModifierService()
+        doubleJumpService = DoubleJumpService(this)
         itemGrantRegistry = ItemGrantRegistry()
         bossEntityTag = BossEntityTag(keys)
         profileSections = ProfileSectionRegistry()
@@ -94,8 +99,10 @@ class YggdrasilCorePlugin : JavaPlugin() {
 
         server.pluginManager.registerEvents(ProfileLifecycleListener(profileCache), this)
         server.pluginManager.registerEvents(menuManager, this)
+        server.pluginManager.registerEvents(doubleJumpService, this)
 
         menuManager.start(configManager.coreConfig().getLong("ui.menu-tick-interval-ticks", 2L))
+        doubleJumpService.start()
         startAutosave(dbConfig.autosaveIntervalSeconds)
 
         server.onlinePlayers.forEach { player ->
@@ -114,6 +121,9 @@ class YggdrasilCorePlugin : JavaPlugin() {
         autosaveTask = null
         if (::moduleRegistry.isInitialized) {
             moduleRegistry.disableAll()
+        }
+        if (::doubleJumpService.isInitialized) {
+            doubleJumpService.stop()
         }
         if (::menuManager.isInitialized) {
             menuManager.stop()
@@ -143,6 +153,7 @@ class YggdrasilCorePlugin : JavaPlugin() {
     private fun registerFeatureModules() {
         moduleRegistry.register(RacesModule(this))
         moduleRegistry.register(TalismansModule(this))
+        moduleRegistry.register(ArtifactsModule(this))
     }
 
     private fun startAutosave(intervalSeconds: Long) {

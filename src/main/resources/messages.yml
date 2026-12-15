@@ -67,3 +67,17 @@ talismans:
   not-found: "<red>Unknown talisman: <white><id></white></red>"
   naglfar-proc: "<dark_purple>✦ Naglfar's Fang bites deeper (+15% dmg & Slowness)</dark_purple>"
   kvasir-lapis-saved: "<gold>✦ Kvasir's Mead preserved <white><amount>x</white> Lapis Lazuli</gold>"
+
+artifacts:
+  list-header: "<gold><bold>ᛉ Mythic Artifacts:</bold></gold>"
+  list-entry: "<gray>• <white><id></white> — <gold><artifact></gold> <gray>(<subtitle>)</gray>"
+  given: "<green>Gave <white><amount>x</white> <gold><artifact></gold> to <white><player></white>.</green>"
+  not-found: "<red>Unknown artifact: <white><id></white></red>"
+  cooldown: "<red><white><artifact></white> recovers for <white><remaining>s</white>.</red>"
+  tyrfing-drawn: "<red><bold>✦ Tyrfing</bold></red> <gray>thirsts for blood — slay a foe within <white><seconds>s</white>!</gray>"
+  tyrfing-sated: "<green>✦ Tyrfing drinks deeply and is sated.</green>"
+  tyrfing-curse: "<dark_red><bold>✦ Tyrfing claims its blood-price!</bold></dark_red>"
+  svalinn-parry: "<gold>✦ Svalinn's Solar Wave repels your attacker!</gold>"
+  skofnung-summon: "<aqua>✦ Skofnung calls two spectral berserkers to your side!</aqua>"
+  gungnir-locked: "<gold>✦ Gungnir locks onto <white><target></white>!</gold>"
+  gungnir-no-target: "<gray>No target in line of sight for Gungnir's lance.</gray>"

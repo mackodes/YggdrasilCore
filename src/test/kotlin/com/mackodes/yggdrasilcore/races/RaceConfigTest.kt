@@ -60,7 +60,7 @@ class RaceConfigTest {
         assertEquals(RaceActiveSkillType.WORLD_TREE_EMBRACE, registry.get("yggdrasil_verdant")?.skill?.type)
         assertEquals(RaceActiveSkillType.SEER_REFLEX, registry.get("vanaheim_seer")?.skill?.type)
         assertEquals(RaceActiveSkillType.TRICKSTER_DECOY, registry.get("tricksters_shadow")?.skill?.type)
-        assertEquals(86400L, registry.settings.rebirth.cooldownSeconds)
+        assertEquals(43200L, registry.settings.rebirth.cooldownSeconds)
         assertFalse(registry.settings.rebirth.allowChangeFromLegendary)
         assertEquals(20, registry.settings.rebirth.nauseaTicks)
         assertEquals("DARKNESS", registry.settings.rebirth.visionEffect)
@@ -83,6 +83,9 @@ class RaceConfigTest {
             assertNotNull(def.passiveAuraColorHex, "Legendary race '$id' must define passive-aura-color")
             assertTrue(hexPattern.matches(def.passiveAuraColorHex!!), "Legendary race '$id' needs valid #RRGGBB passive-aura-color")
         }
+        val thunderSworn = registry.get("thunder_sworn")!!
+        assertTrue(thunderSworn.utility.doubleJumpVelocity > 0.0)
+        assertEquals(1000L, thunderSworn.utility.doubleJumpCooldownMs)
 
         selectable.forEach { race ->
             assertNotNull(race.bedrockIcon, "Standard race '${race.id}' should define bedrock-icon")

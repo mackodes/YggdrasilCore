@@ -2,11 +2,13 @@ package com.mackodes.yggdrasilcore.core.command
 
 import com.mackodes.yggdrasilcore.YggdrasilCorePlugin
 import com.mackodes.yggdrasilcore.core.config.MessageService
+import com.mackodes.yggdrasilcore.core.ui.ItemCatalogMenu
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.Commands
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
+import org.bukkit.entity.Player
 
 class RootCommandRegistrar(
     private val plugin: YggdrasilCorePlugin,
@@ -88,6 +90,25 @@ class RootCommandRegistrar(
                         Command.SINGLE_SUCCESS
                     }
             )
+            .then(
+                Commands.literal("items")
+                    .requires { it.sender.hasPermission(PERM_ITEMS) }
+                    .executes { ctx ->
+                        val sender = ctx.source.sender
+                        val player = sender as? Player
+                        if (player == null) {
+                            plugin.messages.send(sender, "general.player-only")
+                        } else {
+                            ItemCatalogMenu.open(
+                                player = player,
+                                itemGrantRegistry = plugin.itemGrantRegistry,
+                                menuManager = plugin.menuManager,
+                                messages = plugin.messages,
+                            )
+                        }
+                        Command.SINGLE_SUCCESS
+                    }
+            )
 
         plugin.moduleRegistry.allModules().forEach { module ->
             module.subcommands().forEach { sub ->
@@ -100,5 +121,6 @@ class RootCommandRegistrar(
     companion object {
         const val PERM_RELOAD = "yggdrasilcore.admin.reload"
         const val PERM_STATUS = "yggdrasilcore.admin.status"
+        const val PERM_ITEMS = "yggdrasilcore.admin.items"
     }
 }

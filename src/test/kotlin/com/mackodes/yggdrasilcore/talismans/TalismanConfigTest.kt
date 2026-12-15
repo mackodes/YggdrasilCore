@@ -59,6 +59,12 @@ class TalismanConfigTest {
 
         assertTrue(registry.get("muspel_ember")!!.effects.autoSmeltOres)
         assertTrue(registry.get("aegir_tide")!!.effects.waterBreathing)
+        assertEquals(0.0, registry.get("aegir_tide")!!.effects.boatSpeedMultiplier, 1e-6)
         assertTrue(registry.get("naglfar_fang")!!.effects.firstStrikeBonus > 0.0)
+        assertTrue(registry.get("sleipnir")!!.effects.doubleJumpVelocity > 0.0)
+        assertEquals(5000L, registry.get("sleipnir")!!.effects.doubleJumpCooldownMs)
+        assertEquals(0.0, registry.get("sleipnir")!!.effects.movementSpeedMultiplier, 1e-6)
+        assertTrue(registry.get("hlidskjalf")!!.effects.sneakNightVision)
+        assertEquals(1.0, registry.get("hlidskjalf")!!.effects.projectileDamageMultiplier, 1e-6)
     }
 }

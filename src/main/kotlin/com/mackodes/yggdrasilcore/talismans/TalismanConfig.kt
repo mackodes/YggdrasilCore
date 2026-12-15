@@ -28,9 +28,12 @@ data class TalismanEffectsConfig(
     val boatSpeedMultiplier: Double = 0.0,
     val fishingBonusChance: Double = 0.0,
     val sneakRevealRadius: Double = 0.0,
+    val sneakNightVision: Boolean = false,
     val firstStrikeBonus: Double = 0.0,
     val firstStrikeSlowTicks: Int = 0,
     val firstStrikeCooldownMs: Long = 12000L,
+    val doubleJumpVelocity: Double = 0.0,
+    val doubleJumpCooldownMs: Long = 5000L,
 )
 
 data class TalismanDefinition(

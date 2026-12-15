@@ -21,6 +21,7 @@ class TalismansModule(
         itemGrantRegistry = plugin.itemGrantRegistry,
         profileSections = plugin.profileSections,
         hooks = plugin.hooks,
+        doubleJumpService = plugin.doubleJumpService,
     )
     private val listener = TalismanListener(plugin, registry, manager, plugin.messages)
     private val task = TalismanTask(plugin, registry, manager, listener, plugin.hooks)

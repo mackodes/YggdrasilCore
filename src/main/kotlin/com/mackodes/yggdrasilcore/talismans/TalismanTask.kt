@@ -65,6 +65,10 @@ class TalismanTask(
                 }
             }
 
+            if (effects.sneakNightVision && player.isSneaking) {
+                player.addPotionEffect(PotionEffect(PotionEffectType.NIGHT_VISION, 240, 0, true, false, false))
+            }
+
             if (effects.sneakRevealRadius > 0.0 && player.isSneaking) {
                 val r = effects.sneakRevealRadius
                 val isBedrock = hooks.bedrock.isBedrockPlayer(player)

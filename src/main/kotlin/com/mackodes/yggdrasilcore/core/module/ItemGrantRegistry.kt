@@ -2,7 +2,7 @@ package com.mackodes.yggdrasilcore.core.module
 
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
-import java.util.concurrent.ConcurrentHashMap
+import java.util.Collections
 
 fun interface ItemGrantProvider {
     fun create(argument: String, amount: Int): ItemStack?
@@ -13,7 +13,8 @@ fun interface ItemGrantProvider {
  * "runestone:thurisaz:2", "vault_key:jarls_runic", and "rebirth_draught".
  */
 class ItemGrantRegistry {
-    private val providers = ConcurrentHashMap<String, ItemGrantProvider>()
+    private val providers: MutableMap<String, ItemGrantProvider> =
+        Collections.synchronizedMap(LinkedHashMap())
 
     init {
         register("vanilla") { argument, amount ->
@@ -41,5 +42,25 @@ class ItemGrantRegistry {
             trimmed.lowercase() to ""
         }
         return providers[namespace]?.create(argument, amount.coerceAtLeast(1))
+    }
+
+    fun catalogItems(): List<ItemStack> {
+        val snapshot = synchronized(providers) {
+            providers.entries
+                .filter { it.key != "vanilla" }
+                .map { it.key to it.value }
+        }
+        return snapshot
+            .sortedBy { (key, _) -> categoryOrder(key) }
+            .mapNotNull { (_, provider) -> provider.create("", 1) }
+    }
+
+    private fun categoryOrder(key: String): Int = when {
+        key == "rebirth_draught" -> 0
+        key.startsWith("race_upgrade_rune_") -> 1
+        key.startsWith("race_master_rune_") -> 2
+        key.startsWith("talisman_") -> 3
+        key.startsWith("artifact_") -> 4
+        else -> 5
     }
 }

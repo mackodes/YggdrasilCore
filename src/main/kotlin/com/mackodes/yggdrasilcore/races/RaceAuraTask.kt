@@ -1,5 +1,6 @@
 package com.mackodes.yggdrasilcore.races
 
+import org.bukkit.Color
 import org.bukkit.Particle
 import org.bukkit.Tag
 import org.bukkit.attribute.Attribute
@@ -79,6 +80,15 @@ class RaceAuraTask(
                 0.0,
                 dust,
             )
+        }
+        when (race.skill.type) {
+            RaceActiveSkillType.GRASP_OF_HELHEIM -> {
+                world.spawnParticle(Particle.SOUL_FIRE_FLAME, base.x, base.y + 0.35, base.z, 1, 0.3, 0.1, 0.3, 0.01)
+            }
+            RaceActiveSkillType.ALLFATHER_SIGHT_WARD -> {
+                world.spawnParticle(Particle.DUST, base.x + cos(angle) * 0.45, base.y + 2.15, base.z + sin(angle) * 0.45, 1, 0.0, 0.0, 0.0, 0.0, ALLFATHER_HALO_GOLD)
+            }
+            else -> Unit
         }
     }
 
@@ -172,5 +182,9 @@ class RaceAuraTask(
         }
         player.removePotionEffect(PotionEffectType.WITHER)
         player.removePotionEffect(PotionEffectType.POISON)
+    }
+
+    companion object {
+        private val ALLFATHER_HALO_GOLD = Particle.DustOptions(Color.fromRGB(250, 204, 21), 0.9f)
     }
 }

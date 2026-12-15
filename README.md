@@ -16,8 +16,10 @@ Players choose a Norse bloodline that shapes how they fight, explore, and progre
 ### Portable Talismans 
 7 Norse talisman items (`Yggdrasil's Root`, `Sleipnir`, `Kvasir's Mead`, `Muspel's Ember`, `Ægir's Tide`, `Hliðskjálf`, and `Naglfar's Fang`) with general utility, travel, and combat effects active while carried in your off-hand or hotbar (one active at a time).
 
+### Mythic Artifacts
+9 Norse mythic weapons and shields (`Mjölnir`, `Gungnir`, `Tyrfing`, `Gram`, `Hofund`, `Skofnung`, `Ivaldi's Repeater`, `Lævateinn`, and `Svalinn`) with zero-loss returning throws, boss-slaying strikes, timed shield parries, and resource-pack ready models.
+
 ### Upcoming Features
-- **Mythic Artifacts:** Norse relics with unique abilities and visuals.
 - **Jarl's Vaults:** Crate and loot-roll rewards with pity protection.
 - **World Bosses:** Multi-phase Nordic boss encounters.
 

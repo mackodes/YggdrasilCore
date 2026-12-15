@@ -85,9 +85,12 @@ class TalismanRegistry(
                 boatSpeedMultiplier = (effects?.getDouble("boat-speed-multiplier", 0.0) ?: 0.0).coerceAtLeast(0.0),
                 fishingBonusChance = (effects?.getDouble("fishing-bonus-chance", 0.0) ?: 0.0).coerceIn(0.0, 1.0),
                 sneakRevealRadius = (effects?.getDouble("sneak-reveal-radius", 0.0) ?: 0.0).coerceAtLeast(0.0),
+                sneakNightVision = effects?.getBoolean("sneak-night-vision", false) ?: false,
                 firstStrikeBonus = (effects?.getDouble("first-strike-bonus", 0.0) ?: 0.0).coerceAtLeast(0.0),
                 firstStrikeSlowTicks = (effects?.getInt("first-strike-slow-ticks", 0) ?: 0).coerceAtLeast(0),
                 firstStrikeCooldownMs = (effects?.getLong("first-strike-cooldown-ms", 12000L) ?: 12000L).coerceAtLeast(0L),
+                doubleJumpVelocity = (effects?.getDouble("double-jump-velocity", 0.0) ?: 0.0).coerceIn(0.0, 2.5),
+                doubleJumpCooldownMs = (effects?.getLong("double-jump-cooldown-ms", 5000L) ?: 5000L).coerceAtLeast(0L),
             ),
         )
     }

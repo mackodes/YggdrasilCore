@@ -9,7 +9,7 @@ settings:
     random-glyph: ""
     random-bedrock-icon: "textures/items/ender_eye.png"
   rebirth:
-    cooldown-seconds: 86400
+    cooldown-seconds: 43200
     allow-change-from-legendary: false
     nausea-ticks: 20
     vision-effect: DARKNESS
@@ -66,9 +66,9 @@ races:
     lore:
       - "<gold>Passives (Tier I → Master):</gold>"
       - "  <green>• +5%→10% speed & -20%→35% fall damage (+landing gust at Tier III)</green>"
-      - "  <green>• Tier II: +10% bow/spear/trident dmg | Master: heal +1 heart on ranged/spear kills</green>"
+      - "  <green>• Tier II: +10% bow/spear/trident dmg | Master: +1 heart heal on ranged/spear kills</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Valkyrie's Ascent (8s→18s / 45s CD): Wind launch, Speed II, Jump II, Slow Falling & +15% ranged dmg</green>"
+      - "  <green>• Valkyrie's Ascent (8s→17s / 45s CD): Wind launch, Slow Falling & +15%→25% ranged/spear dmg</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -1 max heart (18 HP) in close melee</red>"
     attributes:
@@ -98,7 +98,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: VALKYRIE_ASCENT
-      description: "Wind launch, Speed II, Jump II, Slow Falling & +15% ranged/spear dmg"
+      description: "Wind launch, Slow Falling & +15%→25% ranged/spear dmg"
       cooldown-seconds: 45
       duration-ticks: 160
       aura-color: "#55FFFF"
@@ -133,7 +133,7 @@ races:
       4:
         name: "Master"
         lore:
-          - "Chooser of the Slain (1h kill heal + no glide hunger); Ascent Absorption & +3 wind-burst hit"
+          - "Chooser of the Slain (+1h kill heal + no glide hunger); Ascent +3 wind-burst hit"
         combat:
           kill-heal-amount: 2.0
           kill-heal-ranged-only: true
@@ -167,7 +167,7 @@ races:
       - "  <green>• +1 max heart (22 HP) & +5%→10% melee/axe/mace damage</green>"
       - "  <green>• Tier II: +15% combat XP & kill Speed | Tier III: low-HP Resistance | Master: kill heal + CD trim</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Berserker's Fury (9s→19s / 55s CD): Strength I, Resistance I, Speed I & +2 Absorption hearts</green>"
+      - "  <green>• Berserker's Fury (9s→18s / 55s CD): Strength I (Strength II burst at Master) & +2→4 Absorption hearts</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• +10% fire & lava burn damage</red>"
     attributes:
@@ -195,7 +195,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: BERSERKER_FURY
-      description: "Strength I, Resistance I, Speed I & +2 Absorption hearts"
+      description: "Strength I & +2→4 Absorption hearts (Strength II burst at Master)"
       cooldown-seconds: 55
       duration-ticks: 180
       aura-color: "#FF4444"
@@ -259,9 +259,9 @@ races:
     lore:
       - "<gold>Passives (Tier I → Master):</gold>"
       - "  <green>• +8%→15% rune potency & +5%→10% enchanting efficiency</green>"
-      - "  <green>• Tier II: +10% XP orbs | Tier III: 5% ally ward aura | Master: cleanses debuffs + extra heal</green>"
+      - "  <green>• Tier II: +10% XP orbs | Tier III: 5% ally ward aura | Master: cleanses debuffs</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Hymn of Renewal (9s→19s / 50s CD): Self Regen II, Speed I & +2 Absorption hearts</green>"
+      - "  <green>• Hymn of Renewal (9s→18s / 50s CD): Instant heal & Regen II (ally Regen I at Tier III)</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -1 max heart (18 HP) when solo (>16 blocks from allies)</red>"
     attributes:
@@ -289,7 +289,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: HYMN_OF_RENEWAL
-      description: "Self Regen II, Speed I & +2 Absorption hearts"
+      description: "Instant heal & Regen II (ally Regen I at Tier III)"
       cooldown-seconds: 50
       duration-ticks: 180
       aura-color: "#D870FF"
@@ -311,7 +311,7 @@ races:
       3:
         name: "Tier III"
         lore:
-          - "+15% rune, +10% ench, 5% ally ward; Hymn grants Resistance I & ally Regen I"
+          - "+15% rune, +10% ench, 5% ally ward; Hymn grants ally Regen I"
         combat:
           ally-aura-damage-reduction: 0.05
           ally-aura-radius: 12.0
@@ -323,7 +323,7 @@ races:
       4:
         name: "Master"
         lore:
-          - "Harp of Bragi: Hymn heals +2.5 hearts, cleanses debuffs & grants Haste II"
+          - "Harp of Bragi: Hymn heals +2.5 hearts & cleanses debuffs"
         skill:
           duration-bonus-ticks: 80
           cooldown-multiplier: 0.90
@@ -352,7 +352,7 @@ races:
       - "  <green>• +10%→15% water/boat speed & -10%→15% lightning damage</green>"
       - "  <green>• Tier II: Dolphin's Grace & +15% fish | Tier III: Water Breathing | Master: +10% wet melee/trident dmg</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Tempest Surge (9s→19s / 50s CD): Speed II, Resistance I, Conduit Power & +2 shock dmg on hit</green>"
+      - "  <green>• Tempest Surge (9s→18s / 50s CD): Speed II, Tide-Dash & +2→3 shock dmg on hit</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -5% sprint speed on dry desert/badlands sand</red>"
     attributes:
@@ -382,7 +382,7 @@ races:
       sand-speed-penalty: -0.05
     skill:
       type: TEMPEST_SURGE
-      description: "Speed II, Resistance I, Conduit Power & +2 shock dmg on hit"
+      description: "Speed II, Tide-Dash & +2→3 shock dmg on hit"
       cooldown-seconds: 50
       duration-ticks: 180
       aura-color: "#38BDF8"
@@ -445,9 +445,9 @@ races:
     lore:
       - "<gold>Passives (Tier I → Master):</gold>"
       - "  <green>• +10%→15% crop/sapling yield & -15%→25% forest fall damage</green>"
-      - "  <green>• Tier II: Nature's Mend regen | Tier III: Ironbark -10% proj dmg | Master: faster Mend + cure</green>"
+      - "  <green>• Tier II: Nature's Mend regen | Tier III: Ironbark -10% proj dmg | Master: stronger Mend</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• World-Tree's Embrace (10s→20s / 55s CD): +2 hearts heal, Regen I, Resistance I & Fire Resistance</green>"
+      - "  <green>• World-Tree's Embrace (10s→19s / 55s CD): +2→3 hearts heal, Resistance I & Fire Resistance</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• +10% fire & flame damage</red>"
     attributes:
@@ -477,7 +477,7 @@ races:
       flora-regen-amount: 1.0
     skill:
       type: WORLD_TREE_EMBRACE
-      description: "Instant +2 hearts heal, Regen I, Resistance I & Fire Resistance"
+      description: "Instant +2→3 hearts heal, Resistance I & Fire Resistance"
       cooldown-seconds: 55
       duration-ticks: 200
       aura-color: "#4ADE80"
@@ -500,7 +500,7 @@ races:
       3:
         name: "Tier III"
         lore:
-          - "-25% forest fall, Ironbark (-10% proj); Embrace slows foes (4b) & Regen II (5s)"
+          - "-25% forest fall, Ironbark (-10% proj); Embrace slows nearby foes (4b)"
         combat:
           forest-fall-damage-multiplier: 0.75
           flora-projectile-reduction: 0.10
@@ -509,7 +509,7 @@ races:
       4:
         name: "Master"
         lore:
-          - "Heartwood Sap (50% stronger Mend); Embrace cures burn/debuffs + Absorption & Resistance II (4s)"
+          - "Heartwood Sap (50% stronger Mend); Embrace cures burn/debuffs + Resistance II (4s)"
         utility:
           flora-regen-amount: 1.5
         skill:
@@ -539,7 +539,7 @@ races:
       - "  <green>• +8%→15% trade payout & +5%→10% ore drops</green>"
       - "  <green>• Tier II: +10% Vault luck | Tier III: +10% projectile dodge | Master: bonus gold nuggets</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Seer's Reflex (9s→19s / 50s CD): Reveals nearby targets, Speed II, Haste II & +2 Absorption hearts</green>"
+      - "  <green>• Seer's Reflex (9s→18s / 50s CD): Reveals targets (28→44b), Speed II & active dodge</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -5% raw melee strike damage</red>"
     attributes:
@@ -565,7 +565,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: SEER_REFLEX
-      description: "Reveals nearby targets (28b), Speed II, Haste II & +2 Absorption hearts"
+      description: "Reveals nearby targets (28→44b) & Speed II"
       cooldown-seconds: 50
       radius: 28.0
       duration-ticks: 180
@@ -578,7 +578,7 @@ races:
       2:
         name: "Tier II"
         lore:
-          - "+10% Vault luck, +12% trade & Reflex widens (36b) + Night Vision + Jump I"
+          - "+10% Vault luck, +12% trade & Reflex widens (36b) + Night Vision"
         utility:
           trade-payout-bonus: 0.12
           vault-luck-bonus: 0.10
@@ -621,7 +621,7 @@ races:
       - "  <green>• 15% damage reduction, -70% lightning, +35% XP/rune/enchanting</green>"
       - "  <green>• Wyrd's Favor: cheats death once per 60s</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Allfather's Decree (15s / 30s CD): 48b reveal, Strength II, Resistance II, Regen II & Absorption III</green>"
+      - "  <green>• Allfather's Decree (15s / 30s CD): 48b reveal, 24b Weakness/Slowness decree wave, Strength II & Resistance II</green>"
     attributes:
       max-health-delta: 12.0
       movement-speed-multiplier: 0.15
@@ -649,7 +649,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: ALLFATHER_SIGHT_WARD
-      description: "48b reveal, Strength II, Resistance II, Regen II & Absorption III"
+      description: "48b reveal, 24b Weakness/Slowness decree wave, Strength II, Resistance II & Absorption III"
       cooldown-seconds: 30
       radius: 48.0
       duration-ticks: 300
@@ -665,10 +665,10 @@ races:
     lore:
       - "<gold>Mythic Passives:</gold>"
       - "  <green>• +8 hearts (36 HP), 80% KB resist, +30% melee & +30% axe/mace dmg</green>"
-      - "  <green>• Lightning immunity, 20% damage reduction & 35% heavy-hit lightning</green>"
-      - "  <green>• Thunderous Defiance: cheats death once per 60s with shockwave</green>"
+      - "  <green>• Lightning immunity, 20% dmg reduction, 35% lightning strike & Thunder Landing (3+ blocks)</green>"
+      - "  <green>• Double-Jump storm leap (1s CD) & Thunderous Defiance (cheat death / 60s)</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Wrath of Midgard (15s / 30s CD): Strength II, Resistance II, Speed II, Absorption IV & storm hits</green>"
+      - "  <green>• Wrath of Midgard (15s / 30s CD): 6-bolt lightning ring, Strength II, Resistance II, Speed II & Absorption IV</green>"
     attributes:
       max-health-delta: 16.0
       movement-speed-multiplier: 0.10
@@ -697,9 +697,11 @@ races:
       vault-luck-bonus: 0.0
       ore-fortune-bonus: 0.0
       crop-yield-bonus: 0.0
+      double-jump-velocity: 1.05
+      double-jump-cooldown-ms: 1000
     skill:
       type: WRATH_OF_MIDGARD
-      description: "Strength II, Resistance II, Speed II, Absorption IV & storm hits"
+      description: "6-bolt lightning ring, Strength II, Resistance II, Speed II, Absorption IV & storm hits"
       cooldown-seconds: 30
       duration-ticks: 300
       aura-color: "#FACC15"
@@ -717,7 +719,7 @@ races:
       - "  <green>• +4 hearts (28 HP), +30% speed, -75% fall & +20% melee/proj dmg</green>"
       - "  <green>• 20% passive Dodge chance & Mirage Escape (cheats death once per 45s)</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Shadow of Jotunheim (14s / 25s CD): Decoy dash, Invisibility, Speed III, Strength II & Regen II</green>"
+      - "  <green>• Shadow of Jotunheim (14s / 25s CD): 5b Blindness smoke burst, 8b shadow-blink, decoy, Invisibility & Speed III</green>"
     attributes:
       max-health-delta: 8.0
       movement-speed-multiplier: 0.30
@@ -745,7 +747,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: TRICKSTER_DECOY
-      description: "Decoy dash, Invisibility, Speed III, Strength II, Regen II & Absorption III"
+      description: "5b Blindness smoke burst, 8b shadow-blink, decoy, Invisibility, Speed III & Strength II"
       cooldown-seconds: 25
       radius: 8.0
       duration-ticks: 280
@@ -764,7 +766,7 @@ races:
       - "  <green>• Immune to Freeze, Wither, Poison & Fire; +4 hearts kill heal & frost aura</green>"
       - "  <green>• Deathless Throne: cheats death once per 45s with Frost Nova</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Grasp of Helheim (15s / 30s CD): +4 hearts heal, Strength II, Resistance II, Regen II & Frost Wave</green>"
+      - "  <green>• Grasp of Helheim (15s / 30s CD): 10b Frost & Soul-Drain Nova (+4h heal + Wither II + drain heal)</green>"
     attributes:
       max-health-delta: 16.0
       movement-speed-multiplier: 0.10
@@ -798,9 +800,9 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: GRASP_OF_HELHEIM
-      description: "+4 hearts heal, Strength II, Resistance II, Regen II & Frost Wave"
+      description: "10b Frost & Soul-Drain Nova (+4h heal, Strength II, Wither II & drain heal)"
       cooldown-seconds: 30
-      radius: 8.0
+      radius: 10.0
       duration-ticks: 300
       aura-color: "#60A5FA"
       instant-heal: 8.0
@@ -817,7 +819,7 @@ races:
       - "  <green>• +6 hearts (32 HP), +25% speed, 60% KB resist & +20% melee/proj dmg</green>"
       - "  <green>• 20% damage reduction & Bifrost Aegis (cheats death once per 60s)</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Bifrost Overdrive (15s / 25s CD): 48b reveal, Speed III, Strength II, Resistance II & Knockback Pulse</green>"
+      - "  <green>• Bifrost Overdrive (15s / 25s CD): Rainbow sky-beam, projectile deflection, 48b reveal & 7b knockback wave</green>"
     attributes:
       max-health-delta: 12.0
       movement-speed-multiplier: 0.25
@@ -845,7 +847,7 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: BIFROST_VIGILANCE
-      description: "48b reveal, Speed III, Strength II, Resistance II & Knockback Pulse"
+      description: "Rainbow sky-beam, projectile deflection, 48b reveal, Speed III, Strength II & 7b Knockback Wave"
       cooldown-seconds: 25
       radius: 48.0
       duration-ticks: 300

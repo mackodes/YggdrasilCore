@@ -5,9 +5,13 @@ import com.mackodes.yggdrasilcore.core.config.MessageService
 import com.mackodes.yggdrasilcore.core.config.PluginKeys
 import com.mackodes.yggdrasilcore.core.hooks.HookRegistry
 import com.mackodes.yggdrasilcore.core.model.VanillaItemModelProvider
+import com.mackodes.yggdrasilcore.core.module.DoubleJumpService
+import com.mackodes.yggdrasilcore.core.module.DoubleJumpSpec
 import com.mackodes.yggdrasilcore.core.module.ItemGrantRegistry
 import com.mackodes.yggdrasilcore.core.module.ProfileSectionRegistry
 import org.bukkit.NamespacedKey
+import org.bukkit.Particle
+import org.bukkit.Sound
 import org.bukkit.attribute.Attribute
 import org.bukkit.attribute.AttributeModifier
 import org.bukkit.entity.Player
@@ -22,6 +26,7 @@ class TalismanManager(
     private val itemGrantRegistry: ItemGrantRegistry,
     private val profileSections: ProfileSectionRegistry,
     private val hooks: HookRegistry,
+    private val doubleJumpService: DoubleJumpService? = null,
 ) {
     private val speedModifierKey: NamespacedKey = keys.custom("talisman_movement_speed")
     private val registeredItemKeys = mutableListOf<String>()
@@ -48,6 +53,18 @@ class TalismanManager(
                 )
             }
         }
+        doubleJumpService?.registerProvider(PROFILE_SECTION_ID) { player ->
+            val active = resolveActiveTalisman(player) ?: return@registerProvider null
+            if (active.effects.doubleJumpVelocity <= 0.0) return@registerProvider null
+            DoubleJumpSpec(
+                velocity = active.effects.doubleJumpVelocity,
+                cooldownMs = active.effects.doubleJumpCooldownMs,
+                particle = Particle.GUST,
+                accentParticle = Particle.CLOUD,
+                sound = Sound.ENTITY_BREEZE_JUMP,
+                soundPitch = 1.15f,
+            )
+        }
     }
 
     fun reload(onlinePlayers: Iterable<Player>) {
@@ -60,6 +77,7 @@ class TalismanManager(
         unregisterGrants()
         hooks.placeholders.unregister("talisman")
         profileSections.unregister(PROFILE_SECTION_ID)
+        doubleJumpService?.unregisterProvider(PROFILE_SECTION_ID)
         onlinePlayers.forEach { clearSpeedModifier(it) }
     }
 
