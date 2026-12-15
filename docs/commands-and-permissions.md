@@ -8,6 +8,7 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | :--- | :--- | :--- |
 | `/ygg reload` | Reloads all YAML configs and active modules. | `yggdrasilcore.admin.reload` |
 | `/ygg status` | Shows plugin version, active database dialect, module states, and detected hooks. | `yggdrasilcore.admin.status` |
+| `/ygg items` | Opens the GUI for items. | `yggdrasilcore.admin.items` |
 
 ## Bloodlines & Origins (`races`)
 
@@ -33,6 +34,13 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | :--- | :--- | :--- |
 | `/ygg talisman list` | Lists all configured portable Talismans and their IDs. | `yggdrasilcore.talisman.list` |
 | `/ygg talisman give <player> <talismanId> [amount]` | Gives portable Talisman item(s) to an online player. | `yggdrasilcore.admin.talisman.give` |
+
+## Mythic Artifacts (`artifacts`)
+
+| Command | Description | Permission |
+| :--- | :--- | :--- |
+| `/ygg artifact list` | Lists all configured Mythic Artifacts and their IDs. | `yggdrasilcore.artifact.list` |
+| `/ygg artifact give <player> <artifactId> [amount]` | Gives Mythic Artifact item(s) to an online player. | `yggdrasilcore.admin.artifact.give` |
 
 ## Notes
 

@@ -59,3 +59,8 @@ Configures portable Norse Talismans (`talismans` module):
 - **`settings.activation-mode`**: `OFFHAND_OR_HOTBAR` (off-hand first, then hotbar `0–8`, max 1 active at a time) or `OFFHAND_ONLY`.
 - **`settings.show-effect-feedback`**: Shows vanilla Water Breathing HUD icon for Ægir's Tide plus subtle particle/ActionBar proc cues for Yggdrasil's Root, Kvasir's Mead, and Naglfar's Fang (`true` by default).
 - **`talismans.<id>`**: Defines each talisman's base `material`, `item-model`, `custom-model-data`, `glint`, `lore`, and `effects` (`out-of-combat-regen-amount`, `crop-growth-bonus`, `movement-speed-multiplier`, `fall-damage-multiplier`, `xp-bonus`, `enchant-lapis-save-chance`, `fire-damage-multiplier`, `auto-smelt-ores`, `water-breathing`, `boat-speed-multiplier`, `fishing-bonus-chance`, `sneak-reveal-radius`, `projectile-damage-multiplier`, `first-strike-*`).
+
+## `artifacts.yml`
+
+Configures the 9 Mythic Artifacts (`artifacts` module):
+- **`artifacts.<id>`**: Defines `type` (`MJOLNIR`, `GUNGNIR`, `TYRFING`, `GRAM`, `HOFUND`, `SKOFNUNG`, `IVALDIS_REPEATER`, `LAEVATEINN`, `SVALINN`), `material`, `item-model`, `custom-model-data` (`1301–1309`), `unbreakable`, `glint`, `cooldown-seconds`, `lore`, and per-artifact `stats`.
