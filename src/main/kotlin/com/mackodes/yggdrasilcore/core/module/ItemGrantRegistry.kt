@@ -18,9 +18,13 @@ class ItemGrantRegistry {
 
     init {
         register("vanilla") { argument, amount ->
-            val material = Material.matchMaterial(argument.uppercase()) ?: return@register null
+            val parts = argument.split(':', limit = 2)
+            val materialName = parts[0].trim().uppercase()
+            val baseCount = parts.getOrNull(1)?.trim()?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+            val material = Material.matchMaterial(materialName) ?: return@register null
             if (!material.isItem) return@register null
-            ItemStack.of(material, amount.coerceIn(1, 64))
+            val total = (baseCount * amount).coerceIn(1, material.maxStackSize)
+            ItemStack.of(material, total)
         }
     }
 
@@ -57,10 +61,14 @@ class ItemGrantRegistry {
 
     private fun categoryOrder(key: String): Int = when {
         key == "rebirth_draught" -> 0
-        key.startsWith("race_upgrade_rune_") -> 1
-        key.startsWith("race_master_rune_") -> 2
-        key.startsWith("talisman_") -> 3
-        key.startsWith("artifact_") -> 4
-        else -> 5
+        key.startsWith("race_shard_") -> 1
+        key.startsWith("race_upgrade_rune_") -> 2
+        key.startsWith("race_tier3_rune_") -> 3
+        key.startsWith("race_master_rune_") -> 4
+        key.startsWith("talisman_") -> 5
+        key.startsWith("artifact_") -> 6
+        key.startsWith("vault_material_") -> 7
+        key.startsWith("vault_key_") -> 8
+        else -> 9
     }
 }
