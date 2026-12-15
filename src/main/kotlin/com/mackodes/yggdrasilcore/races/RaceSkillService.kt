@@ -4,6 +4,7 @@ import com.mackodes.yggdrasilcore.core.config.MessageService
 import com.mackodes.yggdrasilcore.core.database.PlayerProfileCache
 import com.mackodes.yggdrasilcore.core.hooks.HookRegistry
 import org.bukkit.Color
+import org.bukkit.FluidCollisionMode
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.Particle
@@ -270,8 +271,6 @@ class RaceSkillService(
         val duration = skill.durationTicks
         val launch = caster.location.direction.multiply(0.55).setY(0.68)
         caster.velocity = launch
-        caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 1, true, false, true))
-        caster.addPotionEffect(PotionEffect(PotionEffectType.JUMP_BOOST, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.SLOW_FALLING, duration, 0, true, false, true))
 
         if (tier >= RaceTier.TIER_II) {
@@ -287,7 +286,6 @@ class RaceSkillService(
                 }
         }
         if (tier >= RaceTier.MASTER) {
-            caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 0, true, false, true))
             armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)
         }
 
@@ -310,8 +308,6 @@ class RaceSkillService(
             caster.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, 80, 1, true, false, true))
             armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.BERSERKER_FURY)
         }
-        caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
-        caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 0, true, false, true))
         val absAmp = if (tier >= RaceTier.TIER_III) 1 else 0
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, absAmp, true, false, true))
 
@@ -332,20 +328,13 @@ class RaceSkillService(
             caster.removePotionEffect(PotionEffectType.WITHER)
         }
         caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 1, true, false, true))
-        caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 0, true, false, true))
-        caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 0, true, false, true))
 
         if (tier >= RaceTier.TIER_III) {
-            caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
             caster.getNearbyEntities(10.0, 6.0, 10.0)
                 .filterIsInstance<Player>()
                 .forEach { ally ->
                     ally.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, 80, 0, true, false, true))
-                    ally.addPotionEffect(PotionEffect(PotionEffectType.SPEED, 80, 0, true, false, true))
                 }
-        }
-        if (tier >= RaceTier.MASTER) {
-            caster.addPotionEffect(PotionEffect(PotionEffectType.HASTE, duration, 1, true, false, true))
         }
 
         caster.world.spawnParticle(Particle.NOTE, caster.location.add(0.0, 1.4, 0.0), 10, 0.8, 0.4, 0.8, 1.0)
@@ -355,8 +344,6 @@ class RaceSkillService(
     private fun executeTempestSurge(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
         caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 1, true, false, true))
-        caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
-        caster.addPotionEffect(PotionEffect(PotionEffectType.CONDUIT_POWER, duration, 0, true, false, true))
 
         if (tier >= RaceTier.TIER_II) {
             val scale = if (caster.isInWater || caster.world.hasStorm()) 0.95 else 0.65
@@ -384,9 +371,7 @@ class RaceSkillService(
             caster.removePotionEffect(PotionEffectType.POISON)
             caster.removePotionEffect(PotionEffectType.WITHER)
         }
-        caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 0, true, false, true))
         if (tier >= RaceTier.TIER_III) {
-            caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, 100, 1, true, false, true))
             caster.getNearbyEntities(4.0, 3.0, 4.0)
                 .filterIsInstance<LivingEntity>()
                 .filter { it.uniqueId != caster.uniqueId }
@@ -397,7 +382,6 @@ class RaceSkillService(
         caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
         if (tier >= RaceTier.MASTER) {
             caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, 80, 1, true, false, true))
-            caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 0, true, false, true))
         }
         caster.addPotionEffect(PotionEffect(PotionEffectType.FIRE_RESISTANCE, duration, 0, true, false, true))
 
@@ -410,11 +394,8 @@ class RaceSkillService(
         val isBedrock = hooks.bedrock.isBedrockPlayer(caster)
 
         caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 1, true, false, true))
-        caster.addPotionEffect(PotionEffect(PotionEffectType.HASTE, duration, 1, true, false, true))
-        caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 0, true, false, true))
         if (tier >= RaceTier.TIER_II) {
             caster.addPotionEffect(PotionEffect(PotionEffectType.NIGHT_VISION, duration + 100, 0, true, false, true))
-            caster.addPotionEffect(PotionEffect(PotionEffectType.JUMP_BOOST, duration, 0, true, false, true))
         }
         if (tier >= RaceTier.MASTER) {
             val dash = caster.location.direction.normalize().multiply(0.72).setY(0.22)
@@ -447,11 +428,30 @@ class RaceSkillService(
         caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 2, true, false, true))
 
+        var decreed = 0
         caster.getNearbyEntities(skill.radius, skill.radius, skill.radius)
             .filterIsInstance<LivingEntity>()
             .filter { it.uniqueId != caster.uniqueId }
             .forEach { target ->
                 target.addPotionEffect(PotionEffect(PotionEffectType.GLOWING, duration, 0, true, false, false))
+                if (decreed < 10 && target.location.distanceSquared(caster.location) <= 24.0 * 24.0) {
+                    decreed++
+                    target.addPotionEffect(PotionEffect(PotionEffectType.WEAKNESS, 120, 0, true, true, true))
+                    target.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 120, 0, true, true, true))
+                    for (step in 0 until 4) {
+                        caster.world.spawnParticle(
+                            Particle.END_ROD,
+                            target.location.x,
+                            target.location.y + 0.5 + (step * 1.2),
+                            target.location.z,
+                            1,
+                            0.04,
+                            0.04,
+                            0.04,
+                            0.01,
+                        )
+                    }
+                }
                 if (isBedrock) {
                     spawnBeaconMarker(caster, target.location, Color.fromRGB(80, 210, 255))
                 }
@@ -468,19 +468,64 @@ class RaceSkillService(
         caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 3, true, false, true))
 
-        caster.world.spawnParticle(Particle.ELECTRIC_SPARK, caster.location.add(0.0, 1.0, 0.0), 24, 0.8, 0.7, 0.8, 0.08)
-        caster.world.playSound(caster.location, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f, 1.1f)
+        val base = caster.location
+        val world = caster.world
+        for (i in 0 until 6) {
+            val theta = i * (Math.PI * 2.0 / 6.0)
+            val strikeLoc = base.clone().add(cos(theta) * 4.5, 0.0, sin(theta) * 4.5)
+            world.strikeLightningEffect(strikeLoc)
+        }
+
+        val origin = base.toVector()
+        caster.getNearbyEntities(6.0, 4.0, 6.0)
+            .filterIsInstance<LivingEntity>()
+            .filter { it.uniqueId != caster.uniqueId && !it.isDead }
+            .take(8)
+            .forEach { target ->
+                target.damage(6.0, caster)
+                val push = target.location.toVector().subtract(origin).setY(0.0)
+                val horizontal = if (push.lengthSquared() > 1e-4) push.normalize().multiply(0.55) else base.direction.setY(0.0).multiply(0.4)
+                target.velocity = target.velocity.add(horizontal.setY(0.25))
+            }
+
+        world.spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0.0, 1.0, 0.0), 24, 0.8, 0.7, 0.8, 0.08)
+        world.playSound(base, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f, 1.1f)
     }
 
     private fun executeTricksterDecoy(caster: Player, skill: RaceActiveSkillConfig) {
         val origin = caster.location.clone()
         spawnDecoy(caster, origin, skill.durationTicks)
 
+        caster.getNearbyEntities(5.0, 4.0, 5.0)
+            .filterIsInstance<LivingEntity>()
+            .filter { it.uniqueId != caster.uniqueId }
+            .take(8)
+            .forEach { target ->
+                target.addPotionEffect(PotionEffect(PotionEffectType.BLINDNESS, 40, 0, true, true, true))
+            }
+
         caster.world.spawnParticle(Particle.LARGE_SMOKE, origin.clone().add(0.0, 1.0, 0.0), 18, 0.6, 0.6, 0.6, 0.04)
+        caster.world.spawnParticle(Particle.PORTAL, origin.clone().add(0.0, 1.0, 0.0), 16, 0.5, 0.6, 0.5, 0.25)
         caster.world.playSound(origin, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.35f)
 
-        val dash = caster.location.direction.normalize().multiply(1.15).setY(0.32)
-        caster.velocity = dash
+        val dir = caster.location.direction.normalize()
+        val eye = caster.eyeLocation
+        val ray = caster.world.rayTraceBlocks(eye, dir, 8.0, FluidCollisionMode.NEVER, true)
+        val blinkDist = if (ray != null) {
+            (ray.hitPosition.distance(eye.toVector()) - 0.8).coerceAtLeast(0.0)
+        } else {
+            7.5
+        }
+        val targetLoc = origin.clone().add(dir.clone().multiply(blinkDist))
+        targetLoc.yaw = origin.yaw
+        targetLoc.pitch = origin.pitch
+        if (blinkDist >= 1.0 && targetLoc.block.isPassable && targetLoc.block.getRelative(0, 1, 0).isPassable) {
+            caster.teleport(targetLoc)
+            caster.world.spawnParticle(Particle.PORTAL, targetLoc.clone().add(0.0, 1.0, 0.0), 14, 0.4, 0.5, 0.4, 0.2)
+        } else {
+            caster.velocity = dir.multiply(1.15).setY(0.32)
+        }
+
         caster.addPotionEffect(PotionEffect(PotionEffectType.INVISIBILITY, skill.durationTicks, 0, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, skill.durationTicks, 2, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, skill.durationTicks, 1, true, false, true))
@@ -499,16 +544,32 @@ class RaceSkillService(
         caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 3, true, false, true))
 
+        var drainedCount = 0
         caster.getNearbyEntities(skill.radius, skill.radius, skill.radius)
             .filterIsInstance<LivingEntity>()
-            .filter { it.uniqueId != caster.uniqueId }
+            .filter { it.uniqueId != caster.uniqueId && !it.isDead }
+            .take(8)
             .forEach { target ->
                 target.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 100, 1, true, true, true))
+                target.addPotionEffect(PotionEffect(PotionEffectType.WITHER, 80, 1, true, true, true))
                 target.freezeTicks = maxOf(target.freezeTicks, 160)
+                target.damage(4.0, caster)
+                drainedCount++
             }
+        if (drainedCount > 0 && !caster.isDead) {
+            caster.health = (caster.health + (drainedCount * 2.0)).coerceAtMost(maxHp)
+        }
 
-        caster.world.spawnParticle(Particle.SNOWFLAKE, caster.location.add(0.0, 1.0, 0.0), 24, 1.5, 0.5, 1.5, 0.03)
-        caster.world.playSound(caster.location, Sound.ENTITY_PLAYER_HURT_FREEZE, 1.0f, 0.7f)
+        val base = caster.location
+        val world = caster.world
+        for (i in 0 until 12) {
+            val theta = i * (Math.PI * 2.0 / 12.0)
+            val px = base.x + cos(theta) * 3.5
+            val pz = base.z + sin(theta) * 3.5
+            world.spawnParticle(Particle.SNOWFLAKE, px, base.y + 0.8, pz, 1, 0.1, 0.1, 0.1, 0.02)
+            world.spawnParticle(Particle.SOUL_FIRE_FLAME, px, base.y + 0.5, pz, 1, 0.05, 0.05, 0.05, 0.01)
+        }
+        world.playSound(base, Sound.ENTITY_PLAYER_HURT_FREEZE, 1.0f, 0.7f)
     }
 
     private fun executeBifrostVigilance(caster: Player, skill: RaceActiveSkillConfig) {
@@ -521,16 +582,28 @@ class RaceSkillService(
         caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 3, true, false, true))
 
-        val origin = caster.location.toVector()
+        val base = caster.location
+        val world = caster.world
+        BIFROST_BEAM_COLORS.forEachIndexed { idx, color ->
+            val dust = Particle.DustOptions(color, 1.5f)
+            val theta = idx * (Math.PI * 2.0 / BIFROST_BEAM_COLORS.size)
+            val px = base.x + cos(theta) * 0.75
+            val pz = base.z + sin(theta) * 0.75
+            for (h in 0 until 3) {
+                world.spawnParticle(Particle.DUST, px, base.y + 1.0 + (h * 4.5), pz, 1, 0.05, 0.3, 0.05, 0.0, dust)
+            }
+        }
+
+        val origin = base.toVector()
         caster.getNearbyEntities(skill.radius, skill.radius, skill.radius)
             .filterIsInstance<LivingEntity>()
             .filter { it.uniqueId != caster.uniqueId && (it is Enemy || it is Player) }
             .forEach { threat ->
                 threat.addPotionEffect(PotionEffect(PotionEffectType.GLOWING, duration, 0, true, false, false))
-                if (threat.location.distanceSquared(caster.location) <= 36.0) {
+                if (threat.location.distanceSquared(base) <= 49.0) {
                     val push = threat.location.toVector().subtract(origin).setY(0.0)
                     if (push.lengthSquared() > 1e-4) {
-                        threat.velocity = push.normalize().multiply(1.1).setY(0.4)
+                        threat.velocity = push.normalize().multiply(1.25).setY(0.45)
                     }
                 }
                 if (isBedrock) {
@@ -538,7 +611,7 @@ class RaceSkillService(
                 }
             }
 
-        caster.world.playSound(caster.location, Sound.BLOCK_BEACON_ACTIVATE, 0.85f, 1.45f)
+        world.playSound(base, Sound.BLOCK_BEACON_ACTIVATE, 0.85f, 1.45f)
     }
 
     fun triggerUndyingBurst(player: Player, race: RaceDefinition) {
@@ -666,5 +739,16 @@ class RaceSkillService(
         } catch (_: Throwable) {
             Color.WHITE
         }
+    }
+
+    companion object {
+        private val BIFROST_BEAM_COLORS = listOf(
+            Color.fromRGB(239, 68, 68),
+            Color.fromRGB(249, 115, 22),
+            Color.fromRGB(250, 204, 21),
+            Color.fromRGB(34, 197, 94),
+            Color.fromRGB(56, 189, 248),
+            Color.fromRGB(168, 85, 247),
+        )
     }
 }

@@ -193,6 +193,8 @@ data class RaceUtilityConfig(
     val waterBreathingInWater: Boolean = false,
     val glideNoHungerDrain: Boolean = false,
     val goldenFortuneChance: Double = 0.0,
+    val doubleJumpVelocity: Double = 0.0,
+    val doubleJumpCooldownMs: Long = 1000L,
 )
 
 data class RaceActiveSkillConfig(

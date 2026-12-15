@@ -10,9 +10,12 @@ import com.mackodes.yggdrasilcore.core.model.ItemVisualSpec
 import com.mackodes.yggdrasilcore.core.model.VanillaItemModelProvider
 import com.mackodes.yggdrasilcore.core.module.BonusModifierService
 import com.mackodes.yggdrasilcore.core.module.BonusType
+import com.mackodes.yggdrasilcore.core.module.DoubleJumpService
+import com.mackodes.yggdrasilcore.core.module.DoubleJumpSpec
 import com.mackodes.yggdrasilcore.core.module.ItemGrantRegistry
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
+import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.attribute.Attribute
 import org.bukkit.attribute.AttributeModifier
@@ -35,6 +38,7 @@ class RaceManager(
     private val bonusService: BonusModifierService,
     private val itemGrantRegistry: ItemGrantRegistry,
     private val hooks: HookRegistry,
+    private val doubleJumpService: DoubleJumpService? = null,
 ) {
     private val maxHealthKey: NamespacedKey = keys.custom("race_max_health")
     private val moveSpeedKey: NamespacedKey = keys.custom("race_movement_speed")
@@ -93,10 +97,23 @@ class RaceManager(
                 else -> null
             }
         }
+        doubleJumpService?.registerProvider(BONUS_SOURCE) { player ->
+            val race = getEffectivePlayerRace(player.uniqueId) ?: return@registerProvider null
+            if (race.utility.doubleJumpVelocity <= 0.0) return@registerProvider null
+            DoubleJumpSpec(
+                velocity = race.utility.doubleJumpVelocity,
+                cooldownMs = race.utility.doubleJumpCooldownMs,
+                particle = Particle.GUST,
+                accentParticle = Particle.ELECTRIC_SPARK,
+                sound = Sound.ENTITY_BREEZE_JUMP,
+                soundPitch = 1.05f,
+            )
+        }
     }
 
     fun stop(onlinePlayers: Iterable<Player>) {
         bonusService.unregisterProvider(BONUS_SOURCE)
+        doubleJumpService?.unregisterProvider(BONUS_SOURCE)
         itemGrantRegistry.unregister(REBIRTH_ITEM_KEY)
         registeredRuneItemKeys.forEach { itemGrantRegistry.unregister(it) }
         registeredRuneItemKeys.clear()
@@ -466,11 +483,13 @@ class RaceManager(
             addModifier(player, Attribute.WATER_MOVEMENT_EFFICIENCY, waterEfficiencyKey, attrs.waterMovementEfficiency, AttributeModifier.Operation.ADD_NUMBER)
         }
         clampHealth(player)
+        doubleJumpService?.syncPlayer(player)
     }
 
     fun setConditionalHealthDelta(player: Player, delta: Double) {
         setSingleModifier(player, Attribute.MAX_HEALTH, condHealthKey, delta, AttributeModifier.Operation.ADD_NUMBER)
         clampHealth(player)
+        doubleJumpService?.syncPlayer(player)
     }
 
     fun setConditionalSpeedScalar(player: Player, scalar: Double) {
@@ -504,6 +523,11 @@ class RaceManager(
             it.setCooldownExpiry(key, now + (cooldownSeconds * 1000L))
         }
         return true
+    }
+
+    fun remainingRebirthCooldownSeconds(player: Player): Long {
+        if (player.isOp || player.hasPermission(PERM_REBIRTH_COOLDOWN_BYPASS)) return 0L
+        return remainingRebirthCooldownSeconds(player.uniqueId)
     }
 
     fun remainingRebirthCooldownSeconds(playerId: UUID): Long {
@@ -569,6 +593,7 @@ class RaceManager(
         clearBaseModifiers(player)
         clearConditionalModifiers(player)
         clampHealth(player)
+        doubleJumpService?.syncPlayer(player)
     }
 
     private fun clearBaseModifiers(player: Player) {
@@ -633,5 +658,6 @@ class RaceManager(
         const val REBIRTH_ITEM_KEY = "rebirth_draught"
         const val UPGRADE_RUNE_ITEM_PREFIX = "race_upgrade_rune_"
         const val MASTER_RUNE_ITEM_PREFIX = "race_master_rune_"
+        const val PERM_REBIRTH_COOLDOWN_BYPASS = "yggdrasilcore.admin.race.rebirth.bypass"
     }
 }

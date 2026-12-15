@@ -149,6 +149,15 @@ class RaceListener(
         if (victim != null) {
             val victimRace = raceManager.getEffectivePlayerRace(victim.uniqueId)
             if (victimRace != null) {
+                if (isProjectile && skillService.isSkillActive(victim.uniqueId, RaceActiveSkillType.BIFROST_VIGILANCE)) {
+                    event.isCancelled = true
+                    val proj = event.damager as Projectile
+                    proj.velocity = proj.velocity.multiply(-1.2)
+                    victim.world.spawnParticle(Particle.FLASH, victim.location.add(0.0, 1.0, 0.0), 1)
+                    victim.world.spawnParticle(Particle.END_ROD, victim.location.add(0.0, 1.0, 0.0), 10, 0.35, 0.35, 0.35, 0.04)
+                    victim.world.playSound(victim.location, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.4f)
+                    return
+                }
                 val passiveDodge = victimRace.combat.dodgeChance
                 val projDodge = if (isProjectile) victimRace.combat.projectileDodgeChance else 0.0
                 val seerActiveDodge = if (victimRace.tier >= RaceTier.TIER_III &&
@@ -320,6 +329,7 @@ class RaceListener(
         val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
 
         val kind = classifyDamageCause(event)
+        val fallDist = player.fallDistance
         if (kind == EnvironmentalDamageKind.FALL &&
             race.tier >= RaceTier.TIER_III &&
             skillService.isSkillActive(player.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)
@@ -361,8 +371,29 @@ class RaceListener(
         }
 
         if (kind == EnvironmentalDamageKind.FALL &&
+            race.skill.type == RaceActiveSkillType.WRATH_OF_MIDGARD &&
+            fallDist >= 3.0f
+        ) {
+            val base = player.location
+            val origin = base.toVector()
+            player.world.strikeLightningEffect(base)
+            player.getNearbyEntities(5.0, 3.5, 5.0)
+                .filterIsInstance<LivingEntity>()
+                .filter { it.uniqueId != player.uniqueId && !it.isDead }
+                .take(8)
+                .forEach { target ->
+                    target.damage(6.0, player)
+                    val push = target.location.toVector().subtract(origin).setY(0.0)
+                    val horizontal = if (push.lengthSquared() > 1e-4) push.normalize().multiply(0.75) else base.direction.setY(0.0).multiply(0.6)
+                    target.velocity = target.velocity.add(horizontal.setY(0.3))
+                }
+            player.world.spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0.0, 0.5, 0.0), 14, 0.8, 0.3, 0.8, 0.05)
+            player.world.playSound(base, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.5f, 1.4f)
+        }
+
+        if (kind == EnvironmentalDamageKind.FALL &&
             race.combat.landingGustVelocity > 0.0 &&
-            player.fallDistance >= race.combat.landingGustMinFall
+            fallDist >= race.combat.landingGustMinFall
         ) {
             val gustY = race.combat.landingGustVelocity
             plugin.server.scheduler.runTask(
@@ -756,7 +787,7 @@ class RaceListener(
             )
             return false
         }
-        val remaining = raceManager.remainingRebirthCooldownSeconds(player.uniqueId)
+        val remaining = raceManager.remainingRebirthCooldownSeconds(player)
         if (remaining > 0L) {
             messages.send(
                 player,

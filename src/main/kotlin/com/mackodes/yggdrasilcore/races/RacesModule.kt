@@ -23,6 +23,7 @@ class RacesModule(
         bonusService = plugin.bonusService,
         itemGrantRegistry = plugin.itemGrantRegistry,
         hooks = plugin.hooks,
+        doubleJumpService = plugin.doubleJumpService,
     )
     val skillService = RaceSkillService(
         plugin = plugin,

@@ -85,7 +85,7 @@ class RaceRegistry(
                 randomBedrockIcon = uiSection?.getString("random-bedrock-icon") ?: "textures/items/ender_eye.png",
             ),
             rebirth = RebirthSettings(
-                cooldownSeconds = (rebirthSection?.getLong("cooldown-seconds", 86400L) ?: 86400L).coerceAtLeast(0L),
+                cooldownSeconds = (rebirthSection?.getLong("cooldown-seconds", 43200L) ?: 43200L).coerceAtLeast(0L),
                 allowChangeFromLegendary = rebirthSection?.getBoolean("allow-change-from-legendary", false) ?: false,
                 nauseaTicks = (rebirthSection?.getInt("nausea-ticks", 20) ?: 20).coerceAtLeast(0),
                 visionEffect = rebirthSection?.getString("vision-effect")?.uppercase() ?: "DARKNESS",
@@ -343,6 +343,8 @@ class RaceRegistry(
             waterBreathingInWater = boolOr(section, "water-breathing-in-water", fallback.waterBreathingInWater),
             glideNoHungerDrain = boolOr(section, "glide-no-hunger-drain", fallback.glideNoHungerDrain),
             goldenFortuneChance = doubleOr(section, "golden-fortune-chance", fallback.goldenFortuneChance).coerceIn(0.0, 1.0),
+            doubleJumpVelocity = doubleOr(section, "double-jump-velocity", fallback.doubleJumpVelocity).coerceIn(0.0, 2.5),
+            doubleJumpCooldownMs = longOr(section, "double-jump-cooldown-ms", fallback.doubleJumpCooldownMs).coerceAtLeast(0L),
         )
     }
 

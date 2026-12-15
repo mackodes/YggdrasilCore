@@ -291,7 +291,7 @@ class RaceSelectionUi(
                 )
                 return false
             }
-            val remaining = raceManager.remainingRebirthCooldownSeconds(player.uniqueId)
+            val remaining = raceManager.remainingRebirthCooldownSeconds(player)
             if (remaining > 0L) {
                 messages.send(
                     player,
