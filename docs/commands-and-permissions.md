@@ -23,8 +23,10 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | `/ygg race set <player> <raceId>` | Assigns any bloodline (including Legendary ones) to an online player. | `yggdrasilcore.admin.race.set` |
 | `/ygg race reset <player> [openSelect]` | Clears a player's race and opens the selector (`true`, default) or assigns a random standard race (`false`). | `yggdrasilcore.admin.race.reset` |
 | `/ygg race give-draught <player> [amount]` | Gives Draught of Yggdrasil Rebirth item(s). | `yggdrasilcore.admin.race.give` |
-| `/ygg race give-upgrade-rune <player> <raceId> [amount]` | Gives race-specific Bloodline Upgrade Rune(s) (`Tier I → III`). | `yggdrasilcore.admin.race.give` |
+| `/ygg race give-upgrade-rune <player> <raceId> [amount]` | Gives race-specific Tier II Bloodline Rune(s) (`Tier I → II`). | `yggdrasilcore.admin.race.give` |
+| `/ygg race give-tier3-rune <player> <raceId> [amount]` | Gives race-specific Ascended Tier III Rune(s) (`Tier II → III`). | `yggdrasilcore.admin.race.give` |
 | `/ygg race give-master-rune <player> <raceId> [amount]` | Gives race-specific Norse Master Rune(s) (`Tier III → Master`). | `yggdrasilcore.admin.race.give` |
+| `/ygg race give-shard <player> <tier2\|tier3\|master> [amount]` | Gives Norse rune crafting shard(s). | `yggdrasilcore.admin.race.give` |
 | `/ygg race tier <player> <tier>` | Sets a player's standard bloodline tier (`1`, `2`, `3`, `4`, or `master`). | `yggdrasilcore.admin.race.tier` |
 | `/ygg race suppress [player]` | Toggles Norns suppression on all standard bloodlines globally (no arg) or on a single player without deleting their race. | `yggdrasilcore.admin.race.suppress` |
 
@@ -41,6 +43,18 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | :--- | :--- | :--- |
 | `/ygg artifact list` | Lists all configured Mythic Artifacts and their IDs. | `yggdrasilcore.artifact.list` |
 | `/ygg artifact give <player> <artifactId> [amount]` | Gives Mythic Artifact item(s) to an online player. | `yggdrasilcore.admin.artifact.give` |
+
+## Jarl's Vaults (`vaults`)
+
+| Command | Description | Permission |
+| :--- | :--- | :--- |
+| `/ygg vault list` | Lists all configured vaults, their stages, and enabled states. | `yggdrasilcore.vault.list` |
+| `/ygg vault preview <vaultId>` | Opens the drop preview menu with your live rates and progress. | `yggdrasilcore.vault.preview` |
+| `/ygg vault give-key <player> <vaultId> [amount]` | Gives vault key(s) to an online player. | `yggdrasilcore.admin.vault.give` |
+| `/ygg vault give-material <player> <materialId> [amount]` | Gives vault key crafting material(s) to an online player. | `yggdrasilcore.admin.vault.give` |
+| `/ygg vault bind <vaultId>` | Binds the block you are looking at to a physical vault. | `yggdrasilcore.admin.vault.manage` |
+| `/ygg vault unbind` | Unbinds the physical vault block you are looking at. | `yggdrasilcore.admin.vault.manage` |
+| `/ygg vault pity <player> <vaultId> [value]` | Views or updates a player's vault milestone counter. | `yggdrasilcore.admin.vault.pity` |
 
 ## Notes
 

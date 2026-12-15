@@ -11,7 +11,7 @@ Players choose a Norse bloodline that shapes how they fight, explore, and progre
 - **Legendary Bloodlines:** 5 rare origins (`Allfather's Chosen`, `Thunder-Sworn`, `Trickster's Shadow`, `Helheim Sovereign`, and `Bifrost Warden`) starting at Master power with mythic passives, auras, and unique survival mechanics.
 - **Cross-Platform Menus:** Native UIs on both Java and Bedrock for picking a bloodline, rolling a random one, checking your live progress with `/yggprofile`, and browsing full tier details with `/ygginfo`.
 - **Simple Skill Activation:** Trigger active abilities mid-combat with Double-Sneak or `/ygg skill`.
-- **Rebirth, Ascension & Admin Controls:** Ascend from **Tier I → III** with Bloodline Runes and unlock **Master** with each bloodline's Norse Master Rune, switch races using the **Draught of Yggdrasil Rebirth**  assign or reset player races, or temporarily seal standard bloodline powers during events.
+- **Rebirth, Ascension & Admin Controls:** Ascend through **Tier II**, **Tier III**, and **Master** using Bloodline Runes or craftable Norse rune shards (`Asgardian Ember`, `Niflheim Frost`, and `Valhalla Aether`), switch races using the **Draught of Yggdrasil Rebirth**, assign or reset player races, or temporarily seal standard bloodline powers during events.
 
 ### Portable Talismans 
 7 Norse talisman items (`Yggdrasil's Root`, `Sleipnir`, `Kvasir's Mead`, `Muspel's Ember`, `Ægir's Tide`, `Hliðskjálf`, and `Naglfar's Fang`) with general utility, travel, and combat effects active while carried in your off-hand or hotbar (one active at a time).
@@ -19,8 +19,10 @@ Players choose a Norse bloodline that shapes how they fight, explore, and progre
 ### Mythic Artifacts
 9 Norse mythic weapons and shields (`Mjölnir`, `Gungnir`, `Tyrfing`, `Gram`, `Hofund`, `Skofnung`, `Ivaldi's Repeater`, `Lævateinn`, and `Svalinn`) with zero-loss returning throws, boss-slaying strikes, timed shield parries, and resource-pack ready models.
 
+### Jarl's Vaults
+3 progression-based reward vaults (`Karl's Ironbound Vault`, `Jarl's Runic Vault`, and `Odin's Mythic Vault`) with animated Java & Bedrock reward rolls, drop previews, guaranteed milestone protection, and craftable keys earned through exploration and boss fights. Each vault can be enabled or disabled individually and opened at bound vault blocks or directly from your hand.
+
 ### Upcoming Features
-- **Jarl's Vaults:** Crate and loot-roll rewards with pity protection.
 - **World Bosses:** Multi-phase Nordic boss encounters.
 
 ## Compatibility

@@ -30,6 +30,7 @@ YggdrasilCore runs standalone on Paper 1.26+. When any of these plugins are inst
 | `%yggdrasil_talisman%` / `%yggdrasil_talisman_id%` | Active talisman ID (`none` if inactive) |
 | `%yggdrasil_talisman_name%` | Active talisman display name (`None` if inactive) |
 | `%yggdrasil_talisman_subtitle%` | Active talisman subtitle |
+| `%yggdrasil_pity_<vaultId>%` | Current vault milestone counter (`X/Y`) |
 
 - **Without it:** Expansion registration is simply skipped.
 
