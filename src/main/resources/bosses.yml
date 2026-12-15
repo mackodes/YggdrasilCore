@@ -1,0 +1,426 @@
+settings:
+  max-active-bosses: 3
+  rig-sync-interval-ticks: 2
+  despawn-timeout-seconds: 900
+  bossbar-range: 72.0
+  aggro-range: 44.0
+  min-contribution-percent: 0.05
+  announce-spawn: true
+  announce-defeat: true
+  announce-phase-two: true
+  hide-display-rig-from-bedrock: true
+  ambient-aura-particles: true
+  scaling:
+    enabled: true
+    scan-radius: 48.0
+    health-per-extra-player: 0.35
+    max-health-multiplier: 4.5
+    damage-per-extra-player: 0.04
+    max-damage-multiplier: 1.6
+
+bosses:
+  hrungnir:
+    enabled: true
+    display-name: "<gold><bold>Hrungnir</bold></gold>"
+    subtitle: "Stone Jotunn Champion"
+    carrier: IRON_GOLEM
+    invisible-carrier: false
+    scale: 1.55
+    max-health: 1200.0
+    attack-damage: 18.0
+    armor: 10.0
+    armor-toughness: 6.0
+    movement-speed: 0.29
+    knockback-resistance: 0.95
+    bossbar-color: YELLOW
+    phase-two-color: RED
+    phase-two-threshold: 0.50
+    ability-cooldown-ticks: 70
+    phase-two-cooldown-ticks: 48
+    ambient-particle: FLAME
+    phase-one-abilities:
+      - WHETSTONE_SLAM
+      - BOULDER_TOSS
+      - WHETSTONE_BARRAGE
+    phase-two-abilities:
+      - WHETSTONE_SLAM
+      - BOULDER_TOSS
+      - WHETSTONE_BARRAGE
+      - TECTONIC_FISSURE
+      - STONEQUAKE
+      - EARTHEN_WARD
+    rig:
+      segmented-spine: false
+      segment-spacing: 1.0
+      trail-start-offset: 0.0
+      interpolation-ticks: 2
+      parts:
+        - type: BLOCK
+          material: GILDED_BLACKSTONE
+          role: CROWN
+          offset: [0.0, 4.35, 0.1]
+          scale: [1.15, 0.45, 1.15]
+        - type: BLOCK
+          material: POLISHED_BASALT
+          role: ARMOR
+          offset: [-1.45, 3.1, 0.0]
+          scale: [0.95, 1.05, 1.05]
+        - type: BLOCK
+          material: POLISHED_BASALT
+          role: ARMOR
+          offset: [1.45, 3.1, 0.0]
+          scale: [0.95, 1.05, 1.05]
+        - type: ITEM
+          material: MACE
+          role: WEAPON
+          offset: [1.75, 2.35, 0.7]
+          scale: [2.4, 2.4, 2.4]
+          pitch: 15.0
+          yaw: 0.0
+          glint: true
+        - type: BLOCK
+          material: POINTED_DRIPSTONE
+          role: ORBIT
+          offset: [2.3, 2.6, 0.0]
+          scale: [0.55, 0.85, 0.55]
+        - type: BLOCK
+          material: GILDED_BLACKSTONE
+          role: ORBIT
+          offset: [-1.15, 2.6, 2.0]
+          scale: [0.6, 0.6, 0.6]
+        - type: BLOCK
+          material: BASALT
+          role: ORBIT
+          offset: [-1.15, 2.6, -2.0]
+          scale: [0.6, 0.6, 0.6]
+    top-rewards:
+      - item: vault_key_odins_mythic
+        min: 1
+        max: 1
+        chance: 1.0
+      - item: race_shard_master
+        min: 1
+        max: 2
+        chance: 1.0
+      - item: vault_material_odin_key_rune
+        min: 1
+        max: 1
+        chance: 0.35
+    participant-rewards:
+      - item: vault_key_jarls_runic
+        min: 1
+        max: 1
+        chance: 1.0
+      - item: vault_material_runic_key_shard
+        min: 2
+        max: 3
+        chance: 1.0
+      - item: race_shard_tier3
+        min: 1
+        max: 2
+        chance: 1.0
+
+  fafnir:
+    enabled: true
+    display-name: "<green><bold>Fáfnir</bold></green>"
+    subtitle: "Cursed Hoard-Wyrm"
+    carrier: RAVAGER
+    invisible-carrier: false
+    scale: 1.45
+    max-health: 1400.0
+    attack-damage: 17.0
+    armor: 10.0
+    armor-toughness: 6.0
+    movement-speed: 0.32
+    knockback-resistance: 0.90
+    bossbar-color: GREEN
+    phase-two-color: PURPLE
+    phase-two-threshold: 0.50
+    ability-cooldown-ticks: 68
+    phase-two-cooldown-ticks: 46
+    ambient-particle: DRAGON_BREATH
+    phase-one-abilities:
+      - CURSED_FLAME_BREATH
+      - TAIL_SWEEP
+      - DRAGONFIRE_VOLLEY
+    phase-two-abilities:
+      - CURSED_FLAME_BREATH
+      - TAIL_SWEEP
+      - DRAGONFIRE_VOLLEY
+      - CURSED_GOLD_RAIN
+      - GREED_BURST
+      - VENOM_COIL
+    rig:
+      segmented-spine: true
+      segment-spacing: 1.15
+      trail-start-offset: 1.85
+      interpolation-ticks: 2
+      parts:
+        - type: BLOCK
+          material: GOLD_BLOCK
+          role: BODY
+          offset: [0.0, 1.35, 0.0]
+          scale: [1.45, 1.25, 1.4]
+        - type: BLOCK
+          material: OBSIDIAN
+          role: BODY
+          offset: [0.0, 1.25, 0.0]
+          scale: [1.35, 1.15, 1.35]
+        - type: BLOCK
+          material: GILDED_BLACKSTONE
+          role: BODY
+          offset: [0.0, 1.15, 0.0]
+          scale: [1.25, 1.05, 1.25]
+        - type: BLOCK
+          material: GOLD_BLOCK
+          role: BODY
+          offset: [0.0, 1.02, 0.0]
+          scale: [1.1, 0.95, 1.15]
+        - type: BLOCK
+          material: OBSIDIAN
+          role: BODY
+          offset: [0.0, 0.90, 0.0]
+          scale: [0.95, 0.82, 1.05]
+        - type: BLOCK
+          material: GILDED_BLACKSTONE
+          role: BODY
+          offset: [0.0, 0.78, 0.0]
+          scale: [0.80, 0.70, 0.92]
+        - type: BLOCK
+          material: EMERALD_BLOCK
+          role: BODY
+          offset: [0.0, 0.64, 0.0]
+          scale: [0.62, 0.56, 0.85]
+    top-rewards:
+      - item: vault_key_odins_mythic
+        min: 1
+        max: 1
+        chance: 1.0
+      - item: race_shard_master
+        min: 1
+        max: 2
+        chance: 1.0
+      - item: vault_material_odin_key_rune
+        min: 1
+        max: 1
+        chance: 0.35
+    participant-rewards:
+      - item: vault_key_jarls_runic
+        min: 1
+        max: 1
+        chance: 1.0
+      - item: vault_material_runic_key_shard
+        min: 2
+        max: 3
+        chance: 1.0
+      - item: race_shard_tier3
+        min: 1
+        max: 2
+        chance: 1.0
+
+  thrym:
+    enabled: true
+    display-name: "<aqua><bold>Thrym</bold></aqua>"
+    subtitle: "Frost Jotunn King"
+    carrier: IRON_GOLEM
+    invisible-carrier: false
+    scale: 1.55
+    max-health: 1300.0
+    attack-damage: 17.5
+    armor: 10.0
+    armor-toughness: 6.0
+    movement-speed: 0.29
+    knockback-resistance: 0.95
+    bossbar-color: BLUE
+    phase-two-color: WHITE
+    phase-two-threshold: 0.50
+    ability-cooldown-ticks: 68
+    phase-two-cooldown-ticks: 46
+    ambient-particle: SNOWFLAKE
+    phase-one-abilities:
+      - GLACIAL_STOMP
+      - ICE_LANCE
+      - HAILSTORM_BARRAGE
+    phase-two-abilities:
+      - GLACIAL_STOMP
+      - ICE_LANCE
+      - HAILSTORM_BARRAGE
+      - PERMAFROST_NOVA
+      - BLIZZARD_VORTEX
+      - FROST_PILLARS
+    rig:
+      segmented-spine: false
+      segment-spacing: 1.0
+      trail-start-offset: 0.0
+      interpolation-ticks: 2
+      parts:
+        - type: BLOCK
+          material: GOLD_BLOCK
+          role: CROWN
+          offset: [0.0, 4.4, 0.05]
+          scale: [1.2, 0.42, 1.2]
+        - type: BLOCK
+          material: BLUE_ICE
+          role: ARMOR
+          offset: [-1.45, 3.1, 0.0]
+          scale: [0.9, 1.0, 1.0]
+        - type: BLOCK
+          material: BLUE_ICE
+          role: ARMOR
+          offset: [1.45, 3.1, 0.0]
+          scale: [0.9, 1.0, 1.0]
+        - type: ITEM
+          material: DIAMOND_AXE
+          role: WEAPON
+          offset: [1.75, 2.4, 0.7]
+          scale: [2.4, 2.4, 2.4]
+          pitch: 15.0
+          yaw: 0.0
+          glint: true
+        - type: BLOCK
+          material: BLUE_ICE
+          role: ORBIT
+          offset: [2.35, 2.55, 0.0]
+          scale: [0.48, 0.9, 0.48]
+        - type: BLOCK
+          material: PACKED_ICE
+          role: ORBIT
+          offset: [-1.18, 2.55, 2.04]
+          scale: [0.48, 0.9, 0.48]
+        - type: BLOCK
+          material: BLUE_ICE
+          role: ORBIT
+          offset: [-1.18, 2.55, -2.04]
+          scale: [0.48, 0.9, 0.48]
+    top-rewards:
+      - item: vault_key_odins_mythic
+        min: 1
+        max: 1
+        chance: 1.0
+      - item: race_shard_master
+        min: 1
+        max: 2
+        chance: 1.0
+      - item: vault_material_odin_key_rune
+        min: 1
+        max: 1
+        chance: 0.35
+    participant-rewards:
+      - item: vault_key_jarls_runic
+        min: 1
+        max: 1
+        chance: 1.0
+      - item: vault_material_runic_key_shard
+        min: 2
+        max: 3
+        chance: 1.0
+      - item: race_shard_tier3
+        min: 1
+        max: 2
+        chance: 1.0
+
+  hraesvelgr:
+    enabled: true
+    display-name: "<white><bold>Hræsvelgr</bold></white>"
+    subtitle: "Storm-Eagle Colossus"
+    carrier: BREEZE
+    invisible-carrier: false
+    scale: 1.80
+    max-health: 1150.0
+    attack-damage: 16.0
+    armor: 8.0
+    armor-toughness: 5.0
+    movement-speed: 0.36
+    knockback-resistance: 0.75
+    bossbar-color: WHITE
+    phase-two-color: BLUE
+    phase-two-threshold: 0.50
+    ability-cooldown-ticks: 64
+    phase-two-cooldown-ticks: 44
+    ambient-particle: CLOUD
+    phase-one-abilities:
+      - GALE_DIVE
+      - RAZOR_FEATHERS
+      - GALE_TORNADO
+    phase-two-abilities:
+      - GALE_DIVE
+      - RAZOR_FEATHERS
+      - GALE_TORNADO
+      - STORM_SNIPE
+      - TEMPEST_CYCLONE
+      - SKYFALL
+    rig:
+      segmented-spine: false
+      segment-spacing: 1.0
+      trail-start-offset: 0.0
+      interpolation-ticks: 2
+      parts:
+        - type: BLOCK
+          material: GOLD_BLOCK
+          role: CROWN
+          offset: [0.0, 3.35, 0.35]
+          scale: [0.55, 0.35, 0.75]
+        - type: BLOCK
+          material: POLISHED_BLACKSTONE
+          role: LEFT_WING
+          offset: [-1.7, 2.2, 0.0]
+          scale: [1.95, 0.25, 1.2]
+        - type: BLOCK
+          material: WHITE_CONCRETE
+          role: LEFT_WING
+          offset: [-3.2, 2.3, -0.15]
+          scale: [1.55, 0.20, 0.9]
+        - type: BLOCK
+          material: POLISHED_BLACKSTONE
+          role: RIGHT_WING
+          offset: [1.7, 2.2, 0.0]
+          scale: [1.95, 0.25, 1.2]
+        - type: BLOCK
+          material: WHITE_CONCRETE
+          role: RIGHT_WING
+          offset: [3.2, 2.3, -0.15]
+          scale: [1.55, 0.20, 0.9]
+        - type: ITEM
+          material: FEATHER
+          role: ORBIT
+          offset: [2.1, 1.6, 0.0]
+          scale: [1.55, 1.55, 1.55]
+          glint: true
+        - type: ITEM
+          material: FEATHER
+          role: ORBIT
+          offset: [-1.05, 1.6, 1.82]
+          scale: [1.55, 1.55, 1.55]
+          glint: true
+        - type: ITEM
+          material: FEATHER
+          role: ORBIT
+          offset: [-1.05, 1.6, -1.82]
+          scale: [1.55, 1.55, 1.55]
+          glint: true
+    top-rewards:
+      - item: vault_key_odins_mythic
+        min: 1
+        max: 1
+        chance: 1.0
+      - item: race_shard_master
+        min: 1
+        max: 2
+        chance: 1.0
+      - item: vault_material_odin_key_rune
+        min: 1
+        max: 1
+        chance: 0.35
+    participant-rewards:
+      - item: vault_key_jarls_runic
+        min: 1
+        max: 1
+        chance: 1.0
+      - item: vault_material_runic_key_shard
+        min: 2
+        max: 3
+        chance: 1.0
+      - item: race_shard_tier3
+        min: 1
+        max: 2
+        chance: 1.0

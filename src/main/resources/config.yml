@@ -5,6 +5,7 @@ modules:
   artifacts: true
   vaults: true
   bosses: true
+  mobs: true
 
 database:
   type: sqlite
