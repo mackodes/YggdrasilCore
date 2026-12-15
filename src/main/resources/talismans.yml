@@ -1,4 +1,4 @@
-Locked Tierssettings:
+settings:
   # OFFHAND_OR_HOTBAR checks off-hand first, then hotbar slots 0-8 (max 1 active talisman at a time).
   # OFFHAND_ONLY requires holding the talisman in the off-hand slot.
   activation-mode: OFFHAND_OR_HOTBAR
@@ -32,11 +32,12 @@ talismans:
     lore:
       - "<gray>Carved in the likeness of Odin's swift steed.</gray>"
       - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
-      - "  <green>• +10% movement speed</green>"
+      - "  <green>• Double-Jump: High stride leap (5s CD)</green>"
       - "  <green>• -25% fall damage</green>"
     effects:
-      movement-speed-multiplier: 0.10
       fall-damage-multiplier: 0.75
+      double-jump-velocity: 1.05
+      double-jump-cooldown-ms: 5000
 
   kvasir_mead:
     display-name: "<gold><bold>Talisman of Kvasir's Mead</bold></gold>"
@@ -80,11 +81,10 @@ talismans:
     lore:
       - "<gray>Blessed by Ægir and the daughters of the waves.</gray>"
       - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
-      - "  <green>• Water Breathing while submerged & +15% boat speed</green>"
+      - "  <green>• Water Breathing while submerged</green>"
       - "  <green>• +15% bonus fishing catch chance</green>"
     effects:
       water-breathing: true
-      boat-speed-multiplier: 0.15
       fishing-bonus-chance: 0.15
 
   hlidskjalf:
@@ -98,10 +98,10 @@ talismans:
       - "<gray>Echoes the high-seat overlooking the Nine Realms.</gray>"
       - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
       - "  <green>• Sneaking reveals hostile mobs within 18 blocks</green>"
-      - "  <green>• -10% incoming projectile damage</green>"
+      - "  <green>• Night Vision while sneaking</green>"
     effects:
       sneak-reveal-radius: 18.0
-      projectile-damage-multiplier: 0.90
+      sneak-night-vision: true
 
   naglfar_fang:
     display-name: "<dark_purple><bold>Talisman of Naglfar's Fang</bold></dark_purple>"
