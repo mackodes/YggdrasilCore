@@ -61,14 +61,17 @@ class RacesModule(
         selectionUi = selectionUi,
         messages = plugin.messages,
     )
+    private val recipeManager = RaceRecipeManager(plugin, registry, manager)
 
     override fun enable() {
         registry.reload()
         manager.start()
+        recipeManager.registerRecipes()
         plugin.hooks.auth.registerAuthCallback { player ->
             listener.onPlayerAuthenticated(player)
         }
         plugin.server.pluginManager.registerEvents(listener, plugin)
+        plugin.server.pluginManager.registerEvents(recipeManager, plugin)
         skillService.start()
         auraTask.start()
         plugin.server.onlinePlayers.forEach { manager.applyBaseModifiers(it) }
@@ -76,13 +79,16 @@ class RacesModule(
 
     override fun reload() {
         registry.reload()
+        recipeManager.registerRecipes()
         plugin.server.onlinePlayers.forEach { manager.applyBaseModifiers(it) }
     }
 
     override fun disable() {
         auraTask.stop()
         skillService.stop()
+        recipeManager.unregisterRecipes()
         HandlerList.unregisterAll(listener)
+        HandlerList.unregisterAll(recipeManager)
         listener.clearSessionState()
         manager.stop(plugin.server.onlinePlayers)
     }

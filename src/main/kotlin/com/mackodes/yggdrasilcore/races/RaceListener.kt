@@ -690,14 +690,21 @@ class RaceListener(
         val runeRaceId = raceManager.getUpgradeRuneRaceId(item)
         if (runeRaceId != null) {
             event.isCancelled = true
-            handleRuneUse(player, runeRaceId, isMasterRune = false)
+            handleRuneUse(player, runeRaceId, requiredCurrentTier = RaceTier.MIN)
+            return
+        }
+
+        val tier3RuneRaceId = raceManager.getTier3RuneRaceId(item)
+        if (tier3RuneRaceId != null) {
+            event.isCancelled = true
+            handleRuneUse(player, tier3RuneRaceId, requiredCurrentTier = RaceTier.TIER_II)
             return
         }
 
         val masterRuneRaceId = raceManager.getMasterRuneRaceId(item)
         if (masterRuneRaceId != null) {
             event.isCancelled = true
-            handleRuneUse(player, masterRuneRaceId, isMasterRune = true)
+            handleRuneUse(player, masterRuneRaceId, requiredCurrentTier = RaceTier.TIER_III)
             return
         }
 
@@ -713,7 +720,7 @@ class RaceListener(
         startRebirthFlow(player)
     }
 
-    private fun handleRuneUse(player: Player, runeRaceId: String, isMasterRune: Boolean) {
+    private fun handleRuneUse(player: Player, runeRaceId: String, requiredCurrentTier: Int) {
         val current = raceManager.getPlayerRace(player.uniqueId)
         val targetRace = registry.get(runeRaceId)
         val runeDisplay = targetRace?.displayName?.replace(Regex("<[^>]+>"), "") ?: runeRaceId
@@ -738,32 +745,61 @@ class RaceListener(
             )
             return
         }
-        if (!isMasterRune && currentTier >= RaceTier.TIER_III) {
+        if (currentTier != requiredCurrentTier) {
             val masterName = current.masterRuneName ?: "Master Rune ($runeDisplay)"
-            messages.send(
-                player,
-                "races.tier-requires-master-rune",
-                MessageService.placeholder("race", runeDisplay),
-                MessageService.placeholder("master_rune", masterName),
-            )
+            when (requiredCurrentTier) {
+                RaceTier.MIN -> {
+                    if (currentTier >= RaceTier.TIER_III) {
+                        messages.send(
+                            player,
+                            "races.tier-requires-master-rune",
+                            MessageService.placeholder("race", runeDisplay),
+                            MessageService.placeholder("master_rune", masterName),
+                        )
+                    } else {
+                        messages.send(
+                            player,
+                            "races.tier-requires-tier1-for-tier2",
+                            MessageService.placeholder("race", runeDisplay),
+                            MessageService.placeholder("tier", RaceTier.displayName(currentTier)),
+                        )
+                    }
+                }
+                RaceTier.TIER_II -> {
+                    if (currentTier >= RaceTier.TIER_III) {
+                        messages.send(
+                            player,
+                            "races.tier-requires-master-rune",
+                            MessageService.placeholder("race", runeDisplay),
+                            MessageService.placeholder("master_rune", masterName),
+                        )
+                    } else {
+                        messages.send(
+                            player,
+                            "races.tier-requires-tier2-for-tier3",
+                            MessageService.placeholder("race", runeDisplay),
+                            MessageService.placeholder("tier", RaceTier.displayName(currentTier)),
+                        )
+                    }
+                }
+                else -> {
+                    messages.send(
+                        player,
+                        "races.tier-requires-tier3",
+                        MessageService.placeholder("race", runeDisplay),
+                        MessageService.placeholder("tier", RaceTier.displayName(currentTier)),
+                    )
+                }
+            }
             return
         }
-        if (isMasterRune && currentTier < RaceTier.TIER_III) {
-            messages.send(
-                player,
-                "races.tier-requires-tier3",
-                MessageService.placeholder("race", runeDisplay),
-                MessageService.placeholder("tier", RaceTier.displayName(currentTier)),
-            )
-            return
-        }
-        val consumed = if (isMasterRune) {
-            raceManager.consumeOneMasterRune(player, runeRaceId)
-        } else {
-            raceManager.consumeOneUpgradeRune(player, runeRaceId)
+        val consumed = when (requiredCurrentTier) {
+            RaceTier.MIN -> raceManager.consumeOneUpgradeRune(player, runeRaceId)
+            RaceTier.TIER_II -> raceManager.consumeOneTier3Rune(player, runeRaceId)
+            else -> raceManager.consumeOneMasterRune(player, runeRaceId)
         }
         if (!consumed) return
-        raceManager.upgradePlayerTier(player, requireMasterRune = isMasterRune)
+        raceManager.upgradePlayerTier(player, requiredCurrentTier)
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

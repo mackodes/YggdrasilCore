@@ -87,10 +87,21 @@ class RaceConfigTest {
         assertTrue(thunderSworn.utility.doubleJumpVelocity > 0.0)
         assertEquals(1000L, thunderSworn.utility.doubleJumpCooldownMs)
 
+        val shards = registry.settings.runeShards.all()
+        assertEquals(3, shards.size)
+        assertEquals(setOf(1181, 1182, 1183), shards.mapNotNull { it.visual.customModelData }.toSet())
+        assertEquals(3, shards.mapNotNull { it.visual.itemModel }.toSet().size)
+
+        val catalysts = selectable.mapNotNull { it.catalystMaterial }.toSet()
+        assertEquals(selectable.size, catalysts.size, "Each standard race needs a unique Tier II catalyst material")
+
         selectable.forEach { race ->
             assertNotNull(race.bedrockIcon, "Standard race '${race.id}' should define bedrock-icon")
             assertNotNull(race.upgradeRuneModel, "Standard race '${race.id}' should define upgrade-rune-model")
             assertNotNull(race.upgradeRuneCustomModelData, "Standard race '${race.id}' should define upgrade-rune-custom-model-data")
+            assertNotNull(race.tier3RuneModel, "Standard race '${race.id}' should define tier3-rune-model")
+            assertNotNull(race.tier3RuneCustomModelData, "Standard race '${race.id}' should define tier3-rune-custom-model-data")
+            assertNotNull(race.catalystMaterial, "Standard race '${race.id}' should define catalyst")
             assertNotNull(race.masterRuneName, "Standard race '${race.id}' should define master-rune-name")
             assertNotNull(race.masterRuneModel, "Standard race '${race.id}' should define master-rune-model")
             assertNotNull(race.masterRuneCustomModelData, "Standard race '${race.id}' should define master-rune-custom-model-data")
