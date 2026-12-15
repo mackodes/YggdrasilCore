@@ -124,11 +124,13 @@ class RaceSelectionUi(
                     add("  <green>✔ ${summary.name} — $detail$timingNote</green>")
                 } else {
                     val requirement = when (level) {
+                        RaceTier.TIER_II -> "Tier II Bloodline Rune"
+                        RaceTier.TIER_III -> "Requires Tier II + Ascended Tier III Rune"
                         RaceTier.MASTER -> {
                             val masterName = race.masterRuneName ?: "Master Rune"
                             "Requires Tier III + $masterName"
                         }
-                        else -> "Bloodline Rune"
+                        else -> "Tier II Bloodline Rune"
                     }
                     add("  <gray>✖ ${summary.name} — Locked ($requirement)</gray>")
                 }
@@ -175,9 +177,17 @@ class RaceSelectionUi(
                         val masterName = race.masterRuneName ?: "Master Rune"
                         if (timing.isNotEmpty()) "$timing · $masterName" else masterName
                     }
+                    RaceTier.TIER_II -> {
+                        val timing = tierTimingNote(race, level)
+                        if (timing.isNotEmpty()) "$timing · Tier II Bloodline Rune" else "Tier II Bloodline Rune"
+                    }
+                    RaceTier.TIER_III -> {
+                        val timing = tierTimingNote(race, level)
+                        if (timing.isNotEmpty()) "$timing · Ascended Tier III Rune" else "Ascended Tier III Rune"
+                    }
                     else -> {
                         val timing = tierTimingNote(race, level)
-                        if (timing.isNotEmpty()) "$timing · Bloodline Rune" else "Bloodline Rune"
+                        if (timing.isNotEmpty()) "$timing · Tier II Bloodline Rune" else "Tier II Bloodline Rune"
                     }
                 }
                 add("  <gold>${summary.name}</gold> <gray>—</gray> <green>$detail</green> <gray>($meta)</gray>")

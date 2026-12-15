@@ -69,11 +69,23 @@ class RaceManager(
             createRebirthDraught(amount)
         }
         registeredRuneItemKeys.clear()
+        registry.settings.runeShards.all().forEach { shard ->
+            val shardKey = "$SHARD_ITEM_PREFIX${shard.id}"
+            registeredRuneItemKeys += shardKey
+            itemGrantRegistry.register(shardKey) { _, amount ->
+                createRuneShard(shard.id, amount)
+            }
+        }
         registry.all().filter { !it.legendary }.forEach { race ->
             val upgradeKey = "$UPGRADE_RUNE_ITEM_PREFIX${race.id}"
             registeredRuneItemKeys += upgradeKey
             itemGrantRegistry.register(upgradeKey) { _, amount ->
                 createUpgradeRune(race, amount)
+            }
+            val tier3Key = "$TIER3_RUNE_ITEM_PREFIX${race.id}"
+            registeredRuneItemKeys += tier3Key
+            itemGrantRegistry.register(tier3Key) { _, amount ->
+                createTier3Rune(race, amount)
             }
             val masterKey = "$MASTER_RUNE_ITEM_PREFIX${race.id}"
             registeredRuneItemKeys += masterKey
@@ -306,13 +318,11 @@ class RaceManager(
         return clamped
     }
 
-    fun upgradePlayerTier(player: Player, requireMasterRune: Boolean = false): Int? {
+    fun upgradePlayerTier(player: Player, requiredCurrentTier: Int): Int? {
         val race = getPlayerRace(player.uniqueId) ?: return null
         if (race.legendary) return null
         val current = getPlayerTier(player.uniqueId)
-        if (current >= RaceTier.MASTER) return null
-        if (requireMasterRune && current != RaceTier.TIER_III) return null
-        if (!requireMasterRune && current >= RaceTier.TIER_III) return null
+        if (current >= RaceTier.MASTER || current != requiredCurrentTier) return null
         val upgraded = setPlayerTier(player, current + 1) ?: return null
         announceTierUpgraded(player, race, upgraded)
         return upgraded
@@ -376,6 +386,40 @@ class RaceManager(
         )
     }
 
+    fun createTier3Rune(race: RaceDefinition, amount: Int = 1): ItemStack {
+        val spec = registry.settings.tier3Rune
+        return buildAttunedRune(
+            race = race,
+            amount = amount,
+            material = spec.material,
+            displayNameTemplate = spec.displayName,
+            loreTemplates = spec.lore,
+            maxStackSize = spec.maxStackSize,
+            pdcKey = keys.raceTier3Rune,
+            visual = ItemVisualSpec(
+                itemModel = race.tier3RuneModel,
+                customModelData = race.tier3RuneCustomModelData,
+                glint = spec.glint,
+            ),
+        )
+    }
+
+    fun createRuneShard(shardId: String, amount: Int = 1): ItemStack? {
+        val spec = registry.settings.runeShards.byId(shardId) ?: return null
+        val builder = DataItemBuilder(spec.material, amount.coerceIn(1, spec.maxStackSize))
+            .displayName(messages.parseItemText(spec.displayName))
+            .lore(spec.lore.map { messages.parseItemText(it) })
+            .maxStackSize(spec.maxStackSize)
+            .pdcString(keys.raceRuneShard, spec.id)
+        itemModelProvider.apply(builder, spec.visual)
+        return builder.build()
+    }
+
+    fun getRuneShardId(item: ItemStack?): String? {
+        if (item == null || item.type.isAir) return null
+        return item.persistentDataContainer.get(keys.raceRuneShard, PersistentDataType.STRING)
+    }
+
     fun createMasterRune(race: RaceDefinition, amount: Int = 1): ItemStack {
         val spec = registry.settings.masterRune
         return buildAttunedRune(
@@ -423,11 +467,17 @@ class RaceManager(
     fun getUpgradeRuneRaceId(item: ItemStack?): String? =
         readRuneRaceId(item, keys.raceUpgradeRune)
 
+    fun getTier3RuneRaceId(item: ItemStack?): String? =
+        readRuneRaceId(item, keys.raceTier3Rune)
+
     fun getMasterRuneRaceId(item: ItemStack?): String? =
         readRuneRaceId(item, keys.raceMasterRune)
 
     fun consumeOneUpgradeRune(player: Player, raceId: String): Boolean =
         consumeHeldRune(player, keys.raceUpgradeRune, raceId)
+
+    fun consumeOneTier3Rune(player: Player, raceId: String): Boolean =
+        consumeHeldRune(player, keys.raceTier3Rune, raceId)
 
     fun consumeOneMasterRune(player: Player, raceId: String): Boolean =
         consumeHeldRune(player, keys.raceMasterRune, raceId)
@@ -656,7 +706,9 @@ class RaceManager(
     companion object {
         const val BONUS_SOURCE = "races"
         const val REBIRTH_ITEM_KEY = "rebirth_draught"
+        const val SHARD_ITEM_PREFIX = "race_shard_"
         const val UPGRADE_RUNE_ITEM_PREFIX = "race_upgrade_rune_"
+        const val TIER3_RUNE_ITEM_PREFIX = "race_tier3_rune_"
         const val MASTER_RUNE_ITEM_PREFIX = "race_master_rune_"
         const val PERM_REBIRTH_COOLDOWN_BYPASS = "yggdrasilcore.admin.race.rebirth.bypass"
     }

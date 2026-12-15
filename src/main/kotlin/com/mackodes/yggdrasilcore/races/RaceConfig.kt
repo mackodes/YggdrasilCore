@@ -68,14 +68,72 @@ data class RebirthSettings(
 
 data class UpgradeRuneSettings(
     val material: Material = Material.AMETHYST_SHARD,
-    val displayName: String = "<gold><bold>Bloodline Rune:</bold></gold> <race>",
+    val displayName: String = "<gold><bold>Bloodline Rune (Tier II):</bold></gold> <race>",
     val lore: List<String> = listOf(
         "<gray>An etched fragment of the World-Tree attuned to <white><race_plain></white>.</gray>",
-        "<yellow>Right-click</yellow> <gray>while bearing this bloodline to ascend up to Tier III.</gray>",
+        "<yellow>Right-click</yellow> <gray>at <white>Tier I</white> to ascend to <aqua>Tier II</aqua>.</gray>",
+        "<gray>Also forged in the center of <aqua>Niflheim Frost Shards</aqua> to craft Tier III.</gray>",
     ),
     val glint: Boolean = true,
     val maxStackSize: Int = 16,
 )
+
+data class Tier3RuneSettings(
+    val material: Material = Material.AMETHYST_SHARD,
+    val displayName: String = "<aqua><bold>Ascended Bloodline Rune (Tier III):</bold></aqua> <race>",
+    val lore: List<String> = listOf(
+        "<gray>A deepened World-Tree seal attuned to <white><race_plain></white>.</gray>",
+        "<yellow>Right-click</yellow> <gray>at <aqua>Tier II</aqua> to ascend to <light_purple>Tier III</light_purple>.</gray>",
+        "<gray>Also forged with <gold>Valhalla Aether Shards</gold> + Nether Star to awaken Master.</gray>",
+    ),
+    val glint: Boolean = true,
+    val maxStackSize: Int = 16,
+)
+
+data class RuneShardSpec(
+    val id: String,
+    val material: Material,
+    val displayName: String,
+    val lore: List<String>,
+    val maxStackSize: Int,
+    val visual: ItemVisualSpec,
+)
+
+data class RuneShardSettings(
+    val tier2: RuneShardSpec = RuneShardSpec(
+        id = "tier2",
+        material = Material.BLAZE_POWDER,
+        displayName = "<gold><bold>Asgardian Ember Shard</bold></gold>",
+        lore = emptyList(),
+        maxStackSize = 64,
+        visual = ItemVisualSpec(itemModel = "rune_shard_tier2", customModelData = 1181, glint = true),
+    ),
+    val tier3: RuneShardSpec = RuneShardSpec(
+        id = "tier3",
+        material = Material.PRISMARINE_SHARD,
+        displayName = "<aqua><bold>Niflheim Frost Shard</bold></aqua>",
+        lore = emptyList(),
+        maxStackSize = 64,
+        visual = ItemVisualSpec(itemModel = "rune_shard_tier3", customModelData = 1182, glint = true),
+    ),
+    val master: RuneShardSpec = RuneShardSpec(
+        id = "master",
+        material = Material.ECHO_SHARD,
+        displayName = "<light_purple><bold>Valhalla Aether Shard</bold></light_purple>",
+        lore = emptyList(),
+        maxStackSize = 64,
+        visual = ItemVisualSpec(itemModel = "rune_shard_master", customModelData = 1183, glint = true),
+    ),
+) {
+    fun byId(id: String): RuneShardSpec? = when (id.lowercase()) {
+        "tier2" -> tier2
+        "tier3" -> tier3
+        "master" -> master
+        else -> null
+    }
+
+    fun all(): List<RuneShardSpec> = listOf(tier2, tier3, master)
+}
 
 data class MasterRuneSettings(
     val material: Material = Material.NETHER_STAR,
@@ -83,6 +141,7 @@ data class MasterRuneSettings(
     val lore: List<String> = listOf(
         "<gray>Mythic ascension relic attuned to <white><race_plain></white>.</gray>",
         "<yellow>Right-click</yellow> <gray>at <aqua>Tier III</aqua> to awaken <gold>Master</gold> tier.</gray>",
+        "<gray>Forged with <light_purple>Valhalla Aether Shards</light_purple> + Nether Star + Tier III Rune.</gray>",
     ),
     val glint: Boolean = true,
     val maxStackSize: Int = 1,
@@ -117,7 +176,9 @@ data class RaceSettings(
     val ui: RaceUiSettings,
     val rebirth: RebirthSettings,
     val upgradeRune: UpgradeRuneSettings = UpgradeRuneSettings(),
+    val tier3Rune: Tier3RuneSettings = Tier3RuneSettings(),
     val masterRune: MasterRuneSettings = MasterRuneSettings(),
+    val runeShards: RuneShardSettings = RuneShardSettings(),
     val activeSkill: ActiveSkillTriggerSettings,
 )
 
@@ -229,6 +290,9 @@ data class RaceDefinition(
     val passiveAuraColorHex: String?,
     val upgradeRuneModel: String? = null,
     val upgradeRuneCustomModelData: Int? = null,
+    val tier3RuneModel: String? = null,
+    val tier3RuneCustomModelData: Int? = null,
+    val catalystMaterial: Material? = null,
     val masterRuneName: String? = null,
     val masterRuneModel: String? = null,
     val masterRuneCustomModelData: Int? = null,

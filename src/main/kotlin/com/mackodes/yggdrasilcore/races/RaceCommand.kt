@@ -394,6 +394,45 @@ class RaceCommand(
                     )
             )
             .then(
+                Commands.literal("give-tier3-rune")
+                    .requires { it.sender.hasPermission(PERM_ADMIN_GIVE) }
+                    .then(
+                        Commands.argument("target", StringArgumentType.word())
+                            .suggests { _, builder ->
+                                Bukkit.getOnlinePlayers().forEach { builder.suggest(it.name) }
+                                builder.buildFuture()
+                            }
+                            .then(
+                                Commands.argument("raceId", StringArgumentType.word())
+                                    .suggests { _, builder ->
+                                        registry.all().filter { !it.legendary }.forEach { builder.suggest(it.id) }
+                                        builder.buildFuture()
+                                    }
+                                    .executes { ctx ->
+                                        giveTier3Rune(
+                                            ctx.source.sender,
+                                            StringArgumentType.getString(ctx, "target"),
+                                            StringArgumentType.getString(ctx, "raceId"),
+                                            1,
+                                        )
+                                        Command.SINGLE_SUCCESS
+                                    }
+                                    .then(
+                                        Commands.argument("amount", IntegerArgumentType.integer(1, 64))
+                                            .executes { ctx ->
+                                                giveTier3Rune(
+                                                    ctx.source.sender,
+                                                    StringArgumentType.getString(ctx, "target"),
+                                                    StringArgumentType.getString(ctx, "raceId"),
+                                                    IntegerArgumentType.getInteger(ctx, "amount"),
+                                                )
+                                                Command.SINGLE_SUCCESS
+                                            }
+                                    )
+                            )
+                    )
+            )
+            .then(
                 Commands.literal("give-master-rune")
                     .requires { it.sender.hasPermission(PERM_ADMIN_GIVE) }
                     .then(
@@ -424,6 +463,45 @@ class RaceCommand(
                                                     ctx.source.sender,
                                                     StringArgumentType.getString(ctx, "target"),
                                                     StringArgumentType.getString(ctx, "raceId"),
+                                                    IntegerArgumentType.getInteger(ctx, "amount"),
+                                                )
+                                                Command.SINGLE_SUCCESS
+                                            }
+                                    )
+                            )
+                    )
+            )
+            .then(
+                Commands.literal("give-shard")
+                    .requires { it.sender.hasPermission(PERM_ADMIN_GIVE) }
+                    .then(
+                        Commands.argument("target", StringArgumentType.word())
+                            .suggests { _, builder ->
+                                Bukkit.getOnlinePlayers().forEach { builder.suggest(it.name) }
+                                builder.buildFuture()
+                            }
+                            .then(
+                                Commands.argument("shardId", StringArgumentType.word())
+                                    .suggests { _, builder ->
+                                        registry.settings.runeShards.all().forEach { builder.suggest(it.id) }
+                                        builder.buildFuture()
+                                    }
+                                    .executes { ctx ->
+                                        giveShard(
+                                            ctx.source.sender,
+                                            StringArgumentType.getString(ctx, "target"),
+                                            StringArgumentType.getString(ctx, "shardId"),
+                                            1,
+                                        )
+                                        Command.SINGLE_SUCCESS
+                                    }
+                                    .then(
+                                        Commands.argument("amount", IntegerArgumentType.integer(1, 64))
+                                            .executes { ctx ->
+                                                giveShard(
+                                                    ctx.source.sender,
+                                                    StringArgumentType.getString(ctx, "target"),
+                                                    StringArgumentType.getString(ctx, "shardId"),
                                                     IntegerArgumentType.getInteger(ctx, "amount"),
                                                 )
                                                 Command.SINGLE_SUCCESS
@@ -615,6 +693,62 @@ class RaceCommand(
             MessageService.placeholder("player", target.name),
             MessageService.placeholder("amount", amount.toString()),
             MessageService.placeholder("race", stripDisplay(race.displayName, race.id)),
+        )
+    }
+
+    private fun giveTier3Rune(
+        sender: org.bukkit.command.CommandSender,
+        targetName: String,
+        raceId: String,
+        amount: Int,
+    ) {
+        val target = Bukkit.getPlayerExact(targetName)
+        if (target == null) {
+            messages.send(sender, "races.player-not-found", MessageService.placeholder("player", targetName))
+            return
+        }
+        val race = registry.get(raceId)
+        if (race == null || race.legendary) {
+            messages.send(sender, "races.not-found", MessageService.placeholder("id", raceId))
+            return
+        }
+        val stack = raceManager.createTier3Rune(race, amount)
+        val overflow = target.inventory.addItem(stack)
+        overflow.values.forEach { target.world.dropItemNaturally(target.location, it) }
+        messages.send(
+            sender,
+            "races.tier3-rune-given",
+            MessageService.placeholder("player", target.name),
+            MessageService.placeholder("amount", amount.toString()),
+            MessageService.placeholder("race", stripDisplay(race.displayName, race.id)),
+        )
+    }
+
+    private fun giveShard(
+        sender: org.bukkit.command.CommandSender,
+        targetName: String,
+        shardId: String,
+        amount: Int,
+    ) {
+        val target = Bukkit.getPlayerExact(targetName)
+        if (target == null) {
+            messages.send(sender, "races.player-not-found", MessageService.placeholder("player", targetName))
+            return
+        }
+        val spec = registry.settings.runeShards.byId(shardId)
+        val stack = raceManager.createRuneShard(shardId, amount)
+        if (spec == null || stack == null) {
+            messages.send(sender, "races.not-found", MessageService.placeholder("id", shardId))
+            return
+        }
+        val overflow = target.inventory.addItem(stack)
+        overflow.values.forEach { target.world.dropItemNaturally(target.location, it) }
+        messages.send(
+            sender,
+            "races.shard-given",
+            MessageService.placeholder("player", target.name),
+            MessageService.placeholder("amount", amount.toString()),
+            MessageService.placeholder("shard", stripDisplay(spec.displayName, spec.id)),
         )
     }
 

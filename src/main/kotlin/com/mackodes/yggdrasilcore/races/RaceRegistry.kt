@@ -56,7 +56,9 @@ class RaceRegistry(
         val uiSection = yaml.getConfigurationSection("settings.ui")
         val rebirthSection = yaml.getConfigurationSection("settings.rebirth")
         val runeSection = yaml.getConfigurationSection("settings.upgrade-rune")
+        val tier3RuneSection = yaml.getConfigurationSection("settings.tier3-rune")
         val masterRuneSection = yaml.getConfigurationSection("settings.master-rune")
+        val shardsSection = yaml.getConfigurationSection("settings.rune-shards")
         val activeSkillSection = yaml.getConfigurationSection("settings.active-skill")
         val itemSection = rebirthSection?.getConfigurationSection("item")
 
@@ -64,10 +66,14 @@ class RaceRegistry(
             ?: Material.POTION
         val runeMaterial = Material.matchMaterial(runeSection?.getString("material") ?: "AMETHYST_SHARD")
             ?: Material.AMETHYST_SHARD
+        val tier3RuneMaterial = Material.matchMaterial(tier3RuneSection?.getString("material") ?: "AMETHYST_SHARD")
+            ?: Material.AMETHYST_SHARD
         val masterRuneMaterial = Material.matchMaterial(masterRuneSection?.getString("material") ?: "NETHER_STAR")
             ?: Material.NETHER_STAR
         val defaultRuneSettings = UpgradeRuneSettings()
+        val defaultTier3Settings = Tier3RuneSettings()
         val defaultMasterSettings = MasterRuneSettings()
+        val defaultShardSettings = RuneShardSettings()
         val customModelData = itemSection?.getInt("custom-model-data", 0)?.takeIf { it > 0 }
         val rawUiMode = uiSection?.getString("mode")?.uppercase() ?: "NATIVE"
         val uiMode = runCatching { RaceUiMode.valueOf(rawUiMode) }.getOrElse { RaceUiMode.NATIVE }
@@ -110,12 +116,24 @@ class RaceRegistry(
                 glint = runeSection?.getBoolean("glint", true) ?: true,
                 maxStackSize = (runeSection?.getInt("max-stack-size", 16) ?: 16).coerceIn(1, 64),
             ),
+            tier3Rune = Tier3RuneSettings(
+                material = tier3RuneMaterial,
+                displayName = tier3RuneSection?.getString("display-name") ?: defaultTier3Settings.displayName,
+                lore = tier3RuneSection?.getStringList("lore")?.takeIf { it.isNotEmpty() } ?: defaultTier3Settings.lore,
+                glint = tier3RuneSection?.getBoolean("glint", true) ?: true,
+                maxStackSize = (tier3RuneSection?.getInt("max-stack-size", 16) ?: 16).coerceIn(1, 64),
+            ),
             masterRune = MasterRuneSettings(
                 material = masterRuneMaterial,
                 displayName = masterRuneSection?.getString("display-name") ?: defaultMasterSettings.displayName,
                 lore = masterRuneSection?.getStringList("lore")?.takeIf { it.isNotEmpty() } ?: defaultMasterSettings.lore,
                 glint = masterRuneSection?.getBoolean("glint", true) ?: true,
                 maxStackSize = (masterRuneSection?.getInt("max-stack-size", 1) ?: 1).coerceIn(1, 64),
+            ),
+            runeShards = RuneShardSettings(
+                tier2 = parseShardSpec("tier2", shardsSection?.getConfigurationSection("tier2"), defaultShardSettings.tier2),
+                tier3 = parseShardSpec("tier3", shardsSection?.getConfigurationSection("tier3"), defaultShardSettings.tier3),
+                master = parseShardSpec("master", shardsSection?.getConfigurationSection("master"), defaultShardSettings.master),
             ),
             activeSkill = ActiveSkillTriggerSettings(
                 doubleSneakTrigger = activeSkillSection?.getBoolean("double-sneak-trigger", true) ?: true,
@@ -180,6 +198,12 @@ class RaceRegistry(
             upgradeRuneModel = section.getString("upgrade-rune-model")?.takeIf { it.isNotBlank() }
                 ?: if (!legendary) "rune_$id" else null,
             upgradeRuneCustomModelData = section.getInt("upgrade-rune-custom-model-data", 0).takeIf { it > 0 },
+            tier3RuneModel = section.getString("tier3-rune-model")?.takeIf { it.isNotBlank() }
+                ?: if (!legendary) "tier3_rune_$id" else null,
+            tier3RuneCustomModelData = section.getInt("tier3-rune-custom-model-data", 0).takeIf { it > 0 },
+            catalystMaterial = section.getString("catalyst")?.trim()?.takeIf { it.isNotEmpty() }?.let { raw ->
+                Material.matchMaterial(raw)
+            },
             masterRuneName = masterRuneName,
             masterRuneModel = section.getString("master-rune-model")?.takeIf { it.isNotBlank() }
                 ?: if (!legendary) "master_rune_$id" else null,
@@ -235,6 +259,28 @@ class RaceRegistry(
         val finalizedSnapshots = snapshots.map { it.copy(tierSummaries = immutableSummaries) }
         val updatedSnapshots = finalizedSnapshots.map { snap -> snap.copy(tierSnapshots = finalizedSnapshots) }
         return updatedSnapshots[if (legendary) RaceTier.MASTER - 1 else 0]
+    }
+
+    private fun parseShardSpec(
+        id: String,
+        section: ConfigurationSection?,
+        fallback: RuneShardSpec,
+    ): RuneShardSpec {
+        if (section == null) return fallback
+        val material = section.getString("material")?.let { Material.matchMaterial(it) } ?: fallback.material
+        val cmd = section.getInt("custom-model-data", fallback.visual.customModelData ?: 0).takeIf { it > 0 }
+        return RuneShardSpec(
+            id = id,
+            material = material,
+            displayName = section.getString("display-name") ?: fallback.displayName,
+            lore = section.getStringList("lore").takeIf { it.isNotEmpty() } ?: fallback.lore,
+            maxStackSize = section.getInt("max-stack-size", fallback.maxStackSize).coerceIn(1, 64),
+            visual = ItemVisualSpec(
+                itemModel = section.getString("item-model")?.takeIf { it.isNotBlank() } ?: fallback.visual.itemModel,
+                customModelData = cmd,
+                glint = section.getBoolean("glint", fallback.visual.glint ?: true),
+            ),
+        )
     }
 
     private fun findTierSection(tiersSection: ConfigurationSection?, tier: Int): ConfigurationSection? {

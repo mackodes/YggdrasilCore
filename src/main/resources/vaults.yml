@@ -1,0 +1,415 @@
+settings:
+  physical-vaults:
+    enabled: true
+    holograms-enabled: true
+    ambient-particles: true
+  portable-key-open: true
+  roll-animation-ticks: 50
+  smart-rune-pity-multiplier: 1.75
+  crafting-enabled: true
+  acquisition:
+    early-chest-key-chance: 0.20
+    early-chest-shard-chance: 0.35
+    high-risk-chest-key-chance: 0.25
+    high-risk-chest-jarl-rune-chance: 0.15
+    high-risk-chest-shard-chance: 0.50
+    high-risk-chest-odin-rune-chance: 0.04
+    endgame-boss-mythic-key-chance: 0.08
+    endgame-boss-odin-rune-chance: 0.15
+    miniboss-jarl-rune-chance: 0.35
+    warden-odin-rune-chance: 0.10
+    early-chest-tier2-shard-chance: 0.30
+    high-risk-chest-tier3-shard-chance: 0.30
+    endgame-boss-master-shard-chance: 0.35
+
+materials:
+  runic_key_shard:
+    material: PRISMARINE_CRYSTALS
+    display-name: "<aqua><bold>Runic Key Shard</bold></aqua>"
+    item-model: vault_runic_key_shard
+    custom-model-data: 1411
+    glint: true
+    max-stack-size: 64
+    lore:
+      - "<gray>A fractured Norse glyph forged from ancient vaults.</gray>"
+      - "<yellow>Craft:</yellow> <white>4x Shards + Trial Key → Karl's Ironbound Key</white>"
+  jarl_key_rune:
+    material: ECHO_SHARD
+    display-name: "<blue><bold>Jarl Key Rune</bold></blue>"
+    item-model: vault_jarl_key_rune
+    custom-model-data: 1412
+    glint: true
+    max-stack-size: 16
+    lore:
+      - "<gray>A runic seal dropped by high-risk vaults and guardians.</gray>"
+      - "<yellow>Upgrade:</yellow> <white>3x Karl's Keys + Iron Blocks + Jarl Key Rune → Jarl's Runic Key</white>"
+  odin_key_rune:
+    material: NETHER_STAR
+    display-name: "<light_purple><bold>Odin Key Rune</bold></light_purple>"
+    item-model: vault_odin_key_rune
+    custom-model-data: 1413
+    glint: true
+    max-stack-size: 16
+    lore:
+      - "<gray>A rare Allfather seal torn from Midgard's deadliest foes.</gray>"
+      - "<yellow>Upgrade:</yellow> <white>3x Jarl's Keys + Gold Blocks + Odin Key Rune → Odin's Mythic Key</white>"
+
+vaults:
+  karls_wooden:
+    enabled: true
+    physical-vault-enabled: true
+    portable-key-open: true
+    recommended-stage: "Early–Mid Game"
+    display-name: "<gold><bold>Karl's Ironbound Vault</bold></gold>"
+    subtitle: "<gray>Early–Mid Game</gray>"
+    pity-threshold: 12
+    pity-rarity: RARE
+    broadcast-mythic: false
+    aura-color: "#D97706"
+    key:
+      material: TRIPWIRE_HOOK
+      display-name: "<gold><bold>Karl's Ironbound Key</bold></gold>"
+      item-model: vault_key_karls_wooden
+      custom-model-data: 1401
+      glint: true
+      lore:
+        - "<gray>Opens Karl's Ironbound Vault.</gray>"
+        - "<yellow>Right-Click</yellow> <gray>a bound Vault or use directly if portable keys are enabled.</gray>"
+        - "<aqua>Pity:</aqua> <white>Guaranteed Rare drop every 12 keys.</white>"
+    rewards:
+      iron_ingots:
+        rarity: COMMON
+        weight: 180
+        display-name: "<white>20x Iron Ingots</white>"
+        reward: "vanilla:iron_ingot:20"
+      gold_ingots:
+        rarity: COMMON
+        weight: 150
+        display-name: "<gold>16x Gold Ingots</gold>"
+        reward: "vanilla:gold_ingot:16"
+      exp_bottles:
+        rarity: COMMON
+        weight: 130
+        display-name: "<green>20x Bottles o' Enchanting</green>"
+        reward: "vanilla:experience_bottle:20"
+      emeralds:
+        rarity: COMMON
+        weight: 120
+        display-name: "<green>12x Emeralds</green>"
+        reward: "vanilla:emerald:12"
+      diamonds:
+        rarity: UNCOMMON
+        weight: 130
+        display-name: "<aqua>5x Diamonds</aqua>"
+        reward: "vanilla:diamond:5"
+      golden_apples:
+        rarity: UNCOMMON
+        weight: 100
+        display-name: "<gold>4x Golden Apples</gold>"
+        reward: "vanilla:golden_apple:4"
+      ender_pearls:
+        rarity: UNCOMMON
+        weight: 90
+        display-name: "<dark_aqua>8x Ender Pearls</dark_aqua>"
+        reward: "vanilla:ender_pearl:8"
+      talisman_yggdrasil_root:
+        rarity: RARE
+        weight: 28
+        display-name: "<green>Talisman of Yggdrasil's Root</green>"
+        reward: "talisman_yggdrasil_root"
+      talisman_kvasir_mead:
+        rarity: RARE
+        weight: 26
+        display-name: "<gold>Talisman of Kvasir's Mead</gold>"
+        reward: "talisman_kvasir_mead"
+      talisman_aegir_tide:
+        rarity: RARE
+        weight: 24
+        display-name: "<blue>Talisman of Ægir's Tide</blue>"
+        reward: "talisman_aegir_tide"
+      talisman_muspel_ember:
+        rarity: RARE
+        weight: 22
+        display-name: "<red>Talisman of Muspel's Ember</red>"
+        reward: "talisman_muspel_ember"
+
+  jarls_runic:
+    enabled: true
+    physical-vault-enabled: true
+    portable-key-open: true
+    recommended-stage: "Mid–Late Game"
+    display-name: "<aqua><bold>Jarl's Runic Vault</bold></aqua>"
+    subtitle: "<gray>Mid–Late Game</gray>"
+    pity-threshold: 16
+    pity-rarity: EPIC
+    broadcast-mythic: false
+    aura-color: "#38BDF8"
+    key:
+      material: TRIAL_KEY
+      display-name: "<aqua><bold>Jarl's Runic Key</bold></aqua>"
+      item-model: vault_key_jarls_runic
+      custom-model-data: 1402
+      glint: true
+      lore:
+        - "<gray>Opens Jarl's Runic Vault.</gray>"
+        - "<yellow>Right-Click</yellow> <gray>a bound Vault or use directly if portable keys are enabled.</gray>"
+        - "<aqua>Pity:</aqua> <white>Guaranteed Epic drop every 16 keys.</white>"
+    rewards:
+      diamonds:
+        rarity: COMMON
+        weight: 180
+        display-name: "<aqua>8x Diamonds</aqua>"
+        reward: "vanilla:diamond:8"
+      exp_bottles:
+        rarity: COMMON
+        weight: 140
+        display-name: "<green>32x Bottles o' Enchanting</green>"
+        reward: "vanilla:experience_bottle:32"
+      golden_apples:
+        rarity: COMMON
+        weight: 120
+        display-name: "<gold>6x Golden Apples</gold>"
+        reward: "vanilla:golden_apple:6"
+      ancient_debris:
+        rarity: UNCOMMON
+        weight: 130
+        display-name: "<dark_red>3x Ancient Debris</dark_red>"
+        reward: "vanilla:ancient_debris:3"
+      emeralds:
+        rarity: UNCOMMON
+        weight: 100
+        display-name: "<green>24x Emeralds</green>"
+        reward: "vanilla:emerald:24"
+      obsidian:
+        rarity: UNCOMMON
+        weight: 70
+        display-name: "<dark_purple>24x Obsidian</dark_purple>"
+        reward: "vanilla:obsidian:24"
+      rune_valkyrie_sworn:
+        rarity: RARE
+        weight: 22
+        display-name: "<aqua>Bloodline Rune (Tier II): Valkyrie-Sworn</aqua>"
+        reward: "race_upgrade_rune_valkyrie_sworn"
+      rune_einjar_born:
+        rarity: RARE
+        weight: 22
+        display-name: "<red>Bloodline Rune (Tier II): Einjar-Born</red>"
+        reward: "race_upgrade_rune_einjar_born"
+      rune_skald_weaver:
+        rarity: RARE
+        weight: 22
+        display-name: "<light_purple>Bloodline Rune (Tier II): Skald-Weaver</light_purple>"
+        reward: "race_upgrade_rune_skald_weaver"
+      rune_fjord_voyager:
+        rarity: RARE
+        weight: 22
+        display-name: "<blue>Bloodline Rune (Tier II): Fjord-Voyager</blue>"
+        reward: "race_upgrade_rune_fjord_voyager"
+      rune_yggdrasil_verdant:
+        rarity: RARE
+        weight: 22
+        display-name: "<green>Bloodline Rune (Tier II): Yggdrasil-Verdant</green>"
+        reward: "race_upgrade_rune_yggdrasil_verdant"
+      rune_vanaheim_seer:
+        rarity: RARE
+        weight: 22
+        display-name: "<gold>Bloodline Rune (Tier II): Vanaheim-Seer</gold>"
+        reward: "race_upgrade_rune_vanaheim_seer"
+      talisman_sleipnir:
+        rarity: RARE
+        weight: 25
+        display-name: "<aqua>Talisman of Sleipnir</aqua>"
+        reward: "talisman_sleipnir"
+      talisman_hlidskjalf:
+        rarity: RARE
+        weight: 24
+        display-name: "<yellow>Talisman of Hliðskjálf</yellow>"
+        reward: "talisman_hlidskjalf"
+      talisman_naglfar_fang:
+        rarity: RARE
+        weight: 24
+        display-name: "<dark_purple>Talisman of Naglfar's Fang</dark_purple>"
+        reward: "talisman_naglfar_fang"
+      rebirth_draught:
+        rarity: EPIC
+        weight: 20
+        display-name: "<gold>Draught of Yggdrasil Rebirth</gold>"
+        reward: "rebirth_draught"
+      netherite_ingot:
+        rarity: EPIC
+        weight: 13
+        display-name: "<dark_gray>1x Netherite Ingot</dark_gray>"
+        reward: "vanilla:netherite_ingot:1"
+      artifact_svalinn:
+        rarity: EPIC
+        weight: 11
+        display-name: "<yellow>Svalinn</yellow>"
+        reward: "artifact_svalinn"
+      artifact_hofund:
+        rarity: EPIC
+        weight: 11
+        display-name: "<gold>Hofund</gold>"
+        reward: "artifact_hofund"
+
+  odins_mythic:
+    enabled: true
+    physical-vault-enabled: true
+    portable-key-open: true
+    recommended-stage: "Endgame"
+    display-name: "<light_purple><bold>Odin's Mythic Vault</bold></light_purple>"
+    subtitle: "<gray>Endgame</gray>"
+    pity-threshold: 20
+    pity-rarity: MYTHIC
+    broadcast-mythic: true
+    aura-color: "#C084FC"
+    key:
+      material: OMINOUS_TRIAL_KEY
+      display-name: "<light_purple><bold>Odin's Mythic Key</bold></light_purple>"
+      item-model: vault_key_odins_mythic
+      custom-model-data: 1403
+      glint: true
+      lore:
+        - "<gray>Opens Odin's Mythic Vault.</gray>"
+        - "<yellow>Right-Click</yellow> <gray>a bound Vault or use directly if portable keys are enabled.</gray>"
+        - "<aqua>Pity:</aqua> <white>Guaranteed Mythic drop every 20 keys.</white>"
+    rewards:
+      diamonds:
+        rarity: COMMON
+        weight: 150
+        display-name: "<aqua>16x Diamonds</aqua>"
+        reward: "vanilla:diamond:16"
+      exp_bottles:
+        rarity: COMMON
+        weight: 110
+        display-name: "<green>64x Bottles o' Enchanting</green>"
+        reward: "vanilla:experience_bottle:64"
+      golden_apples:
+        rarity: COMMON
+        weight: 100
+        display-name: "<gold>10x Golden Apples</gold>"
+        reward: "vanilla:golden_apple:10"
+      netherite_ingots:
+        rarity: UNCOMMON
+        weight: 130
+        display-name: "<dark_gray>2x Netherite Ingots</dark_gray>"
+        reward: "vanilla:netherite_ingot:2"
+      enchanted_golden_apple:
+        rarity: UNCOMMON
+        weight: 90
+        display-name: "<light_purple>1x Enchanted Golden Apple</light_purple>"
+        reward: "vanilla:enchanted_golden_apple:1"
+      totem_of_undying:
+        rarity: UNCOMMON
+        weight: 80
+        display-name: "<yellow>1x Totem of Undying</yellow>"
+        reward: "vanilla:totem_of_undying:1"
+      rune_valkyrie_sworn:
+        rarity: RARE
+        weight: 12
+        display-name: "<aqua>Ascended Bloodline Rune (Tier III): Valkyrie-Sworn</aqua>"
+        reward: "race_tier3_rune_valkyrie_sworn"
+      rune_einjar_born:
+        rarity: RARE
+        weight: 12
+        display-name: "<red>Ascended Bloodline Rune (Tier III): Einjar-Born</red>"
+        reward: "race_tier3_rune_einjar_born"
+      rune_skald_weaver:
+        rarity: RARE
+        weight: 12
+        display-name: "<light_purple>Ascended Bloodline Rune (Tier III): Skald-Weaver</light_purple>"
+        reward: "race_tier3_rune_skald_weaver"
+      rune_fjord_voyager:
+        rarity: RARE
+        weight: 12
+        display-name: "<blue>Ascended Bloodline Rune (Tier III): Fjord-Voyager</blue>"
+        reward: "race_tier3_rune_fjord_voyager"
+      rune_yggdrasil_verdant:
+        rarity: RARE
+        weight: 12
+        display-name: "<green>Ascended Bloodline Rune (Tier III): Yggdrasil-Verdant</green>"
+        reward: "race_tier3_rune_yggdrasil_verdant"
+      rune_vanaheim_seer:
+        rarity: RARE
+        weight: 12
+        display-name: "<gold>Ascended Bloodline Rune (Tier III): Vanaheim-Seer</gold>"
+        reward: "race_tier3_rune_vanaheim_seer"
+      rebirth_draught:
+        rarity: RARE
+        weight: 24
+        display-name: "<gold>Draught of Yggdrasil Rebirth</gold>"
+        reward: "rebirth_draught"
+      talisman_sleipnir:
+        rarity: RARE
+        weight: 12
+        display-name: "<aqua>Talisman of Sleipnir</aqua>"
+        reward: "talisman_sleipnir"
+      talisman_naglfar_fang:
+        rarity: RARE
+        weight: 12
+        display-name: "<dark_purple>Talisman of Naglfar's Fang</dark_purple>"
+        reward: "talisman_naglfar_fang"
+      master_rune_valkyrie_sworn:
+        rarity: EPIC
+        weight: 20
+        display-name: "<gold>Master Rune of Brynhildr's Wing</gold>"
+        reward: "race_master_rune_valkyrie_sworn"
+      master_rune_einjar_born:
+        rarity: EPIC
+        weight: 20
+        display-name: "<gold>Master Rune of Valhalla's Oath</gold>"
+        reward: "race_master_rune_einjar_born"
+      master_rune_skald_weaver:
+        rarity: EPIC
+        weight: 20
+        display-name: "<gold>Master Rune of Bragi's Harp</gold>"
+        reward: "race_master_rune_skald_weaver"
+      master_rune_fjord_voyager:
+        rarity: EPIC
+        weight: 20
+        display-name: "<gold>Master Rune of Njörðr's Gale</gold>"
+        reward: "race_master_rune_fjord_voyager"
+      master_rune_yggdrasil_verdant:
+        rarity: EPIC
+        weight: 20
+        display-name: "<gold>Master Rune of Mímisbrunnr's Root</gold>"
+        reward: "race_master_rune_yggdrasil_verdant"
+      master_rune_vanaheim_seer:
+        rarity: EPIC
+        weight: 20
+        display-name: "<gold>Master Rune of Freyja's Seiðr</gold>"
+        reward: "race_master_rune_vanaheim_seer"
+      artifact_ivaldis_repeater:
+        rarity: EPIC
+        weight: 20
+        display-name: "<blue>Ivaldi's Repeater</blue>"
+        reward: "artifact_ivaldis_repeater"
+      artifact_skofnung:
+        rarity: EPIC
+        weight: 20
+        display-name: "<dark_aqua>Skofnung</dark_aqua>"
+        reward: "artifact_skofnung"
+      artifact_tyrfing:
+        rarity: MYTHIC
+        weight: 13
+        display-name: "<dark_red>Tyrfing</dark_red>"
+        reward: "artifact_tyrfing"
+      artifact_gram:
+        rarity: MYTHIC
+        weight: 13
+        display-name: "<yellow>Gram</yellow>"
+        reward: "artifact_gram"
+      artifact_laevateinn:
+        rarity: MYTHIC
+        weight: 13
+        display-name: "<red>Lævateinn</red>"
+        reward: "artifact_laevateinn"
+      artifact_gungnir:
+        rarity: MYTHIC
+        weight: 11
+        display-name: "<gold>Gungnir</gold>"
+        reward: "artifact_gungnir"
+      artifact_mjolnir:
+        rarity: MYTHIC
+        weight: 10
+        display-name: "<aqua>Mjölnir</aqua>"
+        reward: "artifact_mjolnir"

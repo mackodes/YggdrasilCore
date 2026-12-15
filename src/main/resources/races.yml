@@ -26,10 +26,20 @@ settings:
       glint: true
   upgrade-rune:
     material: AMETHYST_SHARD
-    display-name: "<gold><bold>Bloodline Rune:</bold></gold> <race>"
+    display-name: "<gold><bold>Bloodline Rune (Tier II):</bold></gold> <race>"
     lore:
       - "<gray>An etched fragment of the World-Tree attuned to <white><race_plain></white>.</gray>"
-      - "<yellow>Right-click</yellow> <gray>while bearing this bloodline to ascend up to Tier III.</gray>"
+      - "<yellow>Right-click</yellow> <gray>at <white>Tier I</white> to ascend to <aqua>Tier II</aqua>.</gray>"
+      - "<gray>Also forged in the center of <aqua>Niflheim Frost Shards</aqua> to craft Tier III.</gray>"
+    glint: true
+    max-stack-size: 16
+  tier3-rune:
+    material: AMETHYST_SHARD
+    display-name: "<aqua><bold>Ascended Bloodline Rune (Tier III):</bold></aqua> <race>"
+    lore:
+      - "<gray>A deepened World-Tree seal attuned to <white><race_plain></white>.</gray>"
+      - "<yellow>Right-click</yellow> <gray>at <aqua>Tier II</aqua> to ascend to <light_purple>Tier III</light_purple>.</gray>"
+      - "<gray>Also forged with <gold>Valhalla Aether Shards</gold> + Nether Star to awaken Master.</gray>"
     glint: true
     max-stack-size: 16
   master-rune:
@@ -38,8 +48,40 @@ settings:
     lore:
       - "<gray>Mythic ascension relic attuned to <white><race_plain></white>.</gray>"
       - "<yellow>Right-click</yellow> <gray>at <aqua>Tier III</aqua> to awaken <gold>Master</gold> tier.</gray>"
+      - "<gray>Forged with <light_purple>Valhalla Aether Shards</light_purple> + Nether Star + Tier III Rune.</gray>"
     glint: true
     max-stack-size: 1
+  rune-shards:
+    tier2:
+      material: BLAZE_POWDER
+      display-name: "<gold><bold>Asgardian Ember Shard</bold></gold>"
+      item-model: rune_shard_tier2
+      custom-model-data: 1181
+      glint: true
+      max-stack-size: 64
+      lore:
+        - "<gray>A warm spark gathered from Midgard's early trials.</gray>"
+        - "<yellow>Craft:</yellow> <white>8x Shards around your bloodline catalyst → Tier II Rune</white>"
+    tier3:
+      material: PRISMARINE_SHARD
+      display-name: "<aqua><bold>Niflheim Frost Shard</bold></aqua>"
+      item-model: rune_shard_tier3
+      custom-model-data: 1182
+      glint: true
+      max-stack-size: 64
+      lore:
+        - "<gray>A crystalline shard chilled in Niflheim's deep vaults.</gray>"
+        - "<yellow>Craft:</yellow> <white>8x Shards around a Tier II Rune → Tier III Rune</white>"
+    master:
+      material: ECHO_SHARD
+      display-name: "<light_purple><bold>Valhalla Aether Shard</bold></light_purple>"
+      item-model: rune_shard_master
+      custom-model-data: 1183
+      glint: true
+      max-stack-size: 64
+      lore:
+        - "<gray>A relic shard torn from the deadliest bosses of the realms.</gray>"
+        - "<yellow>Craft:</yellow> <white>7x Shards + Nether Star + Tier III Rune → Master Rune</white>"
   active-skill:
     double-sneak-trigger: true
     double-sneak-window-ms: 400
@@ -57,6 +99,9 @@ races:
     bedrock-icon: "textures/items/trident.png"
     upgrade-rune-model: rune_valkyrie_sworn
     upgrade-rune-custom-model-data: 1101
+    tier3-rune-model: tier3_rune_valkyrie_sworn
+    tier3-rune-custom-model-data: 1121
+    catalyst: BREEZE_ROD
     master-rune-name: "Master Rune of Brynhildr's Wing"
     master-rune-model: master_rune_valkyrie_sworn
     master-rune-custom-model-data: 1151
@@ -156,6 +201,9 @@ races:
     bedrock-icon: "textures/items/iron_axe.png"
     upgrade-rune-model: rune_einjar_born
     upgrade-rune-custom-model-data: 1102
+    tier3-rune-model: tier3_rune_einjar_born
+    tier3-rune-custom-model-data: 1122
+    catalyst: DIAMOND_AXE
     master-rune-name: "Master Rune of Valhalla's Oath"
     master-rune-model: master_rune_einjar_born
     master-rune-custom-model-data: 1152
@@ -250,6 +298,9 @@ races:
     bedrock-icon: "textures/items/book_enchanted.png"
     upgrade-rune-model: rune_skald_weaver
     upgrade-rune-custom-model-data: 1103
+    tier3-rune-model: tier3_rune_skald_weaver
+    tier3-rune-custom-model-data: 1123
+    catalyst: AMETHYST_CLUSTER
     master-rune-name: "Master Rune of Bragi's Harp"
     master-rune-model: master_rune_skald_weaver
     master-rune-custom-model-data: 1153
@@ -341,6 +392,9 @@ races:
     bedrock-icon: "textures/items/boat_oak.png"
     upgrade-rune-model: rune_fjord_voyager
     upgrade-rune-custom-model-data: 1104
+    tier3-rune-model: tier3_rune_fjord_voyager
+    tier3-rune-custom-model-data: 1124
+    catalyst: NAUTILUS_SHELL
     master-rune-name: "Master Rune of Njörðr's Gale"
     master-rune-model: master_rune_fjord_voyager
     master-rune-custom-model-data: 1154
@@ -436,6 +490,9 @@ races:
     bedrock-icon: "textures/items/sapling_oak.png"
     upgrade-rune-model: rune_yggdrasil_verdant
     upgrade-rune-custom-model-data: 1105
+    tier3-rune-model: tier3_rune_yggdrasil_verdant
+    tier3-rune-custom-model-data: 1125
+    catalyst: GOLDEN_APPLE
     master-rune-name: "Master Rune of Mímisbrunnr's Root"
     master-rune-model: master_rune_yggdrasil_verdant
     master-rune-custom-model-data: 1155
@@ -528,6 +585,9 @@ races:
     bedrock-icon: "textures/items/spyglass.png"
     upgrade-rune-model: rune_vanaheim_seer
     upgrade-rune-custom-model-data: 1106
+    tier3-rune-model: tier3_rune_vanaheim_seer
+    tier3-rune-custom-model-data: 1126
+    catalyst: SPYGLASS
     master-rune-name: "Master Rune of Freyja's Seiðr"
     master-rune-model: master_rune_vanaheim_seer
     master-rune-custom-model-data: 1156
