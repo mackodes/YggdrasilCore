@@ -20,6 +20,8 @@ class PluginKeys(plugin: Plugin) {
     val bossId = NamespacedKey(plugin, "boss_id")
     val bossInstanceId = NamespacedKey(plugin, "boss_instance_id")
     val bossRigOwner = NamespacedKey(plugin, "boss_rig_owner")
+    val norseMobId = NamespacedKey(plugin, "norse_mob_id")
+    val mobLevel = NamespacedKey(plugin, "mob_level")
     val artifactSummonOwner = NamespacedKey(plugin, "artifact_summon_owner")
     val artifactBoltArmorPierce = NamespacedKey(plugin, "artifact_armor_pierce")
 

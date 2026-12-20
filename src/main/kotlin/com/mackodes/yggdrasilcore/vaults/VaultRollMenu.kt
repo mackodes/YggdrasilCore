@@ -11,6 +11,7 @@ import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryCloseEvent
+import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import java.util.concurrent.atomic.AtomicBoolean
@@ -23,11 +24,17 @@ class VaultRollMenu(
     private val totalAnimationTicks: Int,
     private val itemGrantRegistry: ItemGrantRegistry,
     private val messages: MessageService,
+    private val isBedrock: Boolean = false,
 ) : MenuView(
-    title = messages.parse(vault.displayName),
+    title = if (isBedrock) {
+        messages.parse("${vault.displayName} <gold>▼</gold>")
+    } else {
+        messages.parse(vault.displayName)
+    },
     rows = 3,
 ) {
     override val tickable: Boolean = true
+    override val inventoryType: InventoryType? = if (isBedrock) InventoryType.HOPPER else null
 
     private val strip: List<ItemStack>
     private val targetOffset: Int
@@ -49,20 +56,22 @@ class VaultRollMenu(
     }
 
     override fun render(player: Player, inventory: Inventory) {
-        val frame = DataItemBuilder(Material.GRAY_STAINED_GLASS_PANE)
-            .displayName(Component.empty())
-            .build()
-        val marker = DataItemBuilder(Material.GOLD_NUGGET)
-            .displayName(messages.parseItemText("<gold><bold>▼ Reward ▼</bold></gold>"))
-            .build()
+        if (!isBedrock) {
+            val frame = DataItemBuilder(Material.GRAY_STAINED_GLASS_PANE)
+                .displayName(Component.empty())
+                .build()
+            val marker = DataItemBuilder(Material.GOLD_NUGGET)
+                .displayName(messages.parseItemText("<gold><bold>▼ Reward ▼</bold></gold>"))
+                .build()
 
-        for (slot in 0 until 27) {
-            if (slot !in 10..16) {
-                setSlot(inventory, slot, frame)
+            for (slot in 0 until 27) {
+                if (slot !in 10..16) {
+                    setSlot(inventory, slot, frame)
+                }
             }
+            setSlot(inventory, 4, marker)
+            setSlot(inventory, 22, marker)
         }
-        setSlot(inventory, 4, marker)
-        setSlot(inventory, 22, marker)
         drawStrip(inventory)
     }
 
@@ -88,7 +97,8 @@ class VaultRollMenu(
             val winPane = DataItemBuilder(Material.YELLOW_STAINED_GLASS_PANE)
                 .displayName(Component.empty())
                 .build()
-            for (slot in listOf(10, 11, 12, 14, 15, 16)) {
+            val highlightSlots = if (isBedrock) listOf(0, 1, 3, 4) else listOf(10, 11, 12, 14, 15, 16)
+            for (slot in highlightSlots) {
                 setSlot(inventory, slot, winPane)
             }
             claimOnce(player)
@@ -101,8 +111,10 @@ class VaultRollMenu(
     }
 
     private fun drawStrip(inventory: Inventory) {
-        for (offset in -3..3) {
-            val slot = 13 + offset
+        val range = if (isBedrock) -2..2 else -3..3
+        val centerSlot = if (isBedrock) 2 else 13
+        for (offset in range) {
+            val slot = centerSlot + offset
             val idx = currentOffset + offset
             val icon = if (idx in strip.indices) {
                 strip[idx]

@@ -22,8 +22,11 @@ Players choose a Norse bloodline that shapes how they fight, explore, and progre
 ### Jarl's Vaults
 3 progression-based reward vaults (`Karl's Ironbound Vault`, `Jarl's Runic Vault`, and `Odin's Mythic Vault`) with animated Java & Bedrock reward rolls, drop previews, guaranteed milestone protection, and craftable keys earned through exploration and boss fights. Each vault can be enabled or disabled individually and opened at bound vault blocks or directly from your hand.
 
-### Upcoming Features
-- **World Bosses:** Multi-phase Nordic boss encounters.
+### Event World Bosses
+4 colossal, multi-phase Norse World Bosses (`Hrungnir`, `Fáfnir`, `Thrym`, and `Hræsvelgr`) built for group raids. Each boss scales its health and damage with nearby players, telegraphs both melee and long-range abilities, shifts into Phase II at half health, and awards champion and participant spoils based on combat contribution.
+
+### Levelled Mobs & Norse Elites
+All naturally spawning hostile mobs scale within a live level range controlled by admins, with server-wide announcements when the realm's difficulty rises. Eight biome- and dimension-specific Norse Elites (`Draugr Marauder`, `Frost Jotunn Raider`, `Fjord Reaver`, `Seiðr Hexweaver`, `Einherjar Revenant`, `Helheim Stalker`, `Muspel Pyromancer`, and `Fallen Valkyrie`) unlock as the level range grows and drop key shards, rune shards, and vault keys.
 
 ## Compatibility
 

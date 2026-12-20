@@ -8,6 +8,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.InventoryHolder
 import org.bukkit.inventory.ItemStack
+import org.bukkit.event.inventory.InventoryType
 
 class MenuHolder(
     val view: MenuView,
@@ -36,12 +37,18 @@ abstract class MenuView(
 
     open val allowPlayerInventoryClicks: Boolean = false
     open val tickable: Boolean = false
+    open val inventoryType: InventoryType? = null
 
     private val slotHandlers = mutableMapOf<Int, (InventoryClickEvent) -> Unit>()
 
     fun createInventory(player: Player): Inventory {
         val holder = MenuHolder(this, player)
-        val inventory = Bukkit.createInventory(holder, rows * 9, title)
+        val type = inventoryType
+        val inventory = if (type != null) {
+            Bukkit.createInventory(holder, type, title)
+        } else {
+            Bukkit.createInventory(holder, rows * 9, title)
+        }
         holder.bind(inventory)
         slotHandlers.clear()
         render(player, inventory)

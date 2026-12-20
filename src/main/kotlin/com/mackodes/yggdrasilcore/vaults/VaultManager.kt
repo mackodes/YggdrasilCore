@@ -91,6 +91,7 @@ class VaultManager(
             itemGrantRegistry = itemGrantRegistry,
             menuManager = menuManager,
             messages = messages,
+            hooks = hooks,
         )
     }
 
@@ -164,6 +165,7 @@ class VaultManager(
                     totalAnimationTicks = animTicks,
                     itemGrantRegistry = itemGrantRegistry,
                     messages = messages,
+                    isBedrock = hooks.bedrock.isBedrockPlayer(player),
                 ),
             )
         }

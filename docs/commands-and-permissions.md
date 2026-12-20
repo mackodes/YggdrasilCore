@@ -56,6 +56,25 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | `/ygg vault unbind` | Unbinds the physical vault block you are looking at. | `yggdrasilcore.admin.vault.manage` |
 | `/ygg vault pity <player> <vaultId> [value]` | Views or updates a player's vault milestone counter. | `yggdrasilcore.admin.vault.pity` |
 
+## World Bosses (`bosses`)
+
+| Command | Description | Permission |
+| :--- | :--- | :--- |
+| `/ygg boss list` | Lists all 4 event World Bosses, their HP, and enabled states. | `yggdrasilcore.boss.list` |
+| `/ygg boss spawn <bossId>` | Summons a colossal World Boss (`hrungnir`, `fafnir`, `thrym`, `hraesvelgr`) at your location. | `yggdrasilcore.admin.boss.spawn` |
+| `/ygg boss killall` | Removes all active World Bosses and cleans up any stray rig entities. | `yggdrasilcore.admin.boss.manage` |
+
+## Levelled Mobs & Norse Elites (`mobs`)
+
+| Command | Description | Permission |
+| :--- | :--- | :--- |
+| `/ygg mob list` | Lists all 8 Norse Elites, unlock levels, and enabled states. | `yggdrasilcore.mob.list` |
+| `/ygg mob range [min] [max]` | Views or updates the server's active hostile level range (broadcasts when raised). | `yggdrasilcore.admin.mob.manage` |
+| `/ygg mob scaling <on\|off>` | Toggles hostile mob level scaling live. | `yggdrasilcore.admin.mob.manage` |
+| `/ygg mob spawn <mobId> [level]` | Spawns a Norse Elite at your location with an optional level override. | `yggdrasilcore.admin.mob.spawn` |
+| `/ygg mob stats` | Shows active level range, scaling state, and current elite count. | `yggdrasilcore.admin.mob.manage` |
+| `/ygg mob clear` | Removes all active tracked Norse Elites. | `yggdrasilcore.admin.mob.manage` |
+
 ## Notes
 
 - **Activating skills:** Double-Sneak (`Shift ×2` within 400ms by default) is the main combat trigger so Java and Bedrock players don't need extra commands. `/ygg skill` does the exact same thing.

@@ -2,12 +2,15 @@ package com.mackodes.yggdrasilcore.vaults
 
 import com.mackodes.yggdrasilcore.core.config.DataItemBuilder
 import com.mackodes.yggdrasilcore.core.config.MessageService
+import com.mackodes.yggdrasilcore.core.hooks.BedrockFormButton
+import com.mackodes.yggdrasilcore.core.hooks.HookRegistry
 import com.mackodes.yggdrasilcore.core.module.ItemGrantRegistry
 import com.mackodes.yggdrasilcore.core.ui.MenuManager
 import com.mackodes.yggdrasilcore.core.ui.MenuView
 import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.ItemLore
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
 import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.entity.Player
@@ -87,6 +90,7 @@ class VaultPreviewMenu private constructor(
     }
 
     companion object {
+        private val LEGACY = LegacyComponentSerializer.legacySection()
         private val CONTENT_SLOTS = listOf(
             10, 11, 12, 13, 14, 15, 16,
             19, 20, 21, 22, 23, 24, 25,
@@ -107,6 +111,7 @@ class VaultPreviewMenu private constructor(
             itemGrantRegistry: ItemGrantRegistry,
             menuManager: MenuManager,
             messages: MessageService,
+            hooks: HookRegistry? = null,
             page: Int = 0,
         ) {
             val chances = VaultLootRoller.computeDropChances(
@@ -115,26 +120,59 @@ class VaultPreviewMenu private constructor(
                 activeRaceId = activeRaceId,
                 smartRuneMultiplier = settings.smartRunePityMultiplier,
             )
-            val previewItems = vault.rewards
+            val sortedEntries = vault.rewards
                 .sortedWith(compareByDescending<VaultRewardEntry> { it.rarity.rank }.thenBy { it.id })
-                .map { entry ->
-                    val base = (itemGrantRegistry.resolve(entry.reward, 1) ?: ItemStack.of(Material.CHEST)).clone()
-                    val pct = chances[entry.id] ?: 0.0
-                    val chanceFormatted = String.format(Locale.US, "%.2f%%", pct)
-                    val isSmartBoosted = settings.smartRunePityMultiplier > 1.0 &&
-                        VaultLootRoller.isMatchingRaceRune(entry.reward, activeRaceId)
-                    val existing = base.getData(DataComponentTypes.LORE)?.lines().orEmpty()
-                    val extra = buildList {
-                        add(messages.parseItemText("<dark_gray>───────────────</dark_gray>"))
-                        add(messages.parseItemText("<gray>Rarity:</gray> ${entry.rarity.colorTag}${entry.rarity.displayName}"))
-                        add(messages.parseItemText("<gray>Drop Chance:</gray> <white>$chanceFormatted</white>"))
-                        if (isSmartBoosted) {
-                            add(messages.parseItemText("<gold>★ Boosted for your active bloodline</gold>"))
-                        }
+
+            if (hooks != null && hooks.bedrock.isBedrockPlayer(player)) {
+                val plainTitle = vault.displayName.replace(Regex("<[^>]+>"), "").ifBlank { vault.id }
+                val luckPct = (vaultLuck * 100.0).toInt()
+                val content = buildString {
+                    if (vault.recommendedStage.isNotBlank()) {
+                        append("§7Stage: §f${vault.recommendedStage}\n")
                     }
-                    base.setData(DataComponentTypes.LORE, ItemLore.lore(existing + extra))
-                    base
+                    append("§7Pity: §b$currentPity / ${vault.pityThreshold} §8(${vault.pityRarity.displayName})\n")
+                    append("§7Vault Luck: §a+$luckPct%\n\n")
+                    append("§6§lRewards:\n")
+                    sortedEntries.forEach { entry ->
+                        val pct = String.format(Locale.US, "%.2f%%", chances[entry.id] ?: 0.0)
+                        val rarity = LEGACY.serialize(messages.parse("${entry.rarity.colorTag}[${entry.rarity.displayName}]"))
+                        val name = LEGACY.serialize(messages.parse(entry.displayName))
+                        val star = if (settings.smartRunePityMultiplier > 1.0 &&
+                            VaultLootRoller.isMatchingRaceRune(entry.reward, activeRaceId)
+                        ) " §6★" else ""
+                        append("$rarity $name §7— §f$pct$star\n")
+                    }
+                }.trimEnd()
+
+                val sent = hooks.bedrock.sendSimpleForm(
+                    playerId = player.uniqueId,
+                    title = plainTitle,
+                    content = content,
+                    buttons = listOf(BedrockFormButton("§7Close")),
+                    onSelect = {},
+                    onClose = {},
+                )
+                if (sent) return
+            }
+
+            val previewItems = sortedEntries.map { entry ->
+                val base = (itemGrantRegistry.resolve(entry.reward, 1) ?: ItemStack.of(Material.CHEST)).clone()
+                val pct = chances[entry.id] ?: 0.0
+                val chanceFormatted = String.format(Locale.US, "%.2f%%", pct)
+                val isSmartBoosted = settings.smartRunePityMultiplier > 1.0 &&
+                    VaultLootRoller.isMatchingRaceRune(entry.reward, activeRaceId)
+                val existing = base.getData(DataComponentTypes.LORE)?.lines().orEmpty()
+                val extra = buildList {
+                    add(messages.parseItemText("<dark_gray>───────────────</dark_gray>"))
+                    add(messages.parseItemText("<gray>Rarity:</gray> ${entry.rarity.colorTag}${entry.rarity.displayName}"))
+                    add(messages.parseItemText("<gray>Drop Chance:</gray> <white>$chanceFormatted</white>"))
+                    if (isSmartBoosted) {
+                        add(messages.parseItemText("<gold>★ Boosted for your active bloodline</gold>"))
+                    }
                 }
+                base.setData(DataComponentTypes.LORE, ItemLore.lore(existing + extra))
+                base
+            }
             val totalPages = ((previewItems.size + CONTENT_SLOTS.size - 1) / CONTENT_SLOTS.size).coerceAtLeast(1)
             val safePage = page.coerceIn(0, totalPages - 1)
             menuManager.open(

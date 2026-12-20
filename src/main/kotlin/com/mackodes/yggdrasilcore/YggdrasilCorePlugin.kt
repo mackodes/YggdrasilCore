@@ -1,6 +1,8 @@
 package com.mackodes.yggdrasilcore
 
 import com.mackodes.yggdrasilcore.artifacts.ArtifactsModule
+import com.mackodes.yggdrasilcore.bosses.BossesModule
+import com.mackodes.yggdrasilcore.mobs.MobsModule
 import com.mackodes.yggdrasilcore.core.command.RootCommandRegistrar
 import com.mackodes.yggdrasilcore.core.config.ConfigManager
 import com.mackodes.yggdrasilcore.core.config.MessageService
@@ -156,6 +158,8 @@ class YggdrasilCorePlugin : JavaPlugin() {
         moduleRegistry.register(TalismansModule(this))
         moduleRegistry.register(ArtifactsModule(this))
         moduleRegistry.register(VaultsModule(this))
+        moduleRegistry.register(BossesModule(this))
+        moduleRegistry.register(MobsModule(this))
     }
 
     private fun startAutosave(intervalSeconds: Long) {

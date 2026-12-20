@@ -15,6 +15,7 @@ modules:
   artifacts: true
   vaults: true
   bosses: true
+  mobs: true
 ```
 
 ### `database`
@@ -72,3 +73,15 @@ Configures Jarl's Vaults (`vaults` module):
 - **`settings`**: Global `physical-vaults` toggles (`enabled`, `holograms-enabled`, `ambient-particles`), `portable-key-open`, `roll-animation-ticks`, `smart-rune-pity-multiplier` (weights bloodline rune drops toward the opener's active race), `crafting-enabled`, and `acquisition` drop chances for structure chests and bosses.
 - **`materials`**: Defines the 3 key-crafting materials (`runic_key_shard`, `jarl_key_rune`, `odin_key_rune`).
 - **`vaults.<id>`**: Defines each vault (`karls_wooden`, `jarls_runic`, `odins_mythic`) with per-vault `enabled`, `physical-vault-enabled`, and `portable-key-open` overrides, `recommended-stage`, `key` item spec, milestone threshold & guaranteed rarity, `broadcast-mythic`, and weighted `rewards` entries.
+
+## `bosses.yml`
+
+Configures the 4 Event World Bosses (`bosses` module):
+- **`settings`**: `max-active-bosses`, `rig-sync-interval-ticks`, `despawn-timeout-seconds`, `bossbar-range`, `aggro-range`, `min-contribution-percent`, `announce-spawn`, `announce-defeat`, `announce-phase-two`, `hide-display-rig-from-bedrock`, `ambient-aura-particles`, and `scaling` (`enabled`, `scan-radius`, `health-per-extra-player`, `max-health-multiplier`, `damage-per-extra-player`, `max-damage-multiplier`).
+- **`bosses.<id>`**: Defines each boss (`hrungnir`, `fafnir`, `thrym`, `hraesvelgr`) with `carrier`, `invisible-carrier`, `scale`, `max-health`, `attack-damage`, `armor`, `armor-toughness`, `bossbar-color`, `phase-two-color`, `phase-two-threshold`, `ambient-particle`, Phase I & Phase II ability lists, texture-ready `ItemDisplay` rig parts (`item-model` and `custom-model-data`), and `top-rewards` / `participant-rewards`.
+
+## `mobs.yml`
+
+Configures hostile mob levelling and the 8 Norse Elites (`mobs` module):
+- **`settings`**: `scaling-enabled`, `min-level`, `max-level`, `level-chance`, `scale-spawner-mobs`, `show-hostile-level-tag`, `health-per-level`, `damage-per-level`, `armor-per-10-levels`, `xp-bonus-per-level`, `announce-range-change`, `norse-mobs-enabled`, `norse-spawn-chance`, `max-active-norse-mobs`, `max-norse-per-chunk`, `skill-tick-interval-ticks`, and `eligible-hostiles`.
+- **`norse-mobs.<id>`**: Defines each elite's `enabled` toggle, `carrier`, `scale`, base stats, `min-unlock-level`, `dimensions`, `biomes`, optional `min-y`/`max-y`, equipment, signature `skill`, cooldown, and `drops`.

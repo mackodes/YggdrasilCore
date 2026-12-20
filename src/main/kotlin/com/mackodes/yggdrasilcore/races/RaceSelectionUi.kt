@@ -108,7 +108,7 @@ class RaceSelectionUi(
         }
         val activeSeconds = (race.skill.durationTicks / 20).coerceAtLeast(1)
         val cooldown = race.skill.cooldownSeconds
-        val desc = race.skill.description.ifBlank { race.skill.type.displayName }
+        val desc = profileActiveSkillDescription(race, tier)
         add("<aqua>Active Skill (${activeSeconds}s / ${cooldown}s CD):</aqua>")
         add("  <white>• ${race.skill.type.displayName}:</white> <gray>$desc</gray>")
         add("")
@@ -137,7 +137,7 @@ class RaceSelectionUi(
             }
         } else {
             add("<gold>Bloodline Tier:</gold> <aqua><bold>Master</bold></aqua> <gray>(Mythic Lineage)</gray>")
-            addAll(race.lore)
+            addAll(stripActiveSkillSection(race.lore))
         }
 
         if (race.tradeOffs.isNotEmpty()) {
@@ -194,7 +194,7 @@ class RaceSelectionUi(
             }
         } else {
             add("<gold>Mythic Lineage (Master):</gold>")
-            addAll(race.lore)
+            addAll(stripActiveSkillSection(race.lore))
         }
 
         if (race.tradeOffs.isNotEmpty()) {
@@ -207,6 +207,97 @@ class RaceSelectionUi(
     private fun buildSelectDetailLines(race: RaceDefinition): List<String> {
         if (race.tierSummaries.isEmpty() || race.legendary) return race.lore
         return buildInfoLines(race)
+    }
+
+    private fun profileActiveSkillDescription(race: RaceDefinition, tier: Int): String {
+        val skill = race.skill
+        return when (skill.type) {
+            RaceActiveSkillType.VALKYRIE_ASCENT -> {
+                val pct = (skill.bonusDamage * 100.0).toInt().coerceAtLeast(15)
+                val extras = buildList {
+                    if (tier >= RaceTier.TIER_II) add("Wingbeat knockback gust")
+                    if (tier >= RaceTier.TIER_III) add("fall immunity")
+                    if (tier >= RaceTier.MASTER) add("+3 wind-burst hit")
+                }
+                val suffix = if (extras.isNotEmpty()) " (${extras.joinToString(", ")})" else ""
+                "Wind launch, Slow Falling & +$pct% ranged/spear dmg$suffix"
+            }
+            RaceActiveSkillType.BERSERKER_FURY -> {
+                val absorption = if (tier >= RaceTier.TIER_III) 4 else 2
+                val strength = if (tier >= RaceTier.MASTER) "Strength I (Strength II 4s burst)" else "Strength I"
+                val extras = buildList {
+                    if (tier >= RaceTier.TIER_II) add("+1 heart heal & cleanse")
+                    if (tier >= RaceTier.TIER_III) add("pressure wave")
+                    if (tier >= RaceTier.MASTER) add("+3 AoE cleave")
+                }
+                val suffix = if (extras.isNotEmpty()) " (${extras.joinToString(", ")})" else ""
+                "$strength & +$absorption Absorption hearts$suffix"
+            }
+            RaceActiveSkillType.HYMN_OF_RENEWAL -> {
+                val healText = when {
+                    tier >= RaceTier.MASTER -> "+2.5 instant hearts"
+                    tier >= RaceTier.TIER_II -> "+1.5 instant hearts"
+                    else -> "Instant heal"
+                }
+                val extras = buildList {
+                    if (tier >= RaceTier.TIER_III) add("ally Regen I")
+                    if (tier >= RaceTier.MASTER) add("debuff cleanse")
+                }
+                val suffix = if (extras.isNotEmpty()) " & ${extras.joinToString(", ")}" else ""
+                "$healText, Regen II$suffix"
+            }
+            RaceActiveSkillType.TEMPEST_SURGE -> {
+                val shock = skill.bonusDamage.toInt().coerceAtLeast(2)
+                val extras = buildList {
+                    if (tier >= RaceTier.TIER_II) add("Tide-Dash")
+                    if (tier >= RaceTier.TIER_III) add("Slowness I on hit")
+                    if (tier >= RaceTier.MASTER) add("storm lightning every 3s")
+                }
+                val suffix = if (extras.isNotEmpty()) ", ${extras.joinToString(", ")}" else ""
+                "Speed II, +$shock shock dmg on hit$suffix"
+            }
+            RaceActiveSkillType.WORLD_TREE_EMBRACE -> {
+                val hearts = if (tier >= RaceTier.TIER_II) 3 else 2
+                val extras = buildList {
+                    if (tier >= RaceTier.TIER_II) add("hunger restore")
+                    if (tier >= RaceTier.TIER_III) add("slows nearby foes (4b)")
+                    if (tier >= RaceTier.MASTER) add("cures burn/debuffs & Resistance II (4s)")
+                }
+                val suffix = if (extras.isNotEmpty()) " (${extras.joinToString(", ")})" else ""
+                "Instant +$hearts hearts heal, Resistance I & Fire Resistance$suffix"
+            }
+            RaceActiveSkillType.SEER_REFLEX -> {
+                val radius = skill.radius.toInt().coerceAtLeast(28)
+                val extras = buildList {
+                    if (tier >= RaceTier.TIER_II) add("Night Vision")
+                    if (tier >= RaceTier.TIER_III) add("+15% active dodge")
+                    if (tier >= RaceTier.MASTER) add("dash & +4 first hit")
+                }
+                val suffix = if (extras.isNotEmpty()) " (${extras.joinToString(", ")})" else ""
+                "Reveals targets (${radius}b) & Speed II$suffix"
+            }
+            else -> skill.description.ifBlank { skill.type.displayName }
+        }
+    }
+
+    private fun stripActiveSkillSection(lore: List<String>): List<String> {
+        val result = mutableListOf<String>()
+        var skipping = false
+        for (line in lore) {
+            val plain = stripDisplay(line, "").trim()
+            if (plain.startsWith("Active Skill", ignoreCase = true)) {
+                skipping = true
+                continue
+            }
+            if (skipping) {
+                if (plain.startsWith("•") || plain.startsWith("-") || plain.isEmpty()) {
+                    continue
+                }
+                skipping = false
+            }
+            result += line
+        }
+        return result
     }
 
     private fun tierTimingNote(race: RaceDefinition, tier: Int): String {
