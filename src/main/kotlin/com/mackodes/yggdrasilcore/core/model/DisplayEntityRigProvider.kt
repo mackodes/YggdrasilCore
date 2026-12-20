@@ -17,6 +17,7 @@ import org.joml.Quaternionf
 import org.joml.Vector3f
 import java.util.ArrayDeque
 import java.util.UUID
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -94,21 +95,38 @@ class ActiveDisplayRig(
     private val trail = ArrayDeque<Location>()
 
     fun sync(anchor: Location) {
-        sync(anchor, RigPose.IDLE, 0, false)
+        sync(anchor, RigPose.IDLE, 0, false, anchor.yaw)
     }
 
-    fun sync(anchor: Location, pose: RigPose, animTick: Int, phaseTwo: Boolean) {
+    fun sync(
+        anchor: Location,
+        pose: RigPose,
+        animTick: Int,
+        phaseTwo: Boolean,
+        bodyYaw: Float = anchor.yaw,
+    ) {
         if (spec.segmentedSpine) {
-            syncSegmented(anchor, pose, animTick, phaseTwo)
+            syncSegmented(anchor, pose, animTick, phaseTwo, bodyYaw)
         } else {
-            syncRigid(anchor, pose, animTick, phaseTwo)
+            syncRigid(anchor, pose, animTick, phaseTwo, bodyYaw)
         }
     }
 
-    private fun syncRigid(anchor: Location, pose: RigPose, animTick: Int, phaseTwo: Boolean) {
-        val yawRad = Math.toRadians(anchor.yaw.toDouble())
-        val cosYaw = cos(yawRad)
-        val sinYaw = sin(yawRad)
+    private fun syncRigid(
+        anchor: Location,
+        pose: RigPose,
+        animTick: Int,
+        phaseTwo: Boolean,
+        bodyYaw: Float,
+    ) {
+        val bodyYawRad = Math.toRadians(bodyYaw.toDouble())
+        val cosBody = cos(bodyYawRad)
+        val sinBody = sin(bodyYawRad)
+
+        val headYawRad = Math.toRadians(anchor.yaw.toDouble())
+        val cosHead = cos(headYawRad)
+        val sinHead = sin(headYawRad)
+
         val t = animTick.toDouble()
         val breath = sin(t * 0.14) * if (phaseTwo) 0.10 else 0.06
 
@@ -138,19 +156,19 @@ class ActiveDisplayRig(
                             extraPitch += (sin(t * 0.14) * 8.0).toFloat()
                         }
                         RigPose.WINDUP -> {
-                            localY += 0.85
-                            localZ -= 0.25
+                            localY += 0.95
+                            localZ -= 0.30
                             extraPitch -= 65f
                             scaleMul = 1.1f
                         }
                         RigPose.STRIKE -> {
-                            localY -= 0.35
-                            localZ += 0.75
+                            localY -= 0.40
+                            localZ += 0.85
                             extraPitch += 72f
                             scaleMul = 1.15f
                         }
                         RigPose.ROAR -> {
-                            localY += 0.65
+                            localY += 0.70
                             extraPitch -= 42f
                             scaleMul = 1.12f
                         }
@@ -158,22 +176,28 @@ class ActiveDisplayRig(
                 }
 
                 RigPartRole.LEFT_WING, RigPartRole.RIGHT_WING -> {
-                    val sign = if (part.role == RigPartRole.LEFT_WING) 1f else -1f
+                    val sideSign = if (part.offsetX >= 0.0) 1.0 else -1.0
                     val flapSpeed = when {
-                        pose == RigPose.STRIKE || pose == RigPose.ROAR -> 0.42
-                        pose == RigPose.WINDUP || phaseTwo -> 0.32
+                        pose == RigPose.STRIKE || pose == RigPose.ROAR -> 0.40
+                        pose == RigPose.WINDUP || phaseTwo -> 0.30
                         else -> 0.22
                     }
                     val flapAmp = when (pose) {
-                        RigPose.IDLE -> if (phaseTwo) 34.0 else 26.0
-                        RigPose.WINDUP -> 46.0
-                        RigPose.STRIKE -> 52.0
-                        RigPose.ROAR -> 48.0
+                        RigPose.IDLE -> if (phaseTwo) 28.0 else 22.0
+                        RigPose.WINDUP -> 38.0
+                        RigPose.STRIKE -> 44.0
+                        RigPose.ROAR -> 40.0
                     }
                     val wave = sin(t * flapSpeed)
-                    extraRoll += sign * (wave * flapAmp).toFloat()
-                    extraYaw += sign * (wave * 10.0).toFloat()
-                    localY += wave * 0.24 + if (pose == RigPose.WINDUP) 0.25 else 0.0
+                    val flapDeg = wave * flapAmp
+                    val flapRad = Math.toRadians(flapDeg)
+
+                    val shoulderOffset = 0.60
+                    val armLength = (abs(part.offsetX) - shoulderOffset).coerceAtLeast(0.0)
+                    localX = sideSign * (shoulderOffset + armLength * cos(flapRad))
+                    localY = part.offsetY + armLength * sin(flapRad) + if (pose == RigPose.WINDUP) 0.20 else 0.0
+                    extraRoll += (sideSign * flapDeg).toFloat()
+                    extraYaw += (sideSign * wave * 6.0).toFloat()
                 }
 
                 RigPartRole.ORBIT -> {
@@ -185,17 +209,17 @@ class ActiveDisplayRig(
                         else -> 0.13
                     }
                     val radiusScale = when (pose) {
-                        RigPose.ROAR -> 1.28
-                        RigPose.WINDUP -> 1.18
-                        RigPose.STRIKE -> 1.32
-                        RigPose.IDLE -> if (phaseTwo) 1.12 else 1.0
+                        RigPose.ROAR -> 1.24
+                        RigPose.WINDUP -> 1.16
+                        RigPose.STRIKE -> 1.28
+                        RigPose.IDLE -> if (phaseTwo) 1.10 else 1.0
                     }
                     val angle = baseAngle + t * speed
                     localX = cos(angle) * radius * radiusScale
                     localZ = sin(angle) * radius * radiusScale
                     localY += sin(t * 0.2 + index * 1.1) * 0.22
                     extraYaw += ((t * 12.0) % 360.0).toFloat()
-                    if (phaseTwo) scaleMul = 1.12f
+                    if (phaseTwo) scaleMul = 1.10f
                 }
 
                 RigPartRole.CROWN -> {
@@ -205,24 +229,29 @@ class ActiveDisplayRig(
                         else -> 0.0
                     }
                     if (phaseTwo) {
-                        extraYaw += (sin(t * 0.16) * 8.0).toFloat()
-                        scaleMul = 1.08f
+                        extraYaw += (sin(t * 0.16) * 6.0).toFloat()
+                        scaleMul = 1.06f
                     }
                 }
 
                 RigPartRole.ARMOR -> {
                     val expand = when {
-                        pose == RigPose.ROAR -> 1.22
-                        pose == RigPose.WINDUP -> 1.15
-                        phaseTwo -> 1.10
+                        pose == RigPose.ROAR -> 1.14
+                        pose == RigPose.WINDUP -> 1.08
+                        phaseTwo -> 1.05
                         else -> 1.0
                     }
                     localX *= expand
                     localZ *= expand
-                    localY += breath + if (pose == RigPose.ROAR) 0.15 else 0.0
-                    if (phaseTwo) scaleMul = 1.06f
+                    localY += breath + if (pose == RigPose.ROAR) 0.14 else 0.0
+                    if (phaseTwo) scaleMul = 1.05f
                 }
             }
+
+            val useHead = part.role == RigPartRole.CROWN
+            val cosYaw = if (useHead) cosHead else cosBody
+            val sinYaw = if (useHead) sinHead else sinBody
+            val baseYaw = if (useHead) anchor.yaw else bodyYaw
 
             val rotatedX = localX * cosYaw - localZ * sinYaw
             val rotatedZ = localX * sinYaw + localZ * cosYaw
@@ -231,7 +260,7 @@ class ActiveDisplayRig(
                 anchor.x + rotatedX,
                 anchor.y + localY,
                 anchor.z + rotatedZ,
-                anchor.yaw + part.yawDegrees + extraYaw,
+                baseYaw + part.yawDegrees + extraYaw,
                 (part.pitchDegrees + extraPitch).coerceIn(-89f, 89f),
             )
             display.teleport(target)
@@ -239,10 +268,17 @@ class ActiveDisplayRig(
         }
     }
 
-    private fun syncSegmented(anchor: Location, pose: RigPose, animTick: Int, phaseTwo: Boolean) {
+    private fun syncSegmented(
+        anchor: Location,
+        pose: RigPose,
+        animTick: Int,
+        phaseTwo: Boolean,
+        bodyYaw: Float,
+    ) {
+        val bodyAnchor = anchor.clone().apply { yaw = bodyYaw }
         val head = trail.peekFirst()
-        if (head == null || head.world != anchor.world || head.distanceSquared(anchor) >= 0.04) {
-            trail.addFirst(anchor.clone())
+        if (head == null || head.world != bodyAnchor.world || head.distanceSquared(bodyAnchor) >= 0.04) {
+            trail.addFirst(bodyAnchor)
             val maxSamples = (displays.size * 8).coerceAtLeast(24)
             while (trail.size > maxSamples) {
                 trail.removeLast()
@@ -262,26 +298,26 @@ class ActiveDisplayRig(
             if (!display.isValid) return@forEachIndexed
             val part = spec.parts.getOrNull(index) ?: return@forEachIndexed
             val targetDistance = spec.trailStartOffset + index * spec.segmentSpacing
-            val sampled = sampleAlongTrail(samples, targetDistance) ?: fallbackBehind(anchor, targetDistance)
+            val sampled = sampleAlongTrail(samples, targetDistance) ?: fallbackBehind(bodyAnchor, targetDistance)
 
             val yawRad = Math.toRadians(sampled.yaw.toDouble())
             val lateralWave = if (index == 0) 0.0 else sin(t * 0.22 - index * 0.65) * slitherAmp
             val lateralX = cos(yawRad) * lateralWave
             val lateralZ = sin(yawRad) * lateralWave
             val verticalWave = sin(t * 0.18 - index * 0.5) * 0.10 + when {
-                index == 0 && (pose == RigPose.ROAR || pose == RigPose.WINDUP) -> 0.45
-                index == 1 && (pose == RigPose.ROAR || pose == RigPose.WINDUP) -> 0.22
+                index == 0 && (pose == RigPose.ROAR || pose == RigPose.WINDUP) -> 0.40
+                index == 1 && (pose == RigPose.ROAR || pose == RigPose.WINDUP) -> 0.20
                 else -> 0.0
             }
 
             val extraPitch = when {
-                index == 0 && pose == RigPose.ROAR -> -24f
-                index == 0 && pose == RigPose.WINDUP -> -18f
-                index == 0 && pose == RigPose.STRIKE -> 16f
+                index == 0 && pose == RigPose.ROAR -> -22f
+                index == 0 && pose == RigPose.WINDUP -> -16f
+                index == 0 && pose == RigPose.STRIKE -> 14f
                 else -> 0f
             }
             val extraRoll = (sin(t * 0.22 - index * 0.65) * 10.0).toFloat()
-            val scaleMul = if (phaseTwo && index == 0) 1.12f else 1f
+            val scaleMul = if (phaseTwo && index == 0) 1.10f else 1f
 
             val target = Location(
                 sampled.world,
@@ -305,14 +341,14 @@ class ActiveDisplayRig(
         val sx = part.scaleX * scaleMultiplier
         val sy = part.scaleY * scaleMultiplier
         val sz = part.scaleZ * scaleMultiplier
-        val translation = if (part is RigPartSpec.BlockPart) {
-            Vector3f(-sx * 0.5f, -sy * 0.5f, -sz * 0.5f)
-        } else {
-            Vector3f(0f, 0f, 0f)
-        }
         val rollRad = Math.toRadians(rollDegrees.toDouble()).toFloat()
         val leftRotation = Quaternionf().rotateZ(rollRad)
         val rightRotation = Quaternionf()
+        val translation = if (part is RigPartSpec.BlockPart) {
+            Vector3f(-sx * 0.5f, -sy * 0.5f, -sz * 0.5f).rotate(leftRotation)
+        } else {
+            Vector3f(0f, 0f, 0f)
+        }
         display.interpolationDelay = 0
         display.transformation = Transformation(
             translation,
@@ -384,6 +420,7 @@ class DisplayEntityRigProvider(
                 is RigPartSpec.ItemPart -> world.spawn(anchor, ItemDisplay::class.java) { display ->
                     val stack = itemModelProvider.apply(DataItemBuilder(part.material), part.visual).build()
                     display.setItemStack(stack)
+                    display.itemDisplayTransform = ItemDisplay.ItemDisplayTransform.FIXED
                     configureDisplay(display, part, spec.interpolationTicks, ownerTag)
                 }
                 is RigPartSpec.BlockPart -> world.spawn(anchor, BlockDisplay::class.java) { display ->
