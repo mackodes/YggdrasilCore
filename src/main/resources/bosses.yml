@@ -25,7 +25,7 @@ bosses:
     subtitle: "Stone Jotunn Champion"
     carrier: IRON_GOLEM
     invisible-carrier: false
-    scale: 1.55
+    scale: 2.40
     max-health: 1200.0
     attack-damage: 18.0
     armor: 10.0
@@ -55,44 +55,58 @@ bosses:
       trail-start-offset: 0.0
       interpolation-ticks: 2
       parts:
-        - type: BLOCK
+        - type: ITEM
           material: GILDED_BLACKSTONE
+          item-model: boss_hrungnir_crown
+          custom-model-data: 1501
           role: CROWN
-          offset: [0.0, 4.35, 0.1]
-          scale: [1.15, 0.45, 1.15]
-        - type: BLOCK
+          offset: [0.0, 6.72, 0.12]
+          scale: [3.30, 1.30, 3.30]
+        - type: ITEM
           material: POLISHED_BASALT
+          item-model: boss_hrungnir_pauldron_left
+          custom-model-data: 1502
           role: ARMOR
-          offset: [-1.45, 3.1, 0.0]
-          scale: [0.95, 1.05, 1.05]
-        - type: BLOCK
+          offset: [-1.95, 4.85, 0.0]
+          scale: [2.40, 2.70, 2.70]
+        - type: ITEM
           material: POLISHED_BASALT
+          item-model: boss_hrungnir_pauldron_right
+          custom-model-data: 1503
           role: ARMOR
-          offset: [1.45, 3.1, 0.0]
-          scale: [0.95, 1.05, 1.05]
+          offset: [1.95, 4.85, 0.0]
+          scale: [2.40, 2.70, 2.70]
         - type: ITEM
           material: MACE
+          item-model: boss_hrungnir_weapon
+          custom-model-data: 1504
           role: WEAPON
-          offset: [1.75, 2.35, 0.7]
-          scale: [2.4, 2.4, 2.4]
+          offset: [2.15, 3.55, 0.95]
+          scale: [3.0, 3.0, 3.0]
           pitch: 15.0
           yaw: 0.0
           glint: true
-        - type: BLOCK
-          material: POINTED_DRIPSTONE
-          role: ORBIT
-          offset: [2.3, 2.6, 0.0]
-          scale: [0.55, 0.85, 0.55]
-        - type: BLOCK
-          material: GILDED_BLACKSTONE
-          role: ORBIT
-          offset: [-1.15, 2.6, 2.0]
-          scale: [0.6, 0.6, 0.6]
-        - type: BLOCK
+        - type: ITEM
           material: BASALT
+          item-model: boss_hrungnir_shard
+          custom-model-data: 1505
           role: ORBIT
-          offset: [-1.15, 2.6, -2.0]
-          scale: [0.6, 0.6, 0.6]
+          offset: [2.85, 3.90, 0.0]
+          scale: [1.50, 2.20, 1.50]
+        - type: ITEM
+          material: GILDED_BLACKSTONE
+          item-model: boss_hrungnir_shard
+          custom-model-data: 1505
+          role: ORBIT
+          offset: [-1.42, 3.90, 2.47]
+          scale: [1.60, 1.60, 1.60]
+        - type: ITEM
+          material: POLISHED_BASALT
+          item-model: boss_hrungnir_shard
+          custom-model-data: 1505
+          role: ORBIT
+          offset: [-1.42, 3.90, -2.47]
+          scale: [1.60, 1.60, 1.60]
     top-rewards:
       - item: vault_key_odins_mythic
         min: 1
@@ -126,7 +140,7 @@ bosses:
     subtitle: "Cursed Hoard-Wyrm"
     carrier: RAVAGER
     invisible-carrier: false
-    scale: 1.45
+    scale: 2.10
     max-health: 1400.0
     attack-damage: 17.0
     armor: 10.0
@@ -152,45 +166,52 @@ bosses:
       - VENOM_COIL
     rig:
       segmented-spine: true
-      segment-spacing: 1.15
-      trail-start-offset: 1.85
+      segment-spacing: 1.35
+      trail-start-offset: 2.35
       interpolation-ticks: 2
       parts:
-        - type: BLOCK
+        - type: ITEM
           material: GOLD_BLOCK
+          item-model: boss_fafnir_segment_gold
+          custom-model-data: 1506
           role: BODY
-          offset: [0.0, 1.35, 0.0]
-          scale: [1.45, 1.25, 1.4]
-        - type: BLOCK
+          offset: [0.0, 2.35, 0.0]
+          scale: [5.50, 4.90, 4.30]
+        - type: ITEM
           material: OBSIDIAN
+          item-model: boss_fafnir_segment_obsidian
+          custom-model-data: 1507
           role: BODY
-          offset: [0.0, 1.25, 0.0]
-          scale: [1.35, 1.15, 1.35]
-        - type: BLOCK
+          offset: [0.0, 2.15, 0.0]
+          scale: [4.90, 4.30, 4.00]
+        - type: ITEM
           material: GILDED_BLACKSTONE
+          item-model: boss_fafnir_segment_obsidian
+          custom-model-data: 1507
+          role: BODY
+          offset: [0.0, 1.92, 0.0]
+          scale: [4.30, 3.76, 3.70]
+        - type: ITEM
+          material: GOLD_BLOCK
+          item-model: boss_fafnir_segment_gold
+          custom-model-data: 1506
+          role: BODY
+          offset: [0.0, 1.68, 0.0]
+          scale: [3.64, 3.16, 3.40]
+        - type: ITEM
+          material: OBSIDIAN
+          item-model: boss_fafnir_segment_obsidian
+          custom-model-data: 1507
+          role: BODY
+          offset: [0.0, 1.42, 0.0]
+          scale: [2.96, 2.56, 3.10]
+        - type: ITEM
+          material: EMERALD_BLOCK
+          item-model: boss_fafnir_tail_tip
+          custom-model-data: 1508
           role: BODY
           offset: [0.0, 1.15, 0.0]
-          scale: [1.25, 1.05, 1.25]
-        - type: BLOCK
-          material: GOLD_BLOCK
-          role: BODY
-          offset: [0.0, 1.02, 0.0]
-          scale: [1.1, 0.95, 1.15]
-        - type: BLOCK
-          material: OBSIDIAN
-          role: BODY
-          offset: [0.0, 0.90, 0.0]
-          scale: [0.95, 0.82, 1.05]
-        - type: BLOCK
-          material: GILDED_BLACKSTONE
-          role: BODY
-          offset: [0.0, 0.78, 0.0]
-          scale: [0.80, 0.70, 0.92]
-        - type: BLOCK
-          material: EMERALD_BLOCK
-          role: BODY
-          offset: [0.0, 0.64, 0.0]
-          scale: [0.62, 0.56, 0.85]
+          scale: [2.20, 1.96, 2.80]
     top-rewards:
       - item: vault_key_odins_mythic
         min: 1
@@ -224,7 +245,7 @@ bosses:
     subtitle: "Frost Jotunn King"
     carrier: IRON_GOLEM
     invisible-carrier: false
-    scale: 1.55
+    scale: 2.40
     max-health: 1300.0
     attack-damage: 17.5
     armor: 10.0
@@ -254,44 +275,58 @@ bosses:
       trail-start-offset: 0.0
       interpolation-ticks: 2
       parts:
-        - type: BLOCK
+        - type: ITEM
           material: GOLD_BLOCK
+          item-model: boss_thrym_crown
+          custom-model-data: 1509
           role: CROWN
-          offset: [0.0, 4.4, 0.05]
-          scale: [1.2, 0.42, 1.2]
-        - type: BLOCK
+          offset: [0.0, 6.72, 0.08]
+          scale: [3.40, 1.20, 3.40]
+        - type: ITEM
           material: BLUE_ICE
+          item-model: boss_thrym_pauldron_left
+          custom-model-data: 1510
           role: ARMOR
-          offset: [-1.45, 3.1, 0.0]
-          scale: [0.9, 1.0, 1.0]
-        - type: BLOCK
+          offset: [-1.95, 4.85, 0.0]
+          scale: [2.40, 2.70, 2.70]
+        - type: ITEM
           material: BLUE_ICE
+          item-model: boss_thrym_pauldron_right
+          custom-model-data: 1511
           role: ARMOR
-          offset: [1.45, 3.1, 0.0]
-          scale: [0.9, 1.0, 1.0]
+          offset: [1.95, 4.85, 0.0]
+          scale: [2.40, 2.70, 2.70]
         - type: ITEM
           material: DIAMOND_AXE
+          item-model: boss_thrym_weapon
+          custom-model-data: 1512
           role: WEAPON
-          offset: [1.75, 2.4, 0.7]
-          scale: [2.4, 2.4, 2.4]
+          offset: [2.15, 3.60, 0.95]
+          scale: [3.0, 3.0, 3.0]
           pitch: 15.0
           yaw: 0.0
           glint: true
-        - type: BLOCK
+        - type: ITEM
           material: BLUE_ICE
+          item-model: boss_thrym_crystal
+          custom-model-data: 1513
           role: ORBIT
-          offset: [2.35, 2.55, 0.0]
-          scale: [0.48, 0.9, 0.48]
-        - type: BLOCK
+          offset: [2.90, 3.90, 0.0]
+          scale: [1.36, 2.50, 1.36]
+        - type: ITEM
           material: PACKED_ICE
+          item-model: boss_thrym_crystal
+          custom-model-data: 1513
           role: ORBIT
-          offset: [-1.18, 2.55, 2.04]
-          scale: [0.48, 0.9, 0.48]
-        - type: BLOCK
+          offset: [-1.45, 3.90, 2.51]
+          scale: [1.36, 2.50, 1.36]
+        - type: ITEM
           material: BLUE_ICE
+          item-model: boss_thrym_crystal
+          custom-model-data: 1513
           role: ORBIT
-          offset: [-1.18, 2.55, -2.04]
-          scale: [0.48, 0.9, 0.48]
+          offset: [-1.45, 3.90, -2.51]
+          scale: [1.36, 2.50, 1.36]
     top-rewards:
       - item: vault_key_odins_mythic
         min: 1
@@ -325,7 +360,7 @@ bosses:
     subtitle: "Storm-Eagle Colossus"
     carrier: BREEZE
     invisible-carrier: false
-    scale: 1.80
+    scale: 2.60
     max-health: 1150.0
     attack-damage: 16.0
     armor: 8.0
@@ -355,48 +390,64 @@ bosses:
       trail-start-offset: 0.0
       interpolation-ticks: 2
       parts:
-        - type: BLOCK
+        - type: ITEM
           material: GOLD_BLOCK
+          item-model: boss_hraesvelgr_crown
+          custom-model-data: 1514
           role: CROWN
-          offset: [0.0, 3.35, 0.35]
-          scale: [0.55, 0.35, 0.75]
-        - type: BLOCK
+          offset: [0.0, 4.70, 0.40]
+          scale: [1.56, 0.90, 2.10]
+        - type: ITEM
           material: POLISHED_BLACKSTONE
+          item-model: boss_hraesvelgr_wing_left_inner
+          custom-model-data: 1515
           role: LEFT_WING
-          offset: [-1.7, 2.2, 0.0]
-          scale: [1.95, 0.25, 1.2]
-        - type: BLOCK
+          offset: [-1.55, 3.05, 0.0]
+          scale: [3.90, 0.60, 2.70]
+        - type: ITEM
           material: WHITE_CONCRETE
+          item-model: boss_hraesvelgr_wing_left_outer
+          custom-model-data: 1516
           role: LEFT_WING
-          offset: [-3.2, 2.3, -0.15]
-          scale: [1.55, 0.20, 0.9]
-        - type: BLOCK
+          offset: [-3.10, 3.05, -0.18]
+          scale: [3.00, 0.48, 2.00]
+        - type: ITEM
           material: POLISHED_BLACKSTONE
+          item-model: boss_hraesvelgr_wing_right_inner
+          custom-model-data: 1517
           role: RIGHT_WING
-          offset: [1.7, 2.2, 0.0]
-          scale: [1.95, 0.25, 1.2]
-        - type: BLOCK
+          offset: [1.55, 3.05, 0.0]
+          scale: [3.90, 0.60, 2.70]
+        - type: ITEM
           material: WHITE_CONCRETE
+          item-model: boss_hraesvelgr_wing_right_outer
+          custom-model-data: 1518
           role: RIGHT_WING
-          offset: [3.2, 2.3, -0.15]
-          scale: [1.55, 0.20, 0.9]
+          offset: [3.10, 3.05, -0.18]
+          scale: [3.00, 0.48, 2.00]
         - type: ITEM
           material: FEATHER
+          item-model: boss_hraesvelgr_feather
+          custom-model-data: 1519
           role: ORBIT
-          offset: [2.1, 1.6, 0.0]
-          scale: [1.55, 1.55, 1.55]
+          offset: [2.05, 2.30, 0.0]
+          scale: [1.80, 1.80, 1.80]
           glint: true
         - type: ITEM
           material: FEATHER
+          item-model: boss_hraesvelgr_feather
+          custom-model-data: 1519
           role: ORBIT
-          offset: [-1.05, 1.6, 1.82]
-          scale: [1.55, 1.55, 1.55]
+          offset: [-1.02, 2.30, 1.78]
+          scale: [1.80, 1.80, 1.80]
           glint: true
         - type: ITEM
           material: FEATHER
+          item-model: boss_hraesvelgr_feather
+          custom-model-data: 1519
           role: ORBIT
-          offset: [-1.05, 1.6, -1.82]
-          scale: [1.55, 1.55, 1.55]
+          offset: [-1.02, 2.30, -1.78]
+          scale: [1.80, 1.80, 1.80]
           glint: true
     top-rewards:
       - item: vault_key_odins_mythic

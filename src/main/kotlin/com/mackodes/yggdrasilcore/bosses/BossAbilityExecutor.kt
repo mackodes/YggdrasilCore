@@ -54,6 +54,9 @@ class BossAbilityExecutor(
 
     private fun dmg(boss: ActiveBoss, base: Double): Double = base * boss.damageMultiplier
 
+    private fun chestOrigin(boss: ActiveBoss): Location =
+        boss.entity.location.clone().add(0.0, boss.entity.height.coerceAtLeast(1.8) * 0.65, 0.0)
+
     private fun whetstoneSlam(boss: ActiveBoss, phaseTwo: Boolean) {
         val origin = boss.entity.location.clone()
         boss.setPose(RigPose.WINDUP, 24)
@@ -78,7 +81,7 @@ class BossAbilityExecutor(
     }
 
     private fun boulderToss(boss: ActiveBoss, target: Player, phaseTwo: Boolean) {
-        val start = boss.entity.location.clone().add(0.0, 2.5, 0.0)
+        val start = chestOrigin(boss)
         val count = if (phaseTwo) 3 else 2
         val targets = pickDistinctTargets(boss.entity.location, 30.0, count, target).map { it.location.clone() }
         if (targets.isEmpty()) return
@@ -110,7 +113,7 @@ class BossAbilityExecutor(
     }
 
     private fun whetstoneBarrage(boss: ActiveBoss, phaseTwo: Boolean) {
-        val start = boss.entity.location.clone().add(0.0, 2.4, 0.0)
+        val start = chestOrigin(boss)
         val targets = nearbyTargets(start, 34.0).sortedByDescending { it.location.distanceSquared(start) }.take(if (phaseTwo) 5 else 3)
         if (targets.isEmpty()) return
 
@@ -124,7 +127,7 @@ class BossAbilityExecutor(
         }
 
         scheduleBossTask(boss, 20L) {
-            val origin = boss.entity.location.clone().add(0.0, 2.4, 0.0)
+            val origin = chestOrigin(boss)
             val world = origin.world ?: return@scheduleBossTask
             boss.setPose(RigPose.STRIKE, 14)
             world.playSound(origin, Sound.ENTITY_ARROW_SHOOT, 1.5f, 0.55f)
@@ -225,7 +228,7 @@ class BossAbilityExecutor(
     }
 
     private fun cursedFlameBreath(boss: ActiveBoss, target: Player, phaseTwo: Boolean) {
-        val origin = boss.entity.location.clone().add(0.0, 1.6, 0.0)
+        val origin = chestOrigin(boss)
         val forward = target.location.toVector().subtract(origin.toVector()).setY(0.0)
         val dir = if (forward.lengthSquared() > 1e-4) forward.normalize() else origin.direction.setY(0.0).normalize()
         boss.setPose(RigPose.WINDUP, 22)
@@ -233,7 +236,7 @@ class BossAbilityExecutor(
         origin.world?.playSound(origin, Sound.ENTITY_ENDER_DRAGON_GROWL, 1.3f, 0.8f)
 
         scheduleBossTask(boss, 20L) {
-            val head = boss.entity.location.clone().add(0.0, 1.6, 0.0)
+            val head = chestOrigin(boss)
             val world = head.world ?: return@scheduleBossTask
             boss.setPose(RigPose.STRIKE, 14)
             world.playSound(head, Sound.ENTITY_BLAZE_SHOOT, 1.5f, 0.65f)
@@ -284,7 +287,7 @@ class BossAbilityExecutor(
     }
 
     private fun dragonfireVolley(boss: ActiveBoss, phaseTwo: Boolean) {
-        val start = boss.entity.location.clone().add(0.0, 2.0, 0.0)
+        val start = chestOrigin(boss)
         val spots = nearbyTargets(start, 32.0)
             .sortedByDescending { it.location.distanceSquared(start) }
             .take(if (phaseTwo) 5 else 3)
@@ -423,7 +426,7 @@ class BossAbilityExecutor(
     }
 
     private fun iceLance(boss: ActiveBoss, target: Player, phaseTwo: Boolean) {
-        val start = boss.entity.location.clone().add(0.0, 2.2, 0.0)
+        val start = chestOrigin(boss)
         val delta = target.location.clone().add(0.0, 1.0, 0.0).toVector().subtract(start.toVector())
         val dir = if (delta.lengthSquared() > 1e-4) delta.normalize() else start.direction.normalize()
         val end = start.clone().add(dir.clone().multiply(26.0))
@@ -617,7 +620,7 @@ class BossAbilityExecutor(
     }
 
     private fun razorFeathers(boss: ActiveBoss, target: Player, phaseTwo: Boolean) {
-        val start = boss.entity.location.clone().add(0.0, 1.8, 0.0)
+        val start = chestOrigin(boss)
         val delta = target.location.clone().add(0.0, 1.0, 0.0).toVector().subtract(start.toVector()).setY(0.0)
         val baseDir = if (delta.lengthSquared() > 1e-4) delta.normalize() else start.direction.setY(0.0).normalize()
         val spreadAngles = listOf(-33.0, -22.0, -11.0, 0.0, 11.0, 22.0, 33.0)
@@ -630,7 +633,7 @@ class BossAbilityExecutor(
         }
 
         scheduleBossTask(boss, 18L) {
-            val origin = boss.entity.location.clone().add(0.0, 1.8, 0.0)
+            val origin = chestOrigin(boss)
             val world = origin.world ?: return@scheduleBossTask
             boss.setPose(RigPose.STRIKE, 12)
             world.playSound(origin, Sound.ENTITY_ARROW_SHOOT, 1.5f, 0.7f)
@@ -682,7 +685,7 @@ class BossAbilityExecutor(
     }
 
     private fun stormSnipe(boss: ActiveBoss) {
-        val start = boss.entity.location.clone().add(0.0, 2.2, 0.0)
+        val start = chestOrigin(boss)
         val targets = nearbyTargets(start, 36.0)
             .sortedByDescending { it.location.distanceSquared(start) }
             .take(3)

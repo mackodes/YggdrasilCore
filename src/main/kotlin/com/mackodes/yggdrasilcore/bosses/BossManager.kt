@@ -333,21 +333,23 @@ class BossManager(
                 boss.entity.fireTicks = 0
             }
 
-            boss.rig.sync(boss.entity.location, boss.pose, boss.animTick, boss.phaseTwo)
+            boss.rig.sync(boss.entity.location, boss.pose, boss.animTick, boss.phaseTwo, boss.entity.bodyYaw)
         }
     }
 
     private fun emitAmbientAura(boss: ActiveBoss) {
         val loc = boss.entity.location
         val world = loc.world ?: return
-        val count = if (boss.phaseTwo) 8 else 5
+        val h = boss.entity.height.coerceAtLeast(1.5)
+        val w = boss.entity.width.coerceAtLeast(0.8)
+        val count = if (boss.phaseTwo) 10 else 6
         world.spawnParticle(
             boss.definition.ambientParticle,
-            loc.clone().add(0.0, 1.6, 0.0),
+            loc.clone().add(0.0, h * 0.52, 0.0),
             count,
-            0.95,
-            1.1,
-            0.95,
+            w * 0.55,
+            h * 0.35,
+            w * 0.55,
             0.02,
         )
     }

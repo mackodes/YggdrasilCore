@@ -2,6 +2,7 @@ package com.mackodes.yggdrasilcore.bosses
 
 import com.mackodes.yggdrasilcore.core.config.ConfigManager
 import com.mackodes.yggdrasilcore.core.model.RigPartRole
+import com.mackodes.yggdrasilcore.core.model.RigPartSpec
 import com.mackodes.yggdrasilcore.races.RaceRegistry
 import com.mackodes.yggdrasilcore.vaults.VaultRegistry
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -42,7 +43,7 @@ class BossConfigTest {
         val fafnir = requireNotNull(bosses.get("fafnir"))
         assertTrue(fafnir.rig.segmentedSpine)
         assertTrue(fafnir.rig.trailStartOffset > 1.0)
-        assertEquals(7, fafnir.rig.parts.size)
+        assertEquals(6, fafnir.rig.parts.size)
 
         val hraesvelgr = requireNotNull(bosses.get("hraesvelgr"))
         assertTrue(hraesvelgr.rig.parts.any { it.role == RigPartRole.LEFT_WING })
@@ -68,6 +69,12 @@ class BossConfigTest {
             assertTrue(boss.maxHealth >= 1100.0, "Boss '${boss.id}' should be buffed for multiplayer fights")
             assertTrue(boss.armor >= 8.0, "Boss '${boss.id}' should have raid armor")
             assertTrue(boss.rig.parts.isNotEmpty(), "Boss '${boss.id}' must define rig parts")
+            boss.rig.parts.forEach { part ->
+                val itemPart = part as? RigPartSpec.ItemPart
+                assertTrue(itemPart != null, "Boss '${boss.id}' rig parts must use ItemDisplay for Java+Bedrock custom models")
+                assertTrue(!itemPart?.visual?.itemModel.isNullOrBlank(), "Boss '${boss.id}' rig part missing item-model")
+                assertTrue((itemPart?.visual?.customModelData ?: 0) >= 1500, "Boss '${boss.id}' rig part missing custom-model-data >= 1500")
+            }
             assertTrue(boss.phaseOneAbilities.size >= 3, "Boss '${boss.id}' must define at least 3 Phase 1 abilities")
             assertTrue(boss.phaseTwoAbilities.size >= 6, "Boss '${boss.id}' must define at least 6 Phase 2 abilities")
             assertTrue(
