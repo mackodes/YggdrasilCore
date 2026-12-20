@@ -113,7 +113,7 @@ races:
       - "  <green>• +5%→10% speed & -20%→35% fall damage (+landing gust at Tier III)</green>"
       - "  <green>• Tier II: +10% bow/spear/trident dmg | Master: +1 heart heal on ranged/spear kills</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Valkyrie's Ascent (8s→17s / 45s CD): Wind launch, Slow Falling & +15%→25% ranged/spear dmg</green>"
+      - "  <green>• Valkyrie's Ascent: Wind launch, Slow Falling & bonus ranged/spear damage</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -1 max heart (18 HP) in close melee</red>"
     attributes:
@@ -215,7 +215,7 @@ races:
       - "  <green>• +1 max heart (22 HP) & +5%→10% melee/axe/mace damage</green>"
       - "  <green>• Tier II: +15% combat XP & kill Speed | Tier III: low-HP Resistance | Master: kill heal + CD trim</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Berserker's Fury (9s→18s / 55s CD): Strength I (Strength II burst at Master) & +2→4 Absorption hearts</green>"
+      - "  <green>• Berserker's Fury: Strength I & Absorption hearts (grows stronger with tiers)</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• +10% fire & lava burn damage</red>"
     attributes:
@@ -312,7 +312,7 @@ races:
       - "  <green>• +8%→15% rune potency & +5%→10% enchanting efficiency</green>"
       - "  <green>• Tier II: +10% XP orbs | Tier III: 5% ally ward aura | Master: cleanses debuffs</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Hymn of Renewal (9s→18s / 50s CD): Instant heal & Regen II (ally Regen I at Tier III)</green>"
+      - "  <green>• Hymn of Renewal: Instant heal & Regen II (ally Regen I at Tier III)</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -1 max heart (18 HP) when solo (>16 blocks from allies)</red>"
     attributes:
@@ -406,7 +406,7 @@ races:
       - "  <green>• +10%→15% water/boat speed & -10%→15% lightning damage</green>"
       - "  <green>• Tier II: Dolphin's Grace & +15% fish | Tier III: Water Breathing | Master: +10% wet melee/trident dmg</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Tempest Surge (9s→18s / 50s CD): Speed II, Tide-Dash & +2→3 shock dmg on hit</green>"
+      - "  <green>• Tempest Surge: Speed II, Tide-Dash & shock damage on hit</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -5% sprint speed on dry desert/badlands sand</red>"
     attributes:
@@ -504,7 +504,7 @@ races:
       - "  <green>• +10%→15% crop/sapling yield & -15%→25% forest fall damage</green>"
       - "  <green>• Tier II: Nature's Mend regen | Tier III: Ironbark -10% proj dmg | Master: stronger Mend</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• World-Tree's Embrace (10s→19s / 55s CD): +2→3 hearts heal, Resistance I & Fire Resistance</green>"
+      - "  <green>• World-Tree's Embrace: Instant heal, Resistance I & Fire Resistance</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• +10% fire & flame damage</red>"
     attributes:
@@ -599,7 +599,7 @@ races:
       - "  <green>• +8%→15% trade payout & +5%→10% ore drops</green>"
       - "  <green>• Tier II: +10% Vault luck | Tier III: +10% projectile dodge | Master: bonus gold nuggets</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Seer's Reflex (9s→18s / 50s CD): Reveals targets (28→44b), Speed II & active dodge</green>"
+      - "  <green>• Seer's Reflex: Reveals nearby targets, Speed II & active dodge</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -5% raw melee strike damage</red>"
     attributes:
