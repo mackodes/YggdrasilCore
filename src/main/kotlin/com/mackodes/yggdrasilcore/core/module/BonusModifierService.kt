@@ -10,6 +10,7 @@ enum class BonusType {
     TRADE_PAYOUT,
     ORE_FORTUNE,
     ENCHANTING_EFFICIENCY,
+    RACE_SKILL_COOLDOWN_REDUCTION,
 }
 
 fun interface BonusProvider {

@@ -1,5 +1,6 @@
 package com.mackodes.yggdrasilcore
 
+import com.mackodes.yggdrasilcore.armors.ArmorsModule
 import com.mackodes.yggdrasilcore.artifacts.ArtifactsModule
 import com.mackodes.yggdrasilcore.bosses.BossesModule
 import com.mackodes.yggdrasilcore.mobs.MobsModule
@@ -65,6 +66,10 @@ class YggdrasilCorePlugin : JavaPlugin() {
     lateinit var moduleRegistry: ModuleRegistry
         private set
     lateinit var pluginScope: CoroutineScope
+        private set
+    var racesModule: RacesModule? = null
+        private set
+    var vaultsModule: VaultsModule? = null
         private set
 
     private var autosaveTask: BukkitTask? = null
@@ -154,10 +159,13 @@ class YggdrasilCorePlugin : JavaPlugin() {
     }
 
     private fun registerFeatureModules() {
-        moduleRegistry.register(RacesModule(this))
+        val races = RacesModule(this).also { racesModule = it }
+        val vaults = VaultsModule(this).also { vaultsModule = it }
+        moduleRegistry.register(races)
         moduleRegistry.register(TalismansModule(this))
         moduleRegistry.register(ArtifactsModule(this))
-        moduleRegistry.register(VaultsModule(this))
+        moduleRegistry.register(vaults)
+        moduleRegistry.register(ArmorsModule(this))
         moduleRegistry.register(BossesModule(this))
         moduleRegistry.register(MobsModule(this))
     }

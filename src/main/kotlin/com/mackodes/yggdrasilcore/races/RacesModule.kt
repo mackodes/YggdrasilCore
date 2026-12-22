@@ -31,6 +31,8 @@ class RacesModule(
         profileCache = plugin.profileCache,
         messages = plugin.messages,
         hooks = plugin.hooks,
+        bonusService = plugin.bonusService,
+        keys = plugin.keys,
     )
 
     val selectionUi = RaceSelectionUi(
@@ -53,6 +55,7 @@ class RacesModule(
         selectionUi = selectionUi,
         messages = plugin.messages,
         hooks = plugin.hooks,
+        keys = plugin.keys,
     )
     private val command = RaceCommand(
         registry = registry,

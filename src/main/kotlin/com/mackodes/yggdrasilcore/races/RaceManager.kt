@@ -51,6 +51,19 @@ class RaceManager(
     private val stormWardUntil = ConcurrentHashMap<UUID, Long>()
     private val pendingRebirth = ConcurrentHashMap.newKeySet<UUID>()
     private val registeredRuneItemKeys = mutableListOf<String>()
+    private val tierChangeListeners = ConcurrentHashMap<String, (Player) -> Unit>()
+
+    fun registerTierChangeListener(key: String, listener: (Player) -> Unit) {
+        tierChangeListeners[key] = listener
+    }
+
+    fun unregisterTierChangeListener(key: String) {
+        tierChangeListeners.remove(key)
+    }
+
+    private fun notifyTierChanged(player: Player) {
+        tierChangeListeners.values.forEach { it(player) }
+    }
 
     fun start() {
         bonusService.registerProvider(BONUS_SOURCE) { playerId, type ->
@@ -62,6 +75,7 @@ class RaceManager(
                 BonusType.TRADE_PAYOUT -> race.utility.tradePayoutBonus
                 BonusType.ORE_FORTUNE -> race.utility.oreFortuneBonus
                 BonusType.ENCHANTING_EFFICIENCY -> race.utility.enchantingEfficiencyBonus
+                BonusType.RACE_SKILL_COOLDOWN_REDUCTION -> 0.0
             }
         }
 
@@ -257,6 +271,7 @@ class RaceManager(
         stormWardUntil.remove(player.uniqueId)
         clearAllModifiers(player)
         applyRebirthPulse(player)
+        notifyTierChanged(player)
     }
 
     fun assignRandomOfflineSafe(playerId: UUID): RaceDefinition? {
@@ -291,6 +306,7 @@ class RaceManager(
         meleeFragilityUntil.remove(player.uniqueId)
         stormWardUntil.remove(player.uniqueId)
         applyBaseModifiers(player)
+        notifyTierChanged(player)
         return definition
     }
 
@@ -304,6 +320,7 @@ class RaceManager(
         meleeFragilityUntil.remove(player.uniqueId)
         stormWardUntil.remove(player.uniqueId)
         clearAllModifiers(player)
+        notifyTierChanged(player)
     }
 
     fun setPlayerTier(player: Player, tier: Int): Int? {
@@ -315,6 +332,7 @@ class RaceManager(
         }
         profileCache.saveAsync(player.uniqueId)
         applyBaseModifiers(player)
+        notifyTierChanged(player)
         return clamped
     }
 

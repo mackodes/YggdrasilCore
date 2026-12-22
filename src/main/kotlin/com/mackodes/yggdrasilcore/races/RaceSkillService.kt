@@ -1,8 +1,11 @@
 package com.mackodes.yggdrasilcore.races
 
 import com.mackodes.yggdrasilcore.core.config.MessageService
+import com.mackodes.yggdrasilcore.core.config.PluginKeys
 import com.mackodes.yggdrasilcore.core.database.PlayerProfileCache
 import com.mackodes.yggdrasilcore.core.hooks.HookRegistry
+import com.mackodes.yggdrasilcore.core.module.BonusModifierService
+import com.mackodes.yggdrasilcore.core.module.BonusType
 import org.bukkit.Color
 import org.bukkit.FluidCollisionMode
 import org.bukkit.Location
@@ -13,8 +16,12 @@ import org.bukkit.attribute.Attribute
 import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Enemy
 import org.bukkit.entity.LivingEntity
+import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
+import org.bukkit.entity.Stray
+import org.bukkit.entity.WitherSkeleton
 import org.bukkit.inventory.ItemStack
+import org.bukkit.persistence.PersistentDataType
 import org.bukkit.plugin.Plugin
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
@@ -31,24 +38,71 @@ class RaceSkillService(
     private val profileCache: PlayerProfileCache,
     private val messages: MessageService,
     private val hooks: HookRegistry,
+    private val bonusService: BonusModifierService? = null,
+    private val keys: PluginKeys? = null,
 ) {
     private data class DecoyEntry(
         val stand: ArmorStand,
+        val ownerId: UUID,
+        val explosionDamage: Double,
+        val explosionRadius: Double,
         val expiresAtMs: Long,
+        var detonated: Boolean = false,
     )
 
     private data class ActiveSkillAura(
         val type: RaceActiveSkillType,
-        val expiresAtMs: Long,
+        var expiresAtMs: Long,
         val dust: Particle.DustOptions,
         val accent: Particle?,
         var angle: Double = 0.0,
+        var extendedTicks: Int = 0,
+    )
+
+    data class JudgmentMark(
+        val casterId: UUID,
+        val bonusFraction: Double,
+        val suppressCrits: Boolean,
+        val expiresAtMs: Long,
+    )
+
+    data class SeerMark(
+        val casterId: UUID,
+        val bonusFraction: Double,
+        val expiresAtMs: Long,
+    )
+
+    data class AmbushState(
+        val multiplier: Double,
+        val armorPierce: Double,
+        val expiresAtMs: Long,
+    )
+
+    private data class AllyShield(
+        val reduction: Double,
+        val expiresAtMs: Long,
     )
 
     private val activeDecoys = ConcurrentHashMap<UUID, DecoyEntry>()
+    private val decoysByStandId = ConcurrentHashMap<UUID, DecoyEntry>()
     private val activeAuras = ConcurrentHashMap<UUID, ActiveSkillAura>()
     private val firstSkillHitArmed = ConcurrentHashMap<UUID, RaceActiveSkillType>()
+    private val judgmentMarks = ConcurrentHashMap<UUID, JudgmentMark>()
+    private val seerMarks = ConcurrentHashMap<UUID, SeerMark>()
+    private val ambushArmed = ConcurrentHashMap<UUID, AmbushState>()
+    private val allyShields = ConcurrentHashMap<UUID, AllyShield>()
+    private val activeThralls = ConcurrentHashMap<UUID, MutableList<LivingEntity>>()
+    private val chainGuard = ConcurrentHashMap.newKeySet<UUID>()
+    private val skillCastListeners = ConcurrentHashMap<String, (Player) -> Unit>()
     private var auraTask: BukkitTask? = null
+
+    fun registerSkillCastListener(key: String, listener: (Player) -> Unit) {
+        skillCastListeners[key] = listener
+    }
+
+    fun unregisterSkillCastListener(key: String) {
+        skillCastListeners.remove(key)
+    }
 
     fun start() {
         stop()
@@ -99,6 +153,115 @@ class RaceSkillService(
     fun clearAura(playerId: UUID) {
         activeAuras.remove(playerId)
         firstSkillHitArmed.remove(playerId)
+        ambushArmed.remove(playerId)
+        allyShields.remove(playerId)
+        judgmentMarks.entries.removeIf { it.value.casterId == playerId }
+        seerMarks.entries.removeIf { it.value.casterId == playerId }
+        removeThrallsFor(playerId)
+    }
+
+    fun getJudgmentMark(entityId: UUID): JudgmentMark? {
+        val mark = judgmentMarks[entityId] ?: return null
+        if (mark.expiresAtMs <= System.currentTimeMillis()) {
+            judgmentMarks.remove(entityId, mark)
+            return null
+        }
+        return mark
+    }
+
+    fun getSeerMark(entityId: UUID, attackerId: UUID): SeerMark? {
+        val mark = seerMarks[entityId] ?: return null
+        if (mark.expiresAtMs <= System.currentTimeMillis()) {
+            seerMarks.remove(entityId, mark)
+            return null
+        }
+        return if (mark.casterId == attackerId) mark else null
+    }
+
+    fun consumeAmbush(playerId: UUID): AmbushState? {
+        val state = ambushArmed.remove(playerId) ?: return null
+        if (state.expiresAtMs <= System.currentTimeMillis()) return null
+        return state
+    }
+
+    fun getAllyShieldReduction(playerId: UUID): Double {
+        val shield = allyShields[playerId] ?: return 0.0
+        if (shield.expiresAtMs <= System.currentTimeMillis()) {
+            allyShields.remove(playerId, shield)
+            return 0.0
+        }
+        return shield.reduction
+    }
+
+    fun detonateDecoyByStandId(standId: UUID): Boolean {
+        val entry = decoysByStandId.remove(standId) ?: return false
+        activeDecoys.remove(entry.ownerId, entry)
+        detonateDecoy(entry)
+        return true
+    }
+
+    fun triggerChainLightning(
+        caster: Player,
+        initialTarget: LivingEntity,
+        baseDamage: Double,
+        skill: RaceActiveSkillConfig,
+    ) {
+        if (skill.chainTargets <= 0 || skill.chainDamageRatio <= 0.0) return
+        if (!chainGuard.add(caster.uniqueId)) return
+        try {
+            val chainDamage = (baseDamage * skill.chainDamageRatio).coerceAtLeast(1.0)
+            val targets = initialTarget.getNearbyEntities(skill.chainRange, skill.chainRange * 0.75, skill.chainRange)
+                .filterIsInstance<LivingEntity>()
+                .filter {
+                    it.uniqueId != caster.uniqueId &&
+                        it.uniqueId != initialTarget.uniqueId &&
+                        !it.isDead &&
+                        !isOwnedThrall(it, caster.uniqueId)
+                }
+                .take(skill.chainTargets)
+            targets.forEach { target ->
+                target.damage(chainDamage, caster)
+                target.world.strikeLightningEffect(target.location)
+                target.world.spawnParticle(
+                    Particle.ELECTRIC_SPARK,
+                    target.location.add(0.0, 1.0, 0.0),
+                    6,
+                    0.25,
+                    0.35,
+                    0.25,
+                    0.04,
+                )
+            }
+        } finally {
+            chainGuard.remove(caster.uniqueId)
+        }
+    }
+
+    fun extendFuryOnKill(player: Player, skill: RaceActiveSkillConfig) {
+        if (skill.killExtendTicks <= 0 || skill.maxExtendTicks <= 0) return
+        val aura = activeAuras[player.uniqueId] ?: return
+        val now = System.currentTimeMillis()
+        if (aura.type != RaceActiveSkillType.BERSERKER_FURY || aura.expiresAtMs <= now) return
+        val remainingExtend = (skill.maxExtendTicks - aura.extendedTicks).coerceAtLeast(0)
+        val grantTicks = skill.killExtendTicks.coerceAtMost(remainingExtend)
+        if (grantTicks <= 0) return
+
+        aura.extendedTicks += grantTicks
+        aura.expiresAtMs += grantTicks * 50L
+        val newDurationTicks = ((aura.expiresAtMs - now) / 50L).toInt().coerceAtLeast(20)
+        player.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, newDurationTicks, 0, true, false, true))
+        player.world.spawnParticle(Particle.FLAME, player.location.add(0.0, 1.1, 0.0), 8, 0.3, 0.35, 0.3, 0.03)
+    }
+
+    private fun isOwnedThrall(entity: LivingEntity, ownerId: UUID): Boolean {
+        val summonKey = keys?.raceSummonOwner ?: return false
+        return entity.persistentDataContainer.get(summonKey, PersistentDataType.STRING) == ownerId.toString()
+    }
+
+    private fun removeThrallsFor(ownerId: UUID) {
+        activeThralls.remove(ownerId)?.forEach { thrall ->
+            if (thrall.isValid) thrall.remove()
+        }
     }
 
     fun remainingCooldownSeconds(playerId: UUID, race: RaceDefinition): Long {
@@ -154,10 +317,16 @@ class RaceSkillService(
         }
 
         registerAura(player, skill)
+        skillCastListeners.values.forEach { it(player) }
 
         if (skill.cooldownSeconds > 0L) {
+            val cdReduction = bonusService
+                ?.totalAdditive(player.uniqueId, BonusType.RACE_SKILL_COOLDOWN_REDUCTION)
+                ?.coerceIn(0.0, 0.50)
+                ?: 0.0
+            val effectiveCooldownMs = (skill.cooldownSeconds * 1000.0 * (1.0 - cdReduction)).toLong().coerceAtLeast(1000L)
             profileCache.update(player.uniqueId) {
-                it.setCooldownExpiry(cooldownKey, now + (skill.cooldownSeconds * 1000L))
+                it.setCooldownExpiry(cooldownKey, now + effectiveCooldownMs)
             }
         }
 
@@ -185,7 +354,8 @@ class RaceSkillService(
         val now = System.currentTimeMillis()
         activeDecoys.entries.removeIf { (_, entry) ->
             if (entry.expiresAtMs <= now || !entry.stand.isValid) {
-                if (entry.stand.isValid) entry.stand.remove()
+                decoysByStandId.remove(entry.stand.uniqueId, entry)
+                detonateDecoy(entry)
                 true
             } else {
                 false
@@ -198,8 +368,18 @@ class RaceSkillService(
             if (entry.stand.isValid) entry.stand.remove()
         }
         activeDecoys.clear()
+        decoysByStandId.clear()
+        activeThralls.values.forEach { list ->
+            list.forEach { thrall -> if (thrall.isValid) thrall.remove() }
+        }
+        activeThralls.clear()
         activeAuras.clear()
         firstSkillHitArmed.clear()
+        judgmentMarks.clear()
+        seerMarks.clear()
+        ambushArmed.clear()
+        allyShields.clear()
+        chainGuard.clear()
     }
 
     private fun tickAuras() {
@@ -285,7 +465,7 @@ class RaceSkillService(
                     target.velocity = target.velocity.add(horizontal.setY(0.28))
                 }
         }
-        if (tier >= RaceTier.MASTER) {
+        if (skill.slamBonusDamage > 0.0 || tier >= RaceTier.MASTER) {
             armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)
         }
 
@@ -328,14 +508,30 @@ class RaceSkillService(
             caster.removePotionEffect(PotionEffectType.WITHER)
         }
         caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 1, true, false, true))
+        val buffTicks = skill.allyDamageReductionTicks.coerceAtLeast(duration)
+        caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, buffTicks, 0, true, false, true))
+        caster.addPotionEffect(PotionEffect(PotionEffectType.HASTE, buffTicks, 0, true, false, true))
 
-        if (tier >= RaceTier.TIER_III) {
-            caster.getNearbyEntities(10.0, 6.0, 10.0)
-                .filterIsInstance<Player>()
-                .forEach { ally ->
+        val shieldExpiry = System.currentTimeMillis() + (skill.allyDamageReductionTicks * 50L)
+        if (skill.allyDamageReduction > 0.0 && skill.allyDamageReductionTicks > 0) {
+            allyShields[caster.uniqueId] = AllyShield(skill.allyDamageReduction, shieldExpiry)
+        }
+
+        val allyRadius = skill.allyBuffRadius
+        caster.getNearbyEntities(allyRadius, allyRadius * 0.6, allyRadius)
+            .filterIsInstance<Player>()
+            .forEach { ally ->
+                if (tier >= RaceTier.TIER_III) {
                     ally.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, 80, 0, true, false, true))
                 }
-        }
+                if (skill.allyDamageReductionTicks > 0) {
+                    ally.addPotionEffect(PotionEffect(PotionEffectType.SPEED, skill.allyDamageReductionTicks, 0, true, false, true))
+                    ally.addPotionEffect(PotionEffect(PotionEffectType.HASTE, skill.allyDamageReductionTicks, 0, true, false, true))
+                    if (skill.allyDamageReduction > 0.0) {
+                        allyShields[ally.uniqueId] = AllyShield(skill.allyDamageReduction, shieldExpiry)
+                    }
+                }
+            }
 
         caster.world.spawnParticle(Particle.NOTE, caster.location.add(0.0, 1.4, 0.0), 10, 0.8, 0.4, 0.8, 1.0)
         caster.world.playSound(caster.location, Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.25f)
@@ -343,13 +539,27 @@ class RaceSkillService(
 
     private fun executeTempestSurge(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
+        caster.removePotionEffect(PotionEffectType.SLOWNESS)
         caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 1, true, false, true))
 
-        if (tier >= RaceTier.TIER_II) {
-            val scale = if (caster.isInWater || caster.world.hasStorm()) 0.95 else 0.65
-            val dash = caster.location.direction.normalize().multiply(scale).setY(0.18)
-            caster.velocity = dash
+        val dashBase = skill.dashVelocity
+        if (dashBase > 0.0) {
+            val scale = if (caster.isInWater || caster.world.hasStorm()) dashBase * 1.4 else dashBase
+            val dir = caster.location.direction.normalize()
+            caster.velocity = dir.multiply(scale).setY(0.18)
+            caster.getNearbyEntities(3.5, 2.5, 3.5)
+                .filterIsInstance<LivingEntity>()
+                .filter { it.uniqueId != caster.uniqueId && !it.isDead }
+                .take(6)
+                .forEach { target ->
+                    val push = target.location.toVector().subtract(caster.location.toVector()).setY(0.0)
+                    val horizontal = if (push.lengthSquared() > 1e-4) push.normalize().multiply(0.55) else dir.clone().multiply(0.5)
+                    target.velocity = target.velocity.add(horizontal.setY(0.22))
+                }
             caster.world.spawnParticle(Particle.SPLASH, caster.location.add(0.0, 0.6, 0.0), 12, 0.4, 0.3, 0.4, 0.05)
+        }
+        if (skill.firstHitSlowTicks > 0) {
+            armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.TEMPEST_SURGE)
         }
 
         caster.world.spawnParticle(Particle.ELECTRIC_SPARK, caster.location.add(0.0, 1.0, 0.0), 16, 0.6, 0.6, 0.6, 0.05)
@@ -370,13 +580,24 @@ class RaceSkillService(
             caster.fireTicks = 0
             caster.removePotionEffect(PotionEffectType.POISON)
             caster.removePotionEffect(PotionEffectType.WITHER)
+            val allyRadius = skill.allyBuffRadius
+            caster.getNearbyEntities(allyRadius, allyRadius * 0.6, allyRadius)
+                .filterIsInstance<Player>()
+                .forEach { ally ->
+                    ally.fireTicks = 0
+                    ally.removePotionEffect(PotionEffectType.POISON)
+                    ally.removePotionEffect(PotionEffectType.WITHER)
+                }
         }
-        if (tier >= RaceTier.TIER_III) {
-            caster.getNearbyEntities(4.0, 3.0, 4.0)
+        if (skill.rootTicks > 0) {
+            val r = skill.rootRadius
+            caster.getNearbyEntities(r, r * 0.6, r)
                 .filterIsInstance<LivingEntity>()
-                .filter { it.uniqueId != caster.uniqueId }
+                .filter { it.uniqueId != caster.uniqueId && !it.isDead }
                 .forEach { target ->
-                    target.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 50, 0, true, true, true))
+                    target.addPotionEffect(
+                        PotionEffect(PotionEffectType.SLOWNESS, skill.rootTicks, skill.rootAmplifier, true, true, true),
+                    )
                 }
         }
         caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
@@ -397,18 +618,24 @@ class RaceSkillService(
         if (tier >= RaceTier.TIER_II) {
             caster.addPotionEffect(PotionEffect(PotionEffectType.NIGHT_VISION, duration + 100, 0, true, false, true))
         }
-        if (tier >= RaceTier.MASTER) {
-            val dash = caster.location.direction.normalize().multiply(0.72).setY(0.22)
+        if (skill.dashVelocity > 0.0) {
+            val dash = caster.location.direction.normalize().multiply(skill.dashVelocity).setY(0.22)
             caster.velocity = dash
             caster.world.spawnParticle(Particle.END_ROD, caster.location.add(0.0, 1.0, 0.0), 10, 0.35, 0.35, 0.35, 0.03)
+        }
+        if (tier >= RaceTier.MASTER) {
             armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.SEER_REFLEX)
         }
 
+        val markExpiry = System.currentTimeMillis() + (duration * 50L)
         caster.getNearbyEntities(skill.radius, skill.radius, skill.radius)
             .filterIsInstance<LivingEntity>()
             .filter { it.uniqueId != caster.uniqueId }
             .forEach { target ->
                 target.addPotionEffect(PotionEffect(PotionEffectType.GLOWING, duration, 0, true, false, false))
+                if (skill.markDamageBonus > 0.0) {
+                    seerMarks[target.uniqueId] = SeerMark(caster.uniqueId, skill.markDamageBonus, markExpiry)
+                }
                 if (isBedrock) {
                     spawnBeaconMarker(caster, target.location, Color.fromRGB(250, 204, 21))
                 } else {
@@ -428,6 +655,7 @@ class RaceSkillService(
         caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 2, true, false, true))
 
+        val markExpiry = System.currentTimeMillis() + (duration * 50L)
         var decreed = 0
         caster.getNearbyEntities(skill.radius, skill.radius, skill.radius)
             .filterIsInstance<LivingEntity>()
@@ -438,6 +666,14 @@ class RaceSkillService(
                     decreed++
                     target.addPotionEffect(PotionEffect(PotionEffectType.WEAKNESS, 120, 0, true, true, true))
                     target.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 120, 0, true, true, true))
+                    if (skill.markDamageBonus > 0.0 || skill.markSuppressCrits) {
+                        judgmentMarks[target.uniqueId] = JudgmentMark(
+                            casterId = caster.uniqueId,
+                            bonusFraction = skill.markDamageBonus,
+                            suppressCrits = skill.markSuppressCrits,
+                            expiresAtMs = markExpiry,
+                        )
+                    }
                     for (step in 0 until 4) {
                         caster.world.spawnParticle(
                             Particle.END_ROD,
@@ -482,10 +718,12 @@ class RaceSkillService(
             .filter { it.uniqueId != caster.uniqueId && !it.isDead }
             .take(8)
             .forEach { target ->
-                target.damage(6.0, caster)
+                if (skill.bonusDamage > 0.0) {
+                    target.damage(skill.bonusDamage, caster)
+                }
                 val push = target.location.toVector().subtract(origin).setY(0.0)
                 val horizontal = if (push.lengthSquared() > 1e-4) push.normalize().multiply(0.55) else base.direction.setY(0.0).multiply(0.4)
-                target.velocity = target.velocity.add(horizontal.setY(0.25))
+                target.velocity = target.velocity.add(horizontal.setY(0.55))
             }
 
         world.spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0.0, 1.0, 0.0), 24, 0.8, 0.7, 0.8, 0.08)
@@ -494,9 +732,17 @@ class RaceSkillService(
 
     private fun executeTricksterDecoy(caster: Player, skill: RaceActiveSkillConfig) {
         val origin = caster.location.clone()
-        spawnDecoy(caster, origin, skill.durationTicks)
+        spawnDecoy(caster, origin, skill)
 
-        caster.getNearbyEntities(5.0, 4.0, 5.0)
+        if (skill.ambushMultiplier > 1.0 || skill.ambushArmorPierce > 0.0) {
+            ambushArmed[caster.uniqueId] = AmbushState(
+                multiplier = skill.ambushMultiplier,
+                armorPierce = skill.ambushArmorPierce,
+                expiresAtMs = System.currentTimeMillis() + (skill.durationTicks * 50L),
+            )
+        }
+
+        caster.getNearbyEntities(skill.decoyExplosionRadius, 4.0, skill.decoyExplosionRadius)
             .filterIsInstance<LivingEntity>()
             .filter { it.uniqueId != caster.uniqueId }
             .take(8)
@@ -510,11 +756,11 @@ class RaceSkillService(
 
         val dir = caster.location.direction.normalize()
         val eye = caster.eyeLocation
-        val ray = caster.world.rayTraceBlocks(eye, dir, 8.0, FluidCollisionMode.NEVER, true)
+        val ray = caster.world.rayTraceBlocks(eye, dir, skill.radius, FluidCollisionMode.NEVER, true)
         val blinkDist = if (ray != null) {
             (ray.hitPosition.distance(eye.toVector()) - 0.8).coerceAtLeast(0.0)
         } else {
-            7.5
+            (skill.radius - 0.5).coerceAtLeast(1.0)
         }
         val targetLoc = origin.clone().add(dir.clone().multiply(blinkDist))
         targetLoc.yaw = origin.yaw
@@ -544,20 +790,37 @@ class RaceSkillService(
         caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 3, true, false, true))
 
-        var drainedCount = 0
+        var totalDrained = 0.0
         caster.getNearbyEntities(skill.radius, skill.radius, skill.radius)
             .filterIsInstance<LivingEntity>()
-            .filter { it.uniqueId != caster.uniqueId && !it.isDead }
-            .take(8)
+            .filter { it.uniqueId != caster.uniqueId && !it.isDead && !isOwnedThrall(it, caster.uniqueId) }
+            .take(10)
             .forEach { target ->
                 target.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 100, 1, true, true, true))
                 target.addPotionEffect(PotionEffect(PotionEffectType.WITHER, 80, 1, true, true, true))
                 target.freezeTicks = maxOf(target.freezeTicks, 160)
-                target.damage(4.0, caster)
-                drainedCount++
+                val drainDamage = if (skill.hpDrainPercent > 0.0) {
+                    (target.health * skill.hpDrainPercent).coerceAtLeast(4.0)
+                } else {
+                    4.0
+                }
+                target.damage(drainDamage, caster)
+                totalDrained += drainDamage
             }
-        if (drainedCount > 0 && !caster.isDead) {
-            caster.health = (caster.health + (drainedCount * 2.0)).coerceAtMost(maxHp)
+        if (totalDrained > 0.0 && !caster.isDead) {
+            val newHp = caster.health + totalDrained
+            if (newHp > maxHp) {
+                val overflow = newHp - maxHp
+                caster.health = maxHp
+                val absAmp = ((overflow / 4.0).toInt()).coerceIn(0, 4)
+                caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, maxOf(3, absAmp), true, false, true))
+            } else {
+                caster.health = newHp
+            }
+        }
+
+        if (skill.summonCount > 0) {
+            spawnHelheimThralls(caster, skill.summonCount, skill.summonDurationTicks)
         }
 
         val base = caster.location
@@ -572,6 +835,56 @@ class RaceSkillService(
         world.playSound(base, Sound.ENTITY_PLAYER_HURT_FREEZE, 1.0f, 0.7f)
     }
 
+    private fun spawnHelheimThralls(caster: Player, count: Int, durationTicks: Int) {
+        removeThrallsFor(caster.uniqueId)
+        val summonKey = keys?.raceSummonOwner ?: return
+        val spawned = mutableListOf<LivingEntity>()
+        val base = caster.location
+        val world = caster.world
+        val initialTarget = caster.getNearbyEntities(16.0, 8.0, 16.0)
+            .filterIsInstance<LivingEntity>()
+            .firstOrNull { it.uniqueId != caster.uniqueId && it is Enemy && !it.isDead }
+
+        for (i in 0 until count) {
+            val theta = i * (Math.PI * 2.0 / count)
+            val loc = base.clone().add(cos(theta) * 2.0, 0.0, sin(theta) * 2.0)
+            val mob: Mob = if (i % 2 == 0) {
+                world.spawn(loc, WitherSkeleton::class.java) { m ->
+                    m.isPersistent = false
+                    m.persistentDataContainer.set(summonKey, PersistentDataType.STRING, caster.uniqueId.toString())
+                    m.addPotionEffect(PotionEffect(PotionEffectType.SPEED, durationTicks, 0, true, false, false))
+                    m.addPotionEffect(PotionEffect(PotionEffectType.FIRE_RESISTANCE, durationTicks, 0, true, false, false))
+                    m.customName(messages.parse("<aqua>Helheim Thrall</aqua>"))
+                    m.isCustomNameVisible = true
+                }
+            } else {
+                world.spawn(loc, Stray::class.java) { m ->
+                    m.isPersistent = false
+                    m.persistentDataContainer.set(summonKey, PersistentDataType.STRING, caster.uniqueId.toString())
+                    m.addPotionEffect(PotionEffect(PotionEffectType.SPEED, durationTicks, 0, true, false, false))
+                    m.addPotionEffect(PotionEffect(PotionEffectType.FIRE_RESISTANCE, durationTicks, 0, true, false, false))
+                    m.customName(messages.parse("<aqua>Frost Thrall</aqua>"))
+                    m.isCustomNameVisible = true
+                }
+            }
+            initialTarget?.let { mob.target = it }
+            spawned += mob
+        }
+
+        activeThralls[caster.uniqueId] = spawned
+        plugin.server.scheduler.runTaskLater(
+            plugin,
+            Runnable {
+                val current = activeThralls[caster.uniqueId]
+                if (current === spawned) {
+                    activeThralls.remove(caster.uniqueId)
+                    spawned.forEach { if (it.isValid) it.remove() }
+                }
+            },
+            durationTicks.toLong(),
+        )
+    }
+
     private fun executeBifrostVigilance(caster: Player, skill: RaceActiveSkillConfig) {
         val isBedrock = hooks.bedrock.isBedrockPlayer(caster)
         val duration = skill.durationTicks
@@ -581,6 +894,14 @@ class RaceSkillService(
         caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 1, true, false, true))
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, 3, true, false, true))
+
+        val allyRadius = skill.allyBuffRadius
+        caster.getNearbyEntities(allyRadius, allyRadius * 0.6, allyRadius)
+            .filterIsInstance<Player>()
+            .forEach { ally ->
+                ally.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
+                ally.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 1, true, false, true))
+            }
 
         val base = caster.location
         val world = caster.world
@@ -617,7 +938,7 @@ class RaceSkillService(
     fun triggerUndyingBurst(player: Player, race: RaceDefinition) {
         when (race.skill.type) {
             RaceActiveSkillType.TRICKSTER_DECOY -> {
-                spawnDecoy(player, player.location.clone(), 120)
+                spawnDecoy(player, player.location.clone(), race.skill.copy(durationTicks = 120))
                 player.addPotionEffect(PotionEffect(PotionEffectType.INVISIBILITY, 100, 0, true, false, true))
                 player.addPotionEffect(PotionEffect(PotionEffectType.SPEED, 100, 2, true, false, true))
                 player.world.spawnParticle(Particle.LARGE_SMOKE, player.location.add(0.0, 1.0, 0.0), 20, 0.6, 0.6, 0.6, 0.05)
@@ -659,14 +980,46 @@ class RaceSkillService(
         }
     }
 
-    private fun spawnDecoy(caster: Player, location: Location, durationTicks: Int) {
+    private fun detonateDecoy(entry: DecoyEntry) {
+        if (entry.detonated) return
+        entry.detonated = true
+        val loc = entry.stand.location.clone()
+        val world = loc.world
+        if (entry.stand.isValid) {
+            entry.stand.remove()
+        }
+        if (world == null || entry.explosionDamage <= 0.0) return
+
+        val owner = plugin.server.getPlayer(entry.ownerId)
+        val r = entry.explosionRadius
+        world.getNearbyEntities(loc, r, r * 0.75, r)
+            .filterIsInstance<LivingEntity>()
+            .filter { it.uniqueId != entry.ownerId && !it.isDead }
+            .take(10)
+            .forEach { target ->
+                if (owner != null) {
+                    target.damage(entry.explosionDamage, owner)
+                } else {
+                    target.damage(entry.explosionDamage)
+                }
+                target.addPotionEffect(PotionEffect(PotionEffectType.BLINDNESS, 60, 0, true, true, true))
+                target.addPotionEffect(PotionEffect(PotionEffectType.WITHER, 80, 1, true, true, true))
+            }
+        world.spawnParticle(Particle.EXPLOSION, loc.clone().add(0.0, 1.0, 0.0), 2, 0.4, 0.4, 0.4, 0.0)
+        world.spawnParticle(Particle.LARGE_SMOKE, loc.clone().add(0.0, 1.0, 0.0), 20, 0.8, 0.6, 0.8, 0.05)
+        world.spawnParticle(Particle.PORTAL, loc.clone().add(0.0, 1.0, 0.0), 18, 0.6, 0.6, 0.6, 0.25)
+        world.playSound(loc, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 1.35f)
+    }
+
+    private fun spawnDecoy(caster: Player, location: Location, skill: RaceActiveSkillConfig) {
         activeDecoys.remove(caster.uniqueId)?.let { old ->
+            decoysByStandId.remove(old.stand.uniqueId, old)
             if (old.stand.isValid) old.stand.remove()
         }
 
         val stand = location.world?.spawn(location, ArmorStand::class.java) { decoy ->
             decoy.isPersistent = false
-            decoy.isInvulnerable = true
+            decoy.isInvulnerable = false
             decoy.setGravity(false)
             decoy.setBasePlate(false)
             decoy.setArms(true)
@@ -681,19 +1034,28 @@ class RaceSkillService(
             decoy.equipment.setItemInMainHand(caster.inventory.itemInMainHand.clone())
         } ?: return
 
-        val expiresAt = System.currentTimeMillis() + (durationTicks * 50L)
-        activeDecoys[caster.uniqueId] = DecoyEntry(stand, expiresAt)
+        val expiresAt = System.currentTimeMillis() + (skill.durationTicks * 50L)
+        val entry = DecoyEntry(
+            stand = stand,
+            ownerId = caster.uniqueId,
+            explosionDamage = skill.decoyExplosionDamage,
+            explosionRadius = skill.decoyExplosionRadius,
+            expiresAtMs = expiresAt,
+        )
+        activeDecoys[caster.uniqueId] = entry
+        decoysByStandId[stand.uniqueId] = entry
 
         plugin.server.scheduler.runTaskLater(
             plugin,
             Runnable {
                 val current = activeDecoys[caster.uniqueId]
-                if (current != null && current.stand === stand) {
+                if (current === entry) {
                     activeDecoys.remove(caster.uniqueId)
-                    if (stand.isValid) stand.remove()
+                    decoysByStandId.remove(stand.uniqueId, entry)
+                    detonateDecoy(entry)
                 }
             },
-            durationTicks.toLong(),
+            skill.durationTicks.toLong(),
         )
     }
 
