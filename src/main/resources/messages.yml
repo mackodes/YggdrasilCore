@@ -136,3 +136,12 @@ mobs:
   range-increased-subtitle: "<gray>Hostiles across the realms now awaken at <gold>Lv.<min> – Lv.<max></gold></gray>"
   scaling-toggled: "<green>Hostile mob level scaling is now <white><state></white>.</green>"
   cleared: "<yellow>Banished <white><count></white> active Levelled Norse Elite(s).</yellow>"
+
+armors:
+  list-header: "<gold><bold>=== Norse Armors ===</bold></gold>"
+  list-entry: "<yellow><id></yellow> <gray>—</gray> <white><armor></white> <dark_gray>(<set>)</dark_gray>"
+  not-found: "<red>Unknown armor ID:</red> <white><id></white>"
+  given: "<green>Granted <white><amount>x <armor></white> to <white><player></white>.</green>"
+  master-required: "<red>You must reach <gold><bold>Master</bold></gold> Bloodline Tier to wear <white><armor></white>.</red>"
+  unequipped-tier-lost: "<yellow>Your <gold><armor></gold> was unequipped because you are no longer Master Tier.</yellow>"
+  emergency-pulse: "<gold><bold>Allfather's Aegis!</bold></gold> <yellow>Odin's ward shields you from defeat.</yellow>"

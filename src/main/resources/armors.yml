@@ -1,0 +1,231 @@
+settings:
+  smithing-enabled: true
+  preserve-enchantments-on-upgrade: true
+
+sets:
+  runic:
+    display-name: "<gray><bold>Runic Battlegear</bold></gray>"
+    subtitle: "<white>Silver Viking Plate</white>"
+    requires-master-tier: false
+    two-piece-projectile-explosion-reduction: 0.08
+    two-piece-magic-reduction: 0.0
+    four-piece-skill-cooldown-reduction: 0.10
+    four-piece-cast-absorption-ticks: 60
+    four-piece-cast-absorption-amplifier: 0
+    four-piece-cast-resistance-ticks: 0
+    four-piece-cast-resistance-amplifier: 0
+    emergency-pulse-hp-threshold: 0.0
+    emergency-pulse-cooldown-seconds: 0
+    emergency-pulse-duration-ticks: 0
+
+  odin:
+    display-name: "<gold><bold>Odin's Golden Armor</bold></gold>"
+    subtitle: "<yellow>Allfather's Aegis · Master Tier</yellow>"
+    requires-master-tier: true
+    two-piece-projectile-explosion-reduction: 0.12
+    two-piece-magic-reduction: 0.12
+    four-piece-skill-cooldown-reduction: 0.15
+    four-piece-cast-absorption-ticks: 60
+    four-piece-cast-absorption-amplifier: 1
+    four-piece-cast-resistance-ticks: 60
+    four-piece-cast-resistance-amplifier: 0
+    emergency-pulse-hp-threshold: 0.30
+    emergency-pulse-cooldown-seconds: 60
+    emergency-pulse-duration-ticks: 60
+
+armors:
+  runic_helmet:
+    set: runic
+    slot: HEAD
+    material: NETHERITE_HELMET
+    display-name: "<white><bold>Runic Viking Helm</bold></white>"
+    item-model: armor_runic_helmet
+    equipment-asset: runic
+    custom-model-data: 1601
+    unbreakable: false
+    glint: false
+    requires-master-tier: false
+    smithing-template-rune: "jarl_key_rune"
+    smithing-from: "vanilla:NETHERITE_HELMET"
+    smithing-addition-material: "IRON_BLOCK"
+    attributes:
+      armor: 3.5
+      armor-toughness: 4.0
+      knockback-resistance: 0.125
+      max-health: 0.5
+    lore:
+      - "<gray>Forged from silvered iron and bound with a Jarl's seal.</gray>"
+      - "<aqua>Set (2pc):</aqua> <green>-8% projectile & explosion damage.</green>"
+      - "<aqua>Set (4pc):</aqua> <green>-10% Race Skill CD & Absorption I (3s) on cast.</green>"
+
+  runic_chestplate:
+    set: runic
+    slot: CHEST
+    material: NETHERITE_CHESTPLATE
+    display-name: "<white><bold>Runic Viking Hauberk</bold></white>"
+    item-model: armor_runic_chestplate
+    equipment-asset: runic
+    custom-model-data: 1602
+    unbreakable: false
+    glint: false
+    requires-master-tier: false
+    smithing-template-rune: "jarl_key_rune"
+    smithing-from: "vanilla:NETHERITE_CHESTPLATE"
+    smithing-addition-material: "IRON_BLOCK"
+    attributes:
+      armor: 8.5
+      armor-toughness: 4.0
+      knockback-resistance: 0.125
+      max-health: 0.5
+    lore:
+      - "<gray>Layered silver plate etched with protective Elder Futhark.</gray>"
+      - "<aqua>Set (2pc):</aqua> <green>-8% projectile & explosion damage.</green>"
+      - "<aqua>Set (4pc):</aqua> <green>-10% Race Skill CD & Absorption I (3s) on cast.</green>"
+
+  runic_leggings:
+    set: runic
+    slot: LEGS
+    material: NETHERITE_LEGGINGS
+    display-name: "<white><bold>Runic Viking Greaves</bold></white>"
+    item-model: armor_runic_leggings
+    equipment-asset: runic
+    custom-model-data: 1603
+    unbreakable: false
+    glint: false
+    requires-master-tier: false
+    smithing-template-rune: "jarl_key_rune"
+    smithing-from: "vanilla:NETHERITE_LEGGINGS"
+    smithing-addition-material: "IRON_BLOCK"
+    attributes:
+      armor: 6.5
+      armor-toughness: 4.0
+      knockback-resistance: 0.125
+      max-health: 0.5
+    lore:
+      - "<gray>Reinforced steel mail built to weather Midgard's storms.</gray>"
+      - "<aqua>Set (2pc):</aqua> <green>-8% projectile & explosion damage.</green>"
+      - "<aqua>Set (4pc):</aqua> <green>-10% Race Skill CD & Absorption I (3s) on cast.</green>"
+
+  runic_boots:
+    set: runic
+    slot: FEET
+    material: NETHERITE_BOOTS
+    display-name: "<white><bold>Runic Viking Boots</bold></white>"
+    item-model: armor_runic_boots
+    equipment-asset: runic
+    custom-model-data: 1604
+    unbreakable: false
+    glint: false
+    requires-master-tier: false
+    smithing-template-rune: "jarl_key_rune"
+    smithing-from: "vanilla:NETHERITE_BOOTS"
+    smithing-addition-material: "IRON_BLOCK"
+    attributes:
+      armor: 3.5
+      armor-toughness: 4.0
+      knockback-resistance: 0.125
+      max-health: 0.5
+    lore:
+      - "<gray>Iron-shod treads hammered in the halls of the Jarls.</gray>"
+      - "<aqua>Set (2pc):</aqua> <green>-8% projectile & explosion damage.</green>"
+      - "<aqua>Set (4pc):</aqua> <green>-10% Race Skill CD & Absorption I (3s) on cast.</green>"
+
+  odin_helmet:
+    set: odin
+    slot: HEAD
+    material: NETHERITE_HELMET
+    display-name: "<gold><bold>Odin's Golden Crown-Helm</bold></gold>"
+    item-model: armor_odin_helmet
+    equipment-asset: ""
+    custom-model-data: 1605
+    unbreakable: true
+    glint: false
+    requires-master-tier: true
+    smithing-template-rune: "odin_key_rune"
+    smithing-from: "armor:runic_helmet"
+    smithing-addition-material: "GOLD_BLOCK"
+    attributes:
+      armor: 4.0
+      armor-toughness: 5.0
+      knockback-resistance: 0.15
+      max-health: 1.0
+    lore:
+      - "<gray>Crowned with twin raven crests from the High Seat of Asgard.</gray>"
+      - "<red>Requirement:</red> <gold>Master Bloodline Tier</gold>"
+      - "<gold>Set (2pc):</gold> <green>-12% projectile, explosion & magic damage.</green>"
+      - "<gold>Set (4pc):</gold> <green>-15% Race Skill CD, Resistance I + Absorption II on cast & emergency poise below 30% HP.</green>"
+
+  odin_chestplate:
+    set: odin
+    slot: CHEST
+    material: NETHERITE_CHESTPLATE
+    display-name: "<gold><bold>Odin's Golden Aegis</bold></gold>"
+    item-model: armor_odin_chestplate
+    equipment-asset: odin
+    custom-model-data: 1606
+    unbreakable: true
+    glint: false
+    requires-master-tier: true
+    smithing-template-rune: "odin_key_rune"
+    smithing-from: "armor:runic_chestplate"
+    smithing-addition-material: "GOLD_BLOCK"
+    attributes:
+      armor: 9.0
+      armor-toughness: 5.0
+      knockback-resistance: 0.15
+      max-health: 1.0
+    lore:
+      - "<gray>Burnished Asgardian gold forged over midnight obsidian mail.</gray>"
+      - "<red>Requirement:</red> <gold>Master Bloodline Tier</gold>"
+      - "<gold>Set (2pc):</gold> <green>-12% projectile, explosion & magic damage.</green>"
+      - "<gold>Set (4pc):</gold> <green>-15% Race Skill CD, Resistance I + Absorption II on cast & emergency poise below 30% HP.</green>"
+
+  odin_leggings:
+    set: odin
+    slot: LEGS
+    material: NETHERITE_LEGGINGS
+    display-name: "<gold><bold>Odin's Golden Cuisses</bold></gold>"
+    item-model: armor_odin_leggings
+    equipment-asset: odin
+    custom-model-data: 1607
+    unbreakable: true
+    glint: false
+    requires-master-tier: true
+    smithing-template-rune: "odin_key_rune"
+    smithing-from: "armor:runic_leggings"
+    smithing-addition-material: "GOLD_BLOCK"
+    attributes:
+      armor: 7.0
+      armor-toughness: 5.0
+      knockback-resistance: 0.15
+      max-health: 1.0
+    lore:
+      - "<gray>Gilded war-plates inscribed with the Allfather's runes of ward.</gray>"
+      - "<red>Requirement:</red> <gold>Master Bloodline Tier</gold>"
+      - "<gold>Set (2pc):</gold> <green>-12% projectile, explosion & magic damage.</green>"
+      - "<gold>Set (4pc):</gold> <green>-15% Race Skill CD, Resistance I + Absorption II on cast & emergency poise below 30% HP.</green>"
+
+  odin_boots:
+    set: odin
+    slot: FEET
+    material: NETHERITE_BOOTS
+    display-name: "<gold><bold>Odin's Golden Sabatons</bold></gold>"
+    item-model: armor_odin_boots
+    equipment-asset: odin
+    custom-model-data: 1608
+    unbreakable: true
+    glint: false
+    requires-master-tier: true
+    smithing-template-rune: "odin_key_rune"
+    smithing-from: "armor:runic_boots"
+    smithing-addition-material: "GOLD_BLOCK"
+    attributes:
+      armor: 4.0
+      armor-toughness: 5.0
+      knockback-resistance: 0.15
+      max-health: 1.0
+    lore:
+      - "<gray>Sovereign treads that stand unshaken across all Nine Realms.</gray>"
+      - "<red>Requirement:</red> <gold>Master Bloodline Tier</gold>"
+      - "<gold>Set (2pc):</gold> <green>-12% projectile, explosion & magic damage.</green>"
+      - "<gold>Set (4pc):</gold> <green>-15% Race Skill CD, Resistance I + Absorption II on cast & emergency poise below 30% HP.</green>"

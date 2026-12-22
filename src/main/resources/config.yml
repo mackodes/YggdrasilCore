@@ -3,6 +3,7 @@ modules:
   talismans: true
   runic: true
   artifacts: true
+  armors: true
   vaults: true
   bosses: true
   mobs: true
