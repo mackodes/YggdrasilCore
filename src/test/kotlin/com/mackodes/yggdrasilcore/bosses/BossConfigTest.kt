@@ -56,6 +56,13 @@ class BossConfigTest {
 
         val hrungnir = requireNotNull(bosses.get("hrungnir"))
         assertFalse(hrungnir.rig.segmentedSpine)
+        assertTrue(hrungnir.invisibleCarrier, "Hrungnir should hide the vanilla Iron Golem carrier")
+        assertTrue(hrungnir.rig.parts.any { it.role == RigPartRole.HEAD })
+        assertTrue(hrungnir.rig.parts.any { it.role == RigPartRole.BODY })
+        assertTrue(hrungnir.rig.parts.any { it.role == RigPartRole.LEFT_ARM })
+        assertTrue(hrungnir.rig.parts.any { it.role == RigPartRole.RIGHT_ARM })
+        assertTrue(hrungnir.rig.parts.any { it.role == RigPartRole.LEFT_LEG })
+        assertTrue(hrungnir.rig.parts.any { it.role == RigPartRole.RIGHT_LEG })
         assertTrue(hrungnir.rig.parts.any { it.role == RigPartRole.WEAPON })
 
         val validVaultKeys = vaults.all().map { "vault_key_${it.id}" }.toSet()
@@ -65,7 +72,9 @@ class BossConfigTest {
 
         all.forEach { boss ->
             assertTrue(boss.enabled)
-            assertFalse(boss.invisibleCarrier, "Boss '${boss.id}' carrier must remain visible for Bedrock compatibility")
+            if (boss.id != "hrungnir") {
+                assertFalse(boss.invisibleCarrier, "Boss '${boss.id}' carrier must remain visible until full-body models are added")
+            }
             assertTrue(boss.maxHealth >= 1100.0, "Boss '${boss.id}' should be buffed for multiplayer fights")
             assertTrue(boss.armor >= 8.0, "Boss '${boss.id}' should have raid armor")
             assertTrue(boss.rig.parts.isNotEmpty(), "Boss '${boss.id}' must define rig parts")

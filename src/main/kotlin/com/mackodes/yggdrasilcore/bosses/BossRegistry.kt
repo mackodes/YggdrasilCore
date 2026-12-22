@@ -1,6 +1,7 @@
 package com.mackodes.yggdrasilcore.bosses
 
 import com.mackodes.yggdrasilcore.core.config.ConfigManager
+import com.mackodes.yggdrasilcore.core.model.BedrockAttachableSpec
 import com.mackodes.yggdrasilcore.core.model.DisplayRigSpec
 import com.mackodes.yggdrasilcore.core.model.ItemVisualSpec
 import com.mackodes.yggdrasilcore.core.model.RigPartRole
@@ -164,12 +165,25 @@ class BossRegistry(
             }
         }
 
+        val bedrockAttachable = sec.getConfigurationSection("bedrock-model")?.let { bm ->
+            val matName = bm.getString("material", "IRON_HELMET")?.uppercase() ?: "IRON_HELMET"
+            val mat = Material.matchMaterial(matName) ?: Material.IRON_HELMET
+            BedrockAttachableSpec(
+                material = mat,
+                visual = ItemVisualSpec(
+                    itemModel = bm.getString("item-model")?.takeIf { it.isNotBlank() },
+                    customModelData = bm.getInt("custom-model-data", 0).takeIf { it > 0 },
+                ),
+            )
+        }
+
         return DisplayRigSpec(
             parts = parts,
             segmentedSpine = segmented,
             segmentSpacing = spacing,
             trailStartOffset = trailStart,
             interpolationTicks = interp,
+            bedrockAttachable = bedrockAttachable,
         )
     }
 

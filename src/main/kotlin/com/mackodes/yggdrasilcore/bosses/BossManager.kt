@@ -116,10 +116,9 @@ class BossManager(
     fun getByEntity(entityId: UUID): ActiveBoss? = activeByEntityId[entityId]
 
     fun onPlayerJoin(player: Player) {
-        if (!registry.settings.hideDisplayRigFromBedrock) return
-        if (!hooks.bedrock.isBedrockPlayer(player)) return
+        val isBedrock = hooks.bedrock.isBedrockPlayer(player)
         activeByEntityId.values.forEach { boss ->
-            boss.rig.hideFrom(plugin, player)
+            applyCrossPlayVisibility(player, isBedrock, boss.definition, boss.rig)
         }
     }
 
@@ -162,12 +161,9 @@ class BossManager(
         active.setPose(RigPose.ROAR, 28)
         activeByEntityId[spawned.uniqueId] = active
 
-        if (registry.settings.hideDisplayRigFromBedrock) {
-            plugin.server.onlinePlayers.forEach { player ->
-                if (hooks.bedrock.isBedrockPlayer(player)) {
-                    rig.hideFrom(plugin, player)
-                }
-            }
+        plugin.server.onlinePlayers.forEach { player ->
+            val isBedrock = hooks.bedrock.isBedrockPlayer(player)
+            applyCrossPlayVisibility(player, isBedrock, definition, rig)
         }
 
         world.playSound(location, Sound.ENTITY_WITHER_SPAWN, 1.4f, 0.75f)
@@ -320,7 +316,7 @@ class BossManager(
                 castNextAbility(boss, nearbyPlayers)
             }
 
-            if (registry.settings.ambientAuraParticles && boss.animTick % 6 == 0) {
+            if (registry.settings.ambientAuraParticles && boss.animTick % 10 == 0) {
                 emitAmbientAura(boss)
             }
 
@@ -510,6 +506,21 @@ class BossManager(
         pdc.set(keys.bossId, PersistentDataType.STRING, def.id)
         pdc.set(keys.bossInstanceId, PersistentDataType.STRING, instanceId.toString())
         return incomingDamageScale
+    }
+
+    private fun applyCrossPlayVisibility(
+        player: Player,
+        isBedrock: Boolean,
+        def: BossDefinition,
+        rig: ActiveDisplayRig,
+    ) {
+        if (isBedrock) {
+            if (registry.settings.hideDisplayRigFromBedrock || def.rig.bedrockAttachable != null) {
+                rig.hideFrom(plugin, player)
+            }
+        } else {
+            rig.hideBedrockModelFrom(plugin, player)
+        }
     }
 
     private fun activeOwnerIds(): Set<UUID> =

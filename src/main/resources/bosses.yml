@@ -24,7 +24,7 @@ bosses:
     display-name: "<gold><bold>Hrungnir</bold></gold>"
     subtitle: "Stone Jotunn Champion"
     carrier: IRON_GOLEM
-    invisible-carrier: false
+    invisible-carrier: true
     scale: 2.40
     max-health: 1200.0
     attack-damage: 18.0
@@ -54,36 +54,61 @@ bosses:
       segment-spacing: 1.0
       trail-start-offset: 0.0
       interpolation-ticks: 2
+      bedrock-model:
+        material: IRON_HELMET
+        item-model: boss_hrungnir_bedrock
+        custom-model-data: 1591
       parts:
         - type: ITEM
           material: GILDED_BLACKSTONE
-          item-model: boss_hrungnir_crown
-          custom-model-data: 1501
-          role: CROWN
-          offset: [0.0, 6.72, 0.12]
-          scale: [3.30, 1.30, 3.30]
+          item-model: boss_hrungnir_head
+          custom-model-data: 1520
+          role: HEAD
+          offset: [0.0, 5.55, 0.15]
+          scale: [3.40, 3.20, 3.30]
+        - type: ITEM
+          material: BASALT
+          item-model: boss_hrungnir_torso
+          custom-model-data: 1521
+          role: BODY
+          offset: [0.0, 3.65, 0.0]
+          scale: [4.60, 4.70, 3.45]
         - type: ITEM
           material: POLISHED_BASALT
-          item-model: boss_hrungnir_pauldron_left
-          custom-model-data: 1502
-          role: ARMOR
-          offset: [-1.95, 4.85, 0.0]
-          scale: [2.40, 2.70, 2.70]
+          item-model: boss_hrungnir_arm_left
+          custom-model-data: 1522
+          role: LEFT_ARM
+          offset: [-1.72, 3.25, 0.0]
+          scale: [2.20, 4.90, 2.25]
         - type: ITEM
           material: POLISHED_BASALT
-          item-model: boss_hrungnir_pauldron_right
-          custom-model-data: 1503
-          role: ARMOR
-          offset: [1.95, 4.85, 0.0]
-          scale: [2.40, 2.70, 2.70]
+          item-model: boss_hrungnir_arm_right
+          custom-model-data: 1523
+          role: RIGHT_ARM
+          offset: [1.72, 3.25, 0.0]
+          scale: [2.20, 4.90, 2.25]
+        - type: ITEM
+          material: BASALT
+          item-model: boss_hrungnir_leg_left
+          custom-model-data: 1524
+          role: LEFT_LEG
+          offset: [-0.72, 1.25, 0.0]
+          scale: [2.10, 5.00, 2.25]
+        - type: ITEM
+          material: BASALT
+          item-model: boss_hrungnir_leg_right
+          custom-model-data: 1525
+          role: RIGHT_LEG
+          offset: [0.72, 1.25, 0.0]
+          scale: [2.10, 5.00, 2.25]
         - type: ITEM
           material: MACE
           item-model: boss_hrungnir_weapon
           custom-model-data: 1504
           role: WEAPON
-          offset: [2.15, 3.55, 0.95]
-          scale: [3.0, 3.0, 3.0]
-          pitch: 15.0
+          offset: [0.0, 0.72, 0.0]
+          scale: [2.75, 2.75, 2.75]
+          pitch: 72.0
           yaw: 0.0
           glint: true
         - type: ITEM
@@ -92,21 +117,21 @@ bosses:
           custom-model-data: 1505
           role: ORBIT
           offset: [2.85, 3.90, 0.0]
-          scale: [1.50, 2.20, 1.50]
+          scale: [1.50, 2.10, 1.50]
         - type: ITEM
-          material: GILDED_BLACKSTONE
+          material: BASALT
           item-model: boss_hrungnir_shard
           custom-model-data: 1505
           role: ORBIT
           offset: [-1.42, 3.90, 2.47]
-          scale: [1.60, 1.60, 1.60]
+          scale: [1.55, 1.75, 1.55]
         - type: ITEM
-          material: POLISHED_BASALT
+          material: BASALT
           item-model: boss_hrungnir_shard
           custom-model-data: 1505
           role: ORBIT
           offset: [-1.42, 3.90, -2.47]
-          scale: [1.60, 1.60, 1.60]
+          scale: [1.55, 1.75, 1.55]
     top-rewards:
       - item: vault_key_odins_mythic
         min: 1
