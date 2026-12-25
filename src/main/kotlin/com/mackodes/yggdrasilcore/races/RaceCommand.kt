@@ -17,11 +17,13 @@ class RaceCommand(
     private val skillService: RaceSkillService,
     private val selectionUi: RaceSelectionUi,
     private val messages: MessageService,
+    private val overheadIndicator: RaceOverheadIndicator,
 ) {
     fun subcommands(): List<LiteralArgumentBuilder<CommandSourceStack>> = listOf(
         buildRaceBranch(),
         buildProfileBranch(),
         buildSkillBranch(),
+        buildTagBranch(),
     )
 
     fun rootCommands(): List<Pair<LiteralArgumentBuilder<CommandSourceStack>, String>> = listOf(
@@ -130,6 +132,46 @@ class RaceCommand(
                 }
                 Command.SINGLE_SUCCESS
             }
+
+    private fun buildTagBranch(): LiteralArgumentBuilder<CommandSourceStack> =
+        Commands.literal("tag")
+            .requires { it.sender.hasPermission(PERM_TAG) }
+            .executes { ctx ->
+                handleTagCommand(ctx.source.sender, explicitVisible = null)
+                Command.SINGLE_SUCCESS
+            }
+            .then(
+                Commands.literal("on")
+                    .executes { ctx ->
+                        handleTagCommand(ctx.source.sender, explicitVisible = true)
+                        Command.SINGLE_SUCCESS
+                    }
+            )
+            .then(
+                Commands.literal("off")
+                    .executes { ctx ->
+                        handleTagCommand(ctx.source.sender, explicitVisible = false)
+                        Command.SINGLE_SUCCESS
+                    }
+            )
+
+    private fun handleTagCommand(sender: org.bukkit.command.CommandSender, explicitVisible: Boolean?) {
+        val player = sender as? Player
+        if (player == null) {
+            messages.send(sender, "general.player-only")
+            return
+        }
+        if (!registry.settings.overheadIndicator.enabled) {
+            messages.send(player, "races.tag-disabled")
+            return
+        }
+        val visible = if (explicitVisible == null) {
+            overheadIndicator.toggleViewerTags(player)
+        } else {
+            overheadIndicator.setViewerTagsVisible(player, explicitVisible)
+        }
+        messages.send(player, if (visible) "races.tag-shown" else "races.tag-hidden")
+    }
 
     private fun buildRaceBranch(): LiteralArgumentBuilder<CommandSourceStack> =
         Commands.literal("race")
@@ -833,6 +875,7 @@ class RaceCommand(
         const val PERM_INFO = "yggdrasilcore.race.info"
         const val PERM_INFO_OTHERS = "yggdrasilcore.admin.race.info"
         const val PERM_SKILL = "yggdrasilcore.race.skill"
+        const val PERM_TAG = "yggdrasilcore.race.tag"
         const val PERM_ADMIN_SET = "yggdrasilcore.admin.race.set"
         const val PERM_ADMIN_RESET = "yggdrasilcore.admin.race.reset"
         const val PERM_ADMIN_GIVE = "yggdrasilcore.admin.race.give"

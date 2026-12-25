@@ -43,6 +43,7 @@ class RaceOverheadIndicator(
 ) : Listener {
     private val displaysByPlayer = ConcurrentHashMap<UUID, TextDisplay>()
     private val lastRenderedMeta = ConcurrentHashMap<UUID, String>()
+    private val hiddenViewers: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
     private var metaRefreshTask: BukkitTask? = null
 
     fun start() {
@@ -69,7 +70,34 @@ class RaceOverheadIndicator(
         }
         displaysByPlayer.clear()
         lastRenderedMeta.clear()
+        hiddenViewers.clear()
         purgeOrphans()
+    }
+
+    fun isTagsHiddenFor(viewerId: UUID): Boolean = viewerId in hiddenViewers
+
+    fun toggleViewerTags(viewer: Player): Boolean =
+        setViewerTagsVisible(viewer, viewer.uniqueId in hiddenViewers)
+
+    fun setViewerTagsVisible(viewer: Player, visible: Boolean): Boolean {
+        if (!visible) {
+            hiddenViewers.add(viewer.uniqueId)
+            displaysByPlayer.values.forEach { display ->
+                if (display.isValid) viewer.hideEntity(plugin, display)
+            }
+            return false
+        }
+        hiddenViewers.remove(viewer.uniqueId)
+        val showToSelf = registry.settings.overheadIndicator.showToSelf
+        displaysByPlayer.forEach { (ownerId, display) ->
+            if (!display.isValid) return@forEach
+            if (ownerId == viewer.uniqueId && !showToSelf) {
+                viewer.hideEntity(plugin, display)
+            } else {
+                viewer.showEntity(plugin, display)
+            }
+        }
+        return true
     }
 
     fun refreshAll() {
@@ -119,7 +147,7 @@ class RaceOverheadIndicator(
             existing.viewRange = viewRange
             existing.textOpacity = opacity
             existing.transformation = transform
-            syncOwnerVisibility(player, existing, settings.showToSelf)
+            syncOwnerVisibility(player, existing, settings.showToSelf && player.uniqueId !in hiddenViewers)
             return
         }
 
@@ -137,7 +165,7 @@ class RaceOverheadIndicator(
             td.persistentDataContainer.set(keys.raceOverheadOwner, PersistentDataType.STRING, player.uniqueId.toString())
         }
         player.addPassenger(display)
-        syncOwnerVisibility(player, display, settings.showToSelf)
+        syncVisibilityOnSpawn(player, display, settings.showToSelf)
         displaysByPlayer[player.uniqueId] = display
     }
 
@@ -230,6 +258,15 @@ class RaceOverheadIndicator(
         }
     }
 
+    private fun syncVisibilityOnSpawn(owner: Player, display: TextDisplay, showToSelf: Boolean) {
+        syncOwnerVisibility(owner, display, showToSelf && owner.uniqueId !in hiddenViewers)
+        hiddenViewers.forEach { viewerId ->
+            if (viewerId == owner.uniqueId) return@forEach
+            val viewer = plugin.server.getPlayer(viewerId) ?: return@forEach
+            if (viewer.isOnline) viewer.hideEntity(plugin, display)
+        }
+    }
+
     private fun purgeOrphans() {
         val activeIds = displaysByPlayer.values.mapTo(HashSet()) { it.uniqueId }
         plugin.server.worlds.forEach { world ->
@@ -260,6 +297,7 @@ class RaceOverheadIndicator(
 
     @EventHandler(priority = EventPriority.MONITOR)
     fun onQuit(event: PlayerQuitEvent) {
+        hiddenViewers.remove(event.player.uniqueId)
         remove(event.player.uniqueId)
     }
 
