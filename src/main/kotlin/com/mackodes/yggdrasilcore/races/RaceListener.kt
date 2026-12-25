@@ -1,6 +1,7 @@
 package com.mackodes.yggdrasilcore.races
 
 import com.mackodes.yggdrasilcore.core.config.MessageService
+import com.mackodes.yggdrasilcore.core.config.PluginKeys
 import com.mackodes.yggdrasilcore.core.hooks.HookRegistry
 import io.papermc.paper.event.player.PlayerTradeEvent
 import org.bukkit.Material
@@ -8,6 +9,8 @@ import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.Tag
 import org.bukkit.block.BlockFace
+import org.bukkit.entity.AbstractArrow
+import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Boat
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
@@ -23,6 +26,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.entity.EntityPotionEffectEvent
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent
 import org.bukkit.event.entity.FoodLevelChangeEvent
 import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.event.player.PlayerExpChangeEvent
@@ -37,6 +41,7 @@ import org.bukkit.event.player.PlayerToggleSneakEvent
 import org.bukkit.event.vehicle.VehicleMoveEvent
 import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.ItemStack
+import org.bukkit.persistence.PersistentDataType
 import org.bukkit.plugin.Plugin
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
@@ -53,6 +58,7 @@ class RaceListener(
     private val selectionUi: RaceSelectionUi,
     private val messages: MessageService,
     private val hooks: HookRegistry,
+    private val keys: PluginKeys? = null,
 ) : Listener {
     private val lightningDischargeCooldown = ConcurrentHashMap<UUID, Long>()
     private val tempestShockCooldown = ConcurrentHashMap<UUID, Long>()
@@ -141,22 +147,69 @@ class RaceListener(
         skillService.clearAura(event.player.uniqueId)
     }
 
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    fun onThrallTarget(event: EntityTargetLivingEntityEvent) {
+        val summonKey = keys?.raceSummonOwner ?: return
+        val ownerStr = event.entity.persistentDataContainer.get(summonKey, PersistentDataType.STRING) ?: return
+        val target = event.target ?: return
+        if (target.uniqueId.toString() == ownerStr) {
+            event.isCancelled = true
+        }
+    }
+
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     fun onEntityDamageByEntity(event: EntityDamageByEntityEvent) {
+        if (event.entity is ArmorStand && skillService.detonateDecoyByStandId(event.entity.uniqueId)) {
+            event.isCancelled = true
+            return
+        }
+
         val attacker = resolvePlayerAttacker(event.damager)
         val isProjectile = event.damager is Projectile
         val victim = event.entity as? Player
+
+        val judgmentMark = skillService.getJudgmentMark(event.entity.uniqueId)
+        if (judgmentMark != null && judgmentMark.bonusFraction > 0.0) {
+            event.damage *= (1.0 + judgmentMark.bonusFraction)
+        }
+
         if (victim != null) {
+            val damagerMark = skillService.getJudgmentMark(event.damager.uniqueId)
+            if (damagerMark != null && damagerMark.suppressCrits && damagerMark.casterId == victim.uniqueId && !isProjectile) {
+                val damagerPlayer = attacker
+                if (damagerPlayer != null &&
+                    damagerPlayer.fallDistance > 0f &&
+                    !damagerPlayer.isClimbing &&
+                    !damagerPlayer.isInWater &&
+                    damagerPlayer.velocity.y < 0.0
+                ) {
+                    event.damage /= 1.5
+                }
+            }
+
             val victimRace = raceManager.getEffectivePlayerRace(victim.uniqueId)
             if (victimRace != null) {
                 if (isProjectile && skillService.isSkillActive(victim.uniqueId, RaceActiveSkillType.BIFROST_VIGILANCE)) {
                     event.isCancelled = true
                     val proj = event.damager as Projectile
-                    proj.velocity = proj.velocity.multiply(-1.2)
+                    val shooter = proj.shooter
+                    proj.velocity = proj.velocity.multiply(-1.25)
+                    proj.shooter = victim
+                    if (proj is AbstractArrow) {
+                        proj.damage *= victimRace.skill.reflectDamageMultiplier
+                    } else if (shooter is LivingEntity && shooter.uniqueId != victim.uniqueId) {
+                        shooter.damage(event.damage * victimRace.skill.reflectDamageMultiplier, victim)
+                    }
                     victim.world.spawnParticle(Particle.FLASH, victim.location.add(0.0, 1.0, 0.0), 1)
                     victim.world.spawnParticle(Particle.END_ROD, victim.location.add(0.0, 1.0, 0.0), 10, 0.35, 0.35, 0.35, 0.04)
                     victim.world.playSound(victim.location, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.4f)
                     return
+                }
+                if (skillService.isSkillActive(victim.uniqueId, RaceActiveSkillType.BIFROST_VIGILANCE) && !isProjectile) {
+                    val savedVelocity = victim.velocity.clone()
+                    plugin.server.scheduler.runTask(plugin, Runnable {
+                        if (victim.isOnline && !victim.isDead) victim.velocity = savedVelocity
+                    })
                 }
                 val passiveDodge = victimRace.combat.dodgeChance
                 val projDodge = if (isProjectile) victimRace.combat.projectileDodgeChance else 0.0
@@ -181,7 +234,10 @@ class RaceListener(
                     raceManager.triggerMeleeFragility(victim.uniqueId, victimRace.combat.meleeFragilityDurationTicks)
                 }
             }
-            val allyReduction = findHighestAllyAuraReduction(victim)
+            val allyReduction = maxOf(
+                findHighestAllyAuraReduction(victim),
+                skillService.getAllyShieldReduction(victim.uniqueId),
+            )
             if (allyReduction > 0.0) {
                 event.damage *= (1.0 - allyReduction)
             }
@@ -200,21 +256,62 @@ class RaceListener(
                     inWaterOrRain = inWaterOrRain,
                 )
 
-                if (race.skill.type == RaceActiveSkillType.VALKYRIE_ASCENT &&
-                    race.skill.bonusDamage > 0.0 &&
-                    skillService.isSkillActive(attacker.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT) &&
-                    weaponKind != AttackWeaponKind.MELEE_OTHER &&
-                    weaponKind != AttackWeaponKind.AXE_OR_MACE
+                val seerMark = skillService.getSeerMark(event.entity.uniqueId, attacker.uniqueId)
+                if (seerMark != null && seerMark.bonusFraction > 0.0) {
+                    event.damage *= (1.0 + seerMark.bonusFraction)
+                }
+
+                if (race.skill.type == RaceActiveSkillType.TRICKSTER_DECOY && !isProjectile) {
+                    val ambush = skillService.consumeAmbush(attacker.uniqueId)
+                    if (ambush != null) {
+                        val targetLiving = event.entity as? LivingEntity
+                        val armorBonus = if (targetLiving != null && ambush.armorPierce > 0.0) {
+                            val targetArmor = targetLiving.getAttribute(Attribute.ARMOR)?.value ?: 0.0
+                            event.damage * ambush.armorPierce * (targetArmor / 25.0).coerceIn(0.0, 0.8)
+                        } else {
+                            0.0
+                        }
+                        event.damage = (event.damage * ambush.multiplier) + armorBonus
+                        attacker.removePotionEffect(PotionEffectType.INVISIBILITY)
+                        event.entity.world.spawnParticle(Particle.PORTAL, event.entity.location.add(0.0, 1.0, 0.0), 16, 0.35, 0.4, 0.35, 0.25)
+                        event.entity.world.playSound(event.entity.location, Sound.ENTITY_ENDERMAN_SCREAM, 0.55f, 1.4f)
+                    }
+                }
+
+                if (race.skill.type == RaceActiveSkillType.BIFROST_VIGILANCE &&
+                    !isProjectile &&
+                    race.skill.radiantBonusDamageFraction > 0.0 &&
+                    skillService.isSkillActive(attacker.uniqueId, RaceActiveSkillType.BIFROST_VIGILANCE)
                 ) {
-                    event.damage *= (1.0 + race.skill.bonusDamage)
-                    if (race.tier >= RaceTier.MASTER &&
+                    event.damage *= (1.0 + race.skill.radiantBonusDamageFraction)
+                    val targetLiving = event.entity as? LivingEntity
+                    if (targetLiving != null && race.skill.radiantBlindTicks > 0) {
+                        targetLiving.addPotionEffect(
+                            PotionEffect(PotionEffectType.BLINDNESS, race.skill.radiantBlindTicks, 0, true, true, true),
+                        )
+                    }
+                    event.entity.world.spawnParticle(Particle.END_ROD, event.entity.location.add(0.0, 1.1, 0.0), 10, 0.35, 0.35, 0.35, 0.03)
+                }
+
+                if (race.skill.type == RaceActiveSkillType.VALKYRIE_ASCENT &&
+                    skillService.isSkillActive(attacker.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)
+                ) {
+                    if (race.skill.bonusDamage > 0.0 &&
+                        weaponKind != AttackWeaponKind.MELEE_OTHER &&
+                        weaponKind != AttackWeaponKind.AXE_OR_MACE
+                    ) {
+                        event.damage *= (1.0 + race.skill.bonusDamage)
+                    }
+                    if ((race.skill.slamBonusDamage > 0.0 || race.tier >= RaceTier.MASTER) &&
                         skillService.consumeFirstSkillHit(attacker.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)
                     ) {
-                        event.damage += 3.0
+                        val slamBonus = if (race.tier >= RaceTier.MASTER) race.skill.slamBonusDamage + 3.0 else race.skill.slamBonusDamage
+                        event.damage += slamBonus
                         val targetEntity = event.entity
                         val knock = targetEntity.location.toVector().subtract(attacker.location.toVector())
                         knock.y = 0.0
-                        val push = if (knock.lengthSquared() > 0.001) knock.normalize().multiply(0.55) else attacker.location.direction.multiply(0.5)
+                        val pushScale = race.skill.slamKnockback.coerceAtLeast(0.45)
+                        val push = if (knock.lengthSquared() > 0.001) knock.normalize().multiply(pushScale) else attacker.location.direction.multiply(pushScale)
                         targetEntity.velocity = targetEntity.velocity.add(push.setY(0.28))
                         targetEntity.world.spawnParticle(Particle.GUST, targetEntity.location.add(0.0, 1.0, 0.0), 3, 0.25, 0.25, 0.25, 0.02)
                         targetEntity.world.playSound(targetEntity.location, Sound.ENTITY_BREEZE_WIND_BURST, 0.7f, 1.1f)
@@ -222,36 +319,53 @@ class RaceListener(
                 }
 
                 if (race.skill.type == RaceActiveSkillType.TEMPEST_SURGE &&
-                    race.skill.bonusDamage > 0.0 &&
                     skillService.isSkillActive(attacker.uniqueId, RaceActiveSkillType.TEMPEST_SURGE)
                 ) {
-                    val now = System.currentTimeMillis()
-                    val lastShock = tempestShockCooldown[attacker.uniqueId] ?: 0L
-                    if (now - lastShock >= 1000L) {
-                        tempestShockCooldown[attacker.uniqueId] = now
-                        event.damage += race.skill.bonusDamage
-                        if (race.tier >= RaceTier.TIER_III) {
-                            (event.entity as? LivingEntity)?.addPotionEffect(
-                                PotionEffect(PotionEffectType.SLOWNESS, 20, 0, true, true, true),
+                    val targetLiving = event.entity as? LivingEntity
+                    if (targetLiving != null &&
+                        race.skill.firstHitSlowTicks > 0 &&
+                        skillService.consumeFirstSkillHit(attacker.uniqueId, RaceActiveSkillType.TEMPEST_SURGE)
+                    ) {
+                        targetLiving.addPotionEffect(
+                            PotionEffect(
+                                PotionEffectType.SLOWNESS,
+                                race.skill.firstHitSlowTicks,
+                                race.skill.firstHitSlowAmplifier,
+                                true,
+                                true,
+                                true,
+                            ),
+                        )
+                    }
+                    if (race.skill.bonusDamage > 0.0) {
+                        val now = System.currentTimeMillis()
+                        val lastShock = tempestShockCooldown[attacker.uniqueId] ?: 0L
+                        if (now - lastShock >= 1000L) {
+                            tempestShockCooldown[attacker.uniqueId] = now
+                            event.damage += race.skill.bonusDamage
+                            if (race.tier >= RaceTier.TIER_III) {
+                                targetLiving?.addPotionEffect(
+                                    PotionEffect(PotionEffectType.SLOWNESS, 20, 0, true, true, true),
+                                )
+                            }
+                            if (race.tier >= RaceTier.MASTER) {
+                                val lastBolt = lightningDischargeCooldown[attacker.uniqueId] ?: 0L
+                                if (now - lastBolt >= 3000L) {
+                                    lightningDischargeCooldown[attacker.uniqueId] = now
+                                    event.damage += 2.0
+                                    event.entity.world.strikeLightningEffect(event.entity.location)
+                                }
+                            }
+                            event.entity.world.spawnParticle(
+                                Particle.ELECTRIC_SPARK,
+                                event.entity.location.add(0.0, 1.0, 0.0),
+                                4,
+                                0.25,
+                                0.3,
+                                0.25,
+                                0.02,
                             )
                         }
-                        if (race.tier >= RaceTier.MASTER) {
-                            val lastBolt = lightningDischargeCooldown[attacker.uniqueId] ?: 0L
-                            if (now - lastBolt >= 3000L) {
-                                lightningDischargeCooldown[attacker.uniqueId] = now
-                                event.damage += 2.0
-                                event.entity.world.strikeLightningEffect(event.entity.location)
-                            }
-                        }
-                        event.entity.world.spawnParticle(
-                            Particle.ELECTRIC_SPARK,
-                            event.entity.location.add(0.0, 1.0, 0.0),
-                            4,
-                            0.25,
-                            0.3,
-                            0.25,
-                            0.02,
-                        )
                     }
                 }
 
@@ -293,16 +407,20 @@ class RaceListener(
                 }
 
                 if (race.skill.type == RaceActiveSkillType.WRATH_OF_MIDGARD &&
-                    race.skill.bonusDamage > 0.0 &&
-                    !isProjectile &&
                     skillService.isSkillActive(attacker.uniqueId, RaceActiveSkillType.WRATH_OF_MIDGARD)
                 ) {
-                    val now = System.currentTimeMillis()
-                    val lastShock = tempestShockCooldown[attacker.uniqueId] ?: 0L
-                    if (now - lastShock >= 1500L) {
-                        tempestShockCooldown[attacker.uniqueId] = now
-                        event.damage += race.skill.bonusDamage
-                        event.entity.world.strikeLightningEffect(event.entity.location)
+                    val targetLiving = event.entity as? LivingEntity
+                    if (targetLiving != null && race.skill.chainTargets > 0) {
+                        skillService.triggerChainLightning(attacker, targetLiving, event.damage, race.skill)
+                    }
+                    if (race.skill.bonusDamage > 0.0 && !isProjectile) {
+                        val now = System.currentTimeMillis()
+                        val lastShock = tempestShockCooldown[attacker.uniqueId] ?: 0L
+                        if (now - lastShock >= 1500L) {
+                            tempestShockCooldown[attacker.uniqueId] = now
+                            event.damage += race.skill.bonusDamage
+                            event.entity.world.strikeLightningEffect(event.entity.location)
+                        }
                     }
                 }
 
@@ -444,9 +562,16 @@ class RaceListener(
     fun onPotionEffect(event: EntityPotionEffectEvent) {
         val player = event.entity as? Player ?: return
         val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
-        if (!race.combat.immuneFreezeWitherPoison) return
         val type = event.newEffect?.type ?: return
-        if (type == PotionEffectType.WITHER || type == PotionEffectType.POISON) {
+        if (skillService.isSkillActive(player.uniqueId, RaceActiveSkillType.BIFROST_VIGILANCE) &&
+            type in BIFROST_IMMUNE_DEBUFFS
+        ) {
+            event.isCancelled = true
+            return
+        }
+        if (race.combat.immuneFreezeWitherPoison &&
+            (type == PotionEffectType.WITHER || type == PotionEffectType.POISON)
+        ) {
             event.isCancelled = true
         }
     }
@@ -501,6 +626,20 @@ class RaceListener(
 
         if (race.combat.killSkillCooldownReductionSeconds > 0L) {
             skillService.reduceCooldown(killer.uniqueId, race.id, race.combat.killSkillCooldownReductionSeconds)
+        }
+
+        if (race.skill.type == RaceActiveSkillType.BERSERKER_FURY) {
+            skillService.extendFuryOnKill(killer, race.skill)
+        }
+
+        if (race.skill.type == RaceActiveSkillType.GRASP_OF_HELHEIM &&
+            race.skill.activeKillHeal > 0.0 &&
+            skillService.isSkillActive(killer.uniqueId, RaceActiveSkillType.GRASP_OF_HELHEIM) &&
+            !killer.isDead
+        ) {
+            val maxHp = killer.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
+            killer.health = (killer.health + race.skill.activeKillHeal).coerceAtMost(maxHp)
+            killer.world.spawnParticle(Particle.SOUL_FIRE_FLAME, killer.location.add(0.0, 1.0, 0.0), 10, 0.35, 0.4, 0.35, 0.02)
         }
     }
 
@@ -968,4 +1107,18 @@ class RaceListener(
 
     private fun isNaturalOre(material: Material): Boolean =
         material.name.endsWith("_ORE") || material == Material.ANCIENT_DEBRIS
+
+    companion object {
+        private val BIFROST_IMMUNE_DEBUFFS = setOf(
+            PotionEffectType.POISON,
+            PotionEffectType.WITHER,
+            PotionEffectType.SLOWNESS,
+            PotionEffectType.WEAKNESS,
+            PotionEffectType.BLINDNESS,
+            PotionEffectType.DARKNESS,
+            PotionEffectType.MINING_FATIGUE,
+            PotionEffectType.NAUSEA,
+            PotionEffectType.LEVITATION,
+        )
+    }
 }

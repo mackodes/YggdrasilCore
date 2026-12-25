@@ -109,7 +109,7 @@ class RaceConfigTest {
             assertTrue(race.tradeOffs.isNotEmpty(), "Standard race '${race.id}' should define trade-off")
             assertTrue(race.skill.type != RaceActiveSkillType.NONE, "Standard race '${race.id}' must have an active skill")
             assertTrue(race.skill.durationTicks >= 160, "Standard race '${race.id}' Tier I duration should be >= 8s")
-            assertTrue(race.skill.cooldownSeconds >= 45L, "Standard race '${race.id}' cooldown should be >= 45s")
+            assertTrue(race.skill.cooldownSeconds >= 30L, "Standard race '${race.id}' cooldown should be >= 30s")
             assertTrue(hexPattern.matches(race.skill.auraColorHex), "Standard race '${race.id}' needs valid #RRGGBB aura-color")
 
             val t1 = race.forTier(RaceTier.MIN)

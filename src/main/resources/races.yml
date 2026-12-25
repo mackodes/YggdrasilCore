@@ -86,6 +86,15 @@ settings:
     double-sneak-trigger: true
     double-sneak-window-ms: 400
     sneak-swap-trigger: false
+  overhead-indicator:
+    enabled: true
+    view-range-blocks: 28.0
+    y-offset: 0.28
+    scale: 0.80
+    text-opacity: 230
+    hide-when-sneaking: true
+    show-to-self: true
+    format: "<race_muted> <dark_gray>[</dark_gray><tier_color><tier></tier_color><dark_gray>]</dark_gray>"
 
 races:
   valkyrie_sworn:
@@ -143,11 +152,13 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: VALKYRIE_ASCENT
-      description: "Wind launch, Slow Falling & +15%→25% ranged/spear dmg"
-      cooldown-seconds: 45
+      description: "Wind launch, Slow Falling, light wind-slam & +15%→25% ranged/spear dmg"
+      cooldown-seconds: 32
       duration-ticks: 160
       aura-color: "#55FFFF"
       bonus-damage: 0.15
+      slam-bonus-damage: 2.5
+      slam-knockback: 0.45
     tiers:
       1:
         name: "Tier I"
@@ -243,10 +254,12 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: BERSERKER_FURY
-      description: "Strength I & +2→4 Absorption hearts (Strength II burst at Master)"
-      cooldown-seconds: 55
+      description: "Strength I, +2→4 Absorption & kills extend Fury (+2.5s, max +10s)"
+      cooldown-seconds: 38
       duration-ticks: 180
       aura-color: "#FF4444"
+      kill-extend-ticks: 50
+      max-extend-ticks: 200
     tiers:
       1:
         name: "Tier I"
@@ -340,10 +353,13 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: HYMN_OF_RENEWAL
-      description: "Instant heal & Regen II (ally Regen I at Tier III)"
-      cooldown-seconds: 50
+      description: "Heal, cleanse, Regen II & ally Speed I, Haste I + -15% dmg shield (5s)"
+      cooldown-seconds: 35
       duration-ticks: 180
       aura-color: "#D870FF"
+      ally-buff-radius: 10.0
+      ally-damage-reduction: 0.15
+      ally-damage-reduction-ticks: 100
     tiers:
       1:
         name: "Tier I"
@@ -436,11 +452,14 @@ races:
       sand-speed-penalty: -0.05
     skill:
       type: TEMPEST_SURGE
-      description: "Speed II, Tide-Dash & +2→3 shock dmg on hit"
-      cooldown-seconds: 50
+      description: "Speed II, Tide-Dash (pushes mobs), Slowness II shock hit & +2→3 dmg"
+      cooldown-seconds: 32
       duration-ticks: 180
       aura-color: "#38BDF8"
       bonus-damage: 2.0
+      dash-velocity: 0.65
+      first-hit-slow-ticks: 50
+      first-hit-slow-amplifier: 1
     tiers:
       1:
         name: "Tier I"
@@ -534,11 +553,15 @@ races:
       flora-regen-amount: 1.0
     skill:
       type: WORLD_TREE_EMBRACE
-      description: "Instant +2→3 hearts heal, Resistance I & Fire Resistance"
-      cooldown-seconds: 55
+      description: "Heal, Resistance I, Fire Resist, ally cleanse & roots nearby foes (3s)"
+      cooldown-seconds: 38
       duration-ticks: 200
       aura-color: "#4ADE80"
       instant-heal: 4.0
+      root-ticks: 60
+      root-amplifier: 3
+      root-radius: 5.0
+      ally-buff-radius: 8.0
     tiers:
       1:
         name: "Tier I"
@@ -625,11 +648,12 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: SEER_REFLEX
-      description: "Reveals nearby targets (28→44b) & Speed II"
-      cooldown-seconds: 50
+      description: "Reveals foes (28→44b), Speed II, phase-step & +20% marked dmg"
+      cooldown-seconds: 32
       radius: 28.0
       duration-ticks: 180
       aura-color: "#FACC15"
+      mark-damage-bonus: 0.20
     tiers:
       1:
         name: "Tier I"
@@ -645,6 +669,7 @@ races:
         skill:
           duration-bonus-ticks: 40
           radius: 36.0
+          dash-velocity: 0.55
       3:
         name: "Tier III"
         lore:
@@ -667,6 +692,7 @@ races:
           cooldown-multiplier: 0.90
           radius: 44.0
           bonus-damage: 4.0
+          dash-velocity: 0.75
 
   allfathers_chosen:
     display-name: "<dark_aqua><bold>Allfather's Chosen</bold></dark_aqua>"
@@ -681,7 +707,7 @@ races:
       - "  <green>• 15% damage reduction, -70% lightning, +35% XP/rune/enchanting</green>"
       - "  <green>• Wyrd's Favor: cheats death once per 60s</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Allfather's Decree (15s / 30s CD): 48b reveal, 24b Weakness/Slowness decree wave, Strength II & Resistance II</green>"
+      - "  <green>• Allfather's Decree (15s / 30s CD): 48b reveal, Judgment Mark (+35% dmg, no crits), Strength II & Resistance II</green>"
     attributes:
       max-health-delta: 12.0
       movement-speed-multiplier: 0.15
@@ -709,11 +735,13 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: ALLFATHER_SIGHT_WARD
-      description: "48b reveal, 24b Weakness/Slowness decree wave, Strength II, Resistance II & Absorption III"
+      description: "48b reveal, Judgment Mark (+35% dmg from all sources, crits suppressed), Strength II, Resistance II & Absorption III"
       cooldown-seconds: 30
       radius: 48.0
       duration-ticks: 300
       aura-color: "#38BDF8"
+      mark-damage-bonus: 0.35
+      mark-suppress-crits: true
 
   thunder_sworn:
     display-name: "<yellow><bold>Thunder-Sworn</bold></yellow>"
@@ -728,7 +756,7 @@ races:
       - "  <green>• Lightning immunity, 20% dmg reduction, 35% lightning strike & Thunder Landing (3+ blocks)</green>"
       - "  <green>• Double-Jump storm leap (1s CD) & Thunderous Defiance (cheat death / 60s)</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Wrath of Midgard (15s / 30s CD): 6-bolt lightning ring, Strength II, Resistance II, Speed II & Absorption IV</green>"
+      - "  <green>• Wrath of Midgard (15s / 30s CD): Living Storm chain lightning (3 targets / 40%), knock-up, Strength II & Absorption IV</green>"
     attributes:
       max-health-delta: 16.0
       movement-speed-multiplier: 0.10
@@ -761,11 +789,14 @@ races:
       double-jump-cooldown-ms: 1000
     skill:
       type: WRATH_OF_MIDGARD
-      description: "6-bolt lightning ring, Strength II, Resistance II, Speed II, Absorption IV & storm hits"
+      description: "6-bolt ring knock-up, Living Storm chain lightning (3 targets / 40%), Strength II, Resistance II, Speed II & Absorption IV"
       cooldown-seconds: 30
       duration-ticks: 300
       aura-color: "#FACC15"
       bonus-damage: 6.0
+      chain-targets: 3
+      chain-range: 7.0
+      chain-damage-ratio: 0.40
 
   tricksters_shadow:
     display-name: "<dark_purple><bold>Trickster's Shadow</bold></dark_purple>"
@@ -779,7 +810,7 @@ races:
       - "  <green>• +4 hearts (28 HP), +30% speed, -75% fall & +20% melee/proj dmg</green>"
       - "  <green>• 20% passive Dodge chance & Mirage Escape (cheats death once per 45s)</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Shadow of Jotunheim (14s / 25s CD): 5b Blindness smoke burst, 8b shadow-blink, decoy, Invisibility & Speed III</green>"
+      - "  <green>• Shadow of Jotunheim (14s / 25s CD): Explosive decoy (8 dmg), 8b blink, 2.5x armor-piercing ambush, Invis & Speed III</green>"
     attributes:
       max-health-delta: 8.0
       movement-speed-multiplier: 0.30
@@ -807,11 +838,15 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: TRICKSTER_DECOY
-      description: "5b Blindness smoke burst, 8b shadow-blink, decoy, Invisibility, Speed III & Strength II"
+      description: "Explosive decoy (8 dmg + Blind/Wither), 8b blink, 2.5x ambush (50% armor pierce), Invisibility, Speed III & Strength II"
       cooldown-seconds: 25
       radius: 8.0
       duration-ticks: 280
       aura-color: "#A855F7"
+      ambush-multiplier: 2.5
+      ambush-armor-pierce: 0.50
+      decoy-explosion-damage: 8.0
+      decoy-explosion-radius: 5.0
 
   helheim_sovereign:
     display-name: "<dark_blue><bold>Helheim Sovereign</bold></dark_blue>"
@@ -826,7 +861,7 @@ races:
       - "  <green>• Immune to Freeze, Wither, Poison & Fire; +4 hearts kill heal & frost aura</green>"
       - "  <green>• Deathless Throne: cheats death once per 45s with Frost Nova</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Grasp of Helheim (15s / 30s CD): 10b Frost & Soul-Drain Nova (+4h heal + Wither II + drain heal)</green>"
+      - "  <green>• Grasp of Helheim (15s / 30s CD): 25% HP soul harvest, 3 frost thralls (12s) & +3h active kill heal</green>"
     attributes:
       max-health-delta: 16.0
       movement-speed-multiplier: 0.10
@@ -860,12 +895,16 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: GRASP_OF_HELHEIM
-      description: "10b Frost & Soul-Drain Nova (+4h heal, Strength II, Wither II & drain heal)"
+      description: "25% HP soul harvest into health/absorption, 3 frost-wither thralls (12s), +3h kill heal, Strength II & Wither II"
       cooldown-seconds: 30
       radius: 10.0
       duration-ticks: 300
       aura-color: "#60A5FA"
       instant-heal: 8.0
+      hp-drain-percent: 0.25
+      summon-count: 3
+      summon-duration-ticks: 240
+      active-kill-heal: 6.0
 
   bifrost_warden:
     display-name: "<gold><bold>Bifrost Warden</bold></gold>"
@@ -879,7 +918,7 @@ races:
       - "  <green>• +6 hearts (32 HP), +25% speed, 60% KB resist & +20% melee/proj dmg</green>"
       - "  <green>• 20% damage reduction & Bifrost Aegis (cheats death once per 60s)</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Bifrost Overdrive (15s / 25s CD): Rainbow sky-beam, projectile deflection, 48b reveal & 7b knockback wave</green>"
+      - "  <green>• Bifrost Overdrive (15s / 25s CD): 1.5x projectile reflect, debuff immunity, ally buffs & +25% radiant smite</green>"
     attributes:
       max-health-delta: 12.0
       movement-speed-multiplier: 0.25
@@ -907,8 +946,12 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: BIFROST_VIGILANCE
-      description: "Rainbow sky-beam, projectile deflection, 48b reveal, Speed III, Strength II & 7b Knockback Wave"
+      description: "1.5x projectile reflect, debuff/KB immunity, ally Resist/Speed & +25% radiant melee smite (Blindness)"
       cooldown-seconds: 25
       radius: 48.0
       duration-ticks: 300
       aura-color: "#F59E0B"
+      reflect-damage-multiplier: 1.5
+      radiant-bonus-damage-fraction: 0.25
+      radiant-blind-ticks: 30
+      ally-buff-radius: 10.0

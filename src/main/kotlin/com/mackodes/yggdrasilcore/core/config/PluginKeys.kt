@@ -26,6 +26,7 @@ class PluginKeys(plugin: Plugin) {
     val mobLevel = NamespacedKey(plugin, "mob_level")
     val artifactSummonOwner = NamespacedKey(plugin, "artifact_summon_owner")
     val raceSummonOwner = NamespacedKey(plugin, "race_summon_owner")
+    val raceOverheadOwner = NamespacedKey(plugin, "race_overhead_owner")
     val artifactBoltArmorPierce = NamespacedKey(plugin, "artifact_armor_pierce")
 
     fun custom(key: String): NamespacedKey = NamespacedKey(namespace, key)

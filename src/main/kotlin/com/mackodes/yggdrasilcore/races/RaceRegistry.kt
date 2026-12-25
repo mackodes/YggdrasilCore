@@ -60,6 +60,8 @@ class RaceRegistry(
         val masterRuneSection = yaml.getConfigurationSection("settings.master-rune")
         val shardsSection = yaml.getConfigurationSection("settings.rune-shards")
         val activeSkillSection = yaml.getConfigurationSection("settings.active-skill")
+        val overheadSection = yaml.getConfigurationSection("settings.overhead-indicator")
+        val defaultOverhead = OverheadIndicatorSettings()
         val itemSection = rebirthSection?.getConfigurationSection("item")
 
         val itemMaterial = Material.matchMaterial(itemSection?.getString("material") ?: "POTION")
@@ -140,6 +142,22 @@ class RaceRegistry(
                 doubleSneakWindowMs = (activeSkillSection?.getLong("double-sneak-window-ms", 400L) ?: 400L)
                     .coerceIn(150L, 1500L),
                 sneakSwapTrigger = activeSkillSection?.getBoolean("sneak-swap-trigger", false) ?: false,
+            ),
+            overheadIndicator = OverheadIndicatorSettings(
+                enabled = overheadSection?.getBoolean("enabled", defaultOverhead.enabled) ?: defaultOverhead.enabled,
+                viewRangeBlocks = (overheadSection?.getDouble("view-range-blocks", defaultOverhead.viewRangeBlocks)
+                    ?: defaultOverhead.viewRangeBlocks).coerceIn(4.0, 128.0),
+                yOffset = (overheadSection?.getDouble("y-offset", defaultOverhead.yOffset.toDouble())
+                    ?: defaultOverhead.yOffset.toDouble()).toFloat().coerceIn(0.0f, 3.0f),
+                scale = (overheadSection?.getDouble("scale", defaultOverhead.scale.toDouble())
+                    ?: defaultOverhead.scale.toDouble()).toFloat().coerceIn(0.3f, 2.0f),
+                textOpacity = (overheadSection?.getInt("text-opacity", defaultOverhead.textOpacity)
+                    ?: defaultOverhead.textOpacity).coerceIn(30, 255),
+                hideWhenSneaking = overheadSection?.getBoolean("hide-when-sneaking", defaultOverhead.hideWhenSneaking)
+                    ?: defaultOverhead.hideWhenSneaking,
+                showToSelf = overheadSection?.getBoolean("show-to-self", defaultOverhead.showToSelf)
+                    ?: defaultOverhead.showToSelf,
+                format = overheadSection?.getString("format")?.takeIf { it.isNotBlank() } ?: defaultOverhead.format,
             ),
         )
     }
@@ -408,6 +426,35 @@ class RaceRegistry(
         bonusDamage = (section?.getDouble("bonus-damage", 0.0) ?: 0.0).coerceAtLeast(0.0),
         cleanseDebuffs = section?.getBoolean("cleanse-debuffs", false) ?: false,
         cureFireAndPoison = section?.getBoolean("cure-fire-and-poison", false) ?: false,
+        markDamageBonus = (section?.getDouble("mark-damage-bonus", 0.0) ?: 0.0).coerceIn(0.0, 2.0),
+        markSuppressCrits = section?.getBoolean("mark-suppress-crits", false) ?: false,
+        chainTargets = (section?.getInt("chain-targets", 0) ?: 0).coerceIn(0, 12),
+        chainRange = (section?.getDouble("chain-range", 7.0) ?: 7.0).coerceAtLeast(1.0),
+        chainDamageRatio = (section?.getDouble("chain-damage-ratio", 0.0) ?: 0.0).coerceIn(0.0, 1.5),
+        ambushMultiplier = (section?.getDouble("ambush-multiplier", 1.0) ?: 1.0).coerceIn(1.0, 5.0),
+        ambushArmorPierce = (section?.getDouble("ambush-armor-pierce", 0.0) ?: 0.0).coerceIn(0.0, 1.0),
+        decoyExplosionDamage = (section?.getDouble("decoy-explosion-damage", 0.0) ?: 0.0).coerceAtLeast(0.0),
+        decoyExplosionRadius = (section?.getDouble("decoy-explosion-radius", 5.0) ?: 5.0).coerceAtLeast(1.0),
+        hpDrainPercent = (section?.getDouble("hp-drain-percent", 0.0) ?: 0.0).coerceIn(0.0, 0.90),
+        summonCount = (section?.getInt("summon-count", 0) ?: 0).coerceIn(0, 8),
+        summonDurationTicks = (section?.getInt("summon-duration-ticks", 240) ?: 240).coerceAtLeast(20),
+        activeKillHeal = (section?.getDouble("active-kill-heal", 0.0) ?: 0.0).coerceAtLeast(0.0),
+        reflectDamageMultiplier = (section?.getDouble("reflect-damage-multiplier", 1.0) ?: 1.0).coerceIn(0.5, 4.0),
+        radiantBonusDamageFraction = (section?.getDouble("radiant-bonus-damage-fraction", 0.0) ?: 0.0).coerceIn(0.0, 2.0),
+        radiantBlindTicks = (section?.getInt("radiant-blind-ticks", 0) ?: 0).coerceAtLeast(0),
+        allyBuffRadius = (section?.getDouble("ally-buff-radius", 10.0) ?: 10.0).coerceAtLeast(1.0),
+        allyDamageReduction = (section?.getDouble("ally-damage-reduction", 0.0) ?: 0.0).coerceIn(0.0, 0.60),
+        allyDamageReductionTicks = (section?.getInt("ally-damage-reduction-ticks", 0) ?: 0).coerceAtLeast(0),
+        killExtendTicks = (section?.getInt("kill-extend-ticks", 0) ?: 0).coerceAtLeast(0),
+        maxExtendTicks = (section?.getInt("max-extend-ticks", 0) ?: 0).coerceAtLeast(0),
+        slamBonusDamage = (section?.getDouble("slam-bonus-damage", 0.0) ?: 0.0).coerceAtLeast(0.0),
+        slamKnockback = (section?.getDouble("slam-knockback", 0.0) ?: 0.0).coerceAtLeast(0.0),
+        firstHitSlowTicks = (section?.getInt("first-hit-slow-ticks", 0) ?: 0).coerceAtLeast(0),
+        firstHitSlowAmplifier = (section?.getInt("first-hit-slow-amplifier", 0) ?: 0).coerceAtLeast(0),
+        rootTicks = (section?.getInt("root-ticks", 0) ?: 0).coerceAtLeast(0),
+        rootAmplifier = (section?.getInt("root-amplifier", 0) ?: 0).coerceAtLeast(0),
+        rootRadius = (section?.getDouble("root-radius", 5.0) ?: 5.0).coerceAtLeast(1.0),
+        dashVelocity = (section?.getDouble("dash-velocity", 0.0) ?: 0.0).coerceIn(0.0, 2.0),
     )
 
     private fun parseTierSkillOverlay(
@@ -443,6 +490,35 @@ class RaceRegistry(
             bonusDamage = doubleOr(section, "bonus-damage", previous.bonusDamage).coerceAtLeast(0.0),
             cleanseDebuffs = boolOr(section, "cleanse-debuffs", previous.cleanseDebuffs),
             cureFireAndPoison = boolOr(section, "cure-fire-and-poison", previous.cureFireAndPoison),
+            markDamageBonus = doubleOr(section, "mark-damage-bonus", previous.markDamageBonus).coerceIn(0.0, 2.0),
+            markSuppressCrits = boolOr(section, "mark-suppress-crits", previous.markSuppressCrits),
+            chainTargets = intOr(section, "chain-targets", previous.chainTargets).coerceIn(0, 12),
+            chainRange = doubleOr(section, "chain-range", previous.chainRange).coerceAtLeast(1.0),
+            chainDamageRatio = doubleOr(section, "chain-damage-ratio", previous.chainDamageRatio).coerceIn(0.0, 1.5),
+            ambushMultiplier = doubleOr(section, "ambush-multiplier", previous.ambushMultiplier).coerceIn(1.0, 5.0),
+            ambushArmorPierce = doubleOr(section, "ambush-armor-pierce", previous.ambushArmorPierce).coerceIn(0.0, 1.0),
+            decoyExplosionDamage = doubleOr(section, "decoy-explosion-damage", previous.decoyExplosionDamage).coerceAtLeast(0.0),
+            decoyExplosionRadius = doubleOr(section, "decoy-explosion-radius", previous.decoyExplosionRadius).coerceAtLeast(1.0),
+            hpDrainPercent = doubleOr(section, "hp-drain-percent", previous.hpDrainPercent).coerceIn(0.0, 0.90),
+            summonCount = intOr(section, "summon-count", previous.summonCount).coerceIn(0, 8),
+            summonDurationTicks = intOr(section, "summon-duration-ticks", previous.summonDurationTicks).coerceAtLeast(20),
+            activeKillHeal = doubleOr(section, "active-kill-heal", previous.activeKillHeal).coerceAtLeast(0.0),
+            reflectDamageMultiplier = doubleOr(section, "reflect-damage-multiplier", previous.reflectDamageMultiplier).coerceIn(0.5, 4.0),
+            radiantBonusDamageFraction = doubleOr(section, "radiant-bonus-damage-fraction", previous.radiantBonusDamageFraction).coerceIn(0.0, 2.0),
+            radiantBlindTicks = intOr(section, "radiant-blind-ticks", previous.radiantBlindTicks).coerceAtLeast(0),
+            allyBuffRadius = doubleOr(section, "ally-buff-radius", previous.allyBuffRadius).coerceAtLeast(1.0),
+            allyDamageReduction = doubleOr(section, "ally-damage-reduction", previous.allyDamageReduction).coerceIn(0.0, 0.60),
+            allyDamageReductionTicks = intOr(section, "ally-damage-reduction-ticks", previous.allyDamageReductionTicks).coerceAtLeast(0),
+            killExtendTicks = intOr(section, "kill-extend-ticks", previous.killExtendTicks).coerceAtLeast(0),
+            maxExtendTicks = intOr(section, "max-extend-ticks", previous.maxExtendTicks).coerceAtLeast(0),
+            slamBonusDamage = doubleOr(section, "slam-bonus-damage", previous.slamBonusDamage).coerceAtLeast(0.0),
+            slamKnockback = doubleOr(section, "slam-knockback", previous.slamKnockback).coerceAtLeast(0.0),
+            firstHitSlowTicks = intOr(section, "first-hit-slow-ticks", previous.firstHitSlowTicks).coerceAtLeast(0),
+            firstHitSlowAmplifier = intOr(section, "first-hit-slow-amplifier", previous.firstHitSlowAmplifier).coerceAtLeast(0),
+            rootTicks = intOr(section, "root-ticks", previous.rootTicks).coerceAtLeast(0),
+            rootAmplifier = intOr(section, "root-amplifier", previous.rootAmplifier).coerceAtLeast(0),
+            rootRadius = doubleOr(section, "root-radius", previous.rootRadius).coerceAtLeast(1.0),
+            dashVelocity = doubleOr(section, "dash-velocity", previous.dashVelocity).coerceIn(0.0, 2.0),
         )
     }
 

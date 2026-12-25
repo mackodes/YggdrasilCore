@@ -165,6 +165,17 @@ data class ActiveSkillTriggerSettings(
     val sneakSwapTrigger: Boolean,
 )
 
+data class OverheadIndicatorSettings(
+    val enabled: Boolean = true,
+    val viewRangeBlocks: Double = 28.0,
+    val yOffset: Float = 0.28f,
+    val scale: Float = 0.80f,
+    val textOpacity: Int = 230,
+    val hideWhenSneaking: Boolean = true,
+    val showToSelf: Boolean = true,
+    val format: String = "<race_muted> <dark_gray>[</dark_gray><tier_color><tier></tier_color><dark_gray>]</dark_gray>",
+)
+
 data class FirstJoinSettings(
     val enabled: Boolean,
     val openDelayTicks: Long,
@@ -180,6 +191,7 @@ data class RaceSettings(
     val masterRune: MasterRuneSettings = MasterRuneSettings(),
     val runeShards: RuneShardSettings = RuneShardSettings(),
     val activeSkill: ActiveSkillTriggerSettings,
+    val overheadIndicator: OverheadIndicatorSettings = OverheadIndicatorSettings(),
 )
 
 data class RaceAttributeConfig(
@@ -269,6 +281,35 @@ data class RaceActiveSkillConfig(
     val bonusDamage: Double = 0.0,
     val cleanseDebuffs: Boolean = false,
     val cureFireAndPoison: Boolean = false,
+    val markDamageBonus: Double = 0.0,
+    val markSuppressCrits: Boolean = false,
+    val chainTargets: Int = 0,
+    val chainRange: Double = 7.0,
+    val chainDamageRatio: Double = 0.0,
+    val ambushMultiplier: Double = 1.0,
+    val ambushArmorPierce: Double = 0.0,
+    val decoyExplosionDamage: Double = 0.0,
+    val decoyExplosionRadius: Double = 5.0,
+    val hpDrainPercent: Double = 0.0,
+    val summonCount: Int = 0,
+    val summonDurationTicks: Int = 240,
+    val activeKillHeal: Double = 0.0,
+    val reflectDamageMultiplier: Double = 1.0,
+    val radiantBonusDamageFraction: Double = 0.0,
+    val radiantBlindTicks: Int = 0,
+    val allyBuffRadius: Double = 10.0,
+    val allyDamageReduction: Double = 0.0,
+    val allyDamageReductionTicks: Int = 0,
+    val killExtendTicks: Int = 0,
+    val maxExtendTicks: Int = 0,
+    val slamBonusDamage: Double = 0.0,
+    val slamKnockback: Double = 0.0,
+    val firstHitSlowTicks: Int = 0,
+    val firstHitSlowAmplifier: Int = 0,
+    val rootTicks: Int = 0,
+    val rootAmplifier: Int = 0,
+    val rootRadius: Double = 5.0,
+    val dashVelocity: Double = 0.0,
 )
 
 data class RaceTierSummary(
