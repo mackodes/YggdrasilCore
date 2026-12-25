@@ -20,6 +20,7 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | `/ygginfo [raceId]` | Publicly views the full Bloodline Codex (skills & passives across Tier I → Master) for your race or any race ID. | `yggdrasilcore.race.info` |
 | `/ygg race info [player]` | Views the informative Bloodline Codex for your race or another player's race. | `yggdrasilcore.race.info` / `yggdrasilcore.admin.race.info` |
 | `/ygg skill` | Activates your bloodline's active skill (alternative to Double-Sneak). | `yggdrasilcore.race.skill` |
+| `/ygg tag [on\|off]` | Toggles overhead race & tier tag visibility for yourself (useful for screenshots). | `yggdrasilcore.race.tag` |
 | `/ygg race set <player> <raceId>` | Assigns any bloodline (including Legendary ones) to an online player. | `yggdrasilcore.admin.race.set` |
 | `/ygg race reset <player> [openSelect]` | Clears a player's race and opens the selector (`true`, default) or assigns a random standard race (`false`). | `yggdrasilcore.admin.race.reset` |
 | `/ygg race give-draught <player> [amount]` | Gives Draught of Yggdrasil Rebirth item(s). | `yggdrasilcore.admin.race.give` |
@@ -76,7 +77,7 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | Command | Description | Permission |
 | :--- | :--- | :--- |
 | `/ygg mob list` | Lists all 8 Norse Elites, unlock levels, and enabled states. | `yggdrasilcore.mob.list` |
-| `/ygg mob range [min] [max]` | Views or updates the server's active hostile level range (broadcasts when raised). | `yggdrasilcore.admin.mob.manage` |
+| `/ygg mob difficulty [preset]` | Views or switches the realm difficulty preset (`midgard`, `jotunheim`, `helheim`, `fimbulwinter`, `ragnarok`). Broadcasts when difficulty rises. | `yggdrasilcore.admin.mob.manage` |
 | `/ygg mob scaling <on\|off>` | Toggles hostile mob level scaling live. | `yggdrasilcore.admin.mob.manage` |
 | `/ygg mob spawn <mobId> [level]` | Spawns a Norse Elite at your location with an optional level override. | `yggdrasilcore.admin.mob.spawn` |
 | `/ygg mob stats` | Shows active level range, scaling state, and current elite count. | `yggdrasilcore.admin.mob.manage` |
