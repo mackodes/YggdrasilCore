@@ -65,6 +65,14 @@ class RacesModule(
         messages = plugin.messages,
     )
     private val recipeManager = RaceRecipeManager(plugin, registry, manager)
+    private val overheadIndicator = RaceOverheadIndicator(
+        plugin = plugin,
+        registry = registry,
+        raceManager = manager,
+        keys = plugin.keys,
+        messages = plugin.messages,
+        hooks = plugin.hooks,
+    )
 
     override fun enable() {
         registry.reload()
@@ -75,21 +83,26 @@ class RacesModule(
         }
         plugin.server.pluginManager.registerEvents(listener, plugin)
         plugin.server.pluginManager.registerEvents(recipeManager, plugin)
+        plugin.server.pluginManager.registerEvents(overheadIndicator, plugin)
         skillService.start()
         auraTask.start()
+        overheadIndicator.start()
         plugin.server.onlinePlayers.forEach { manager.applyBaseModifiers(it) }
     }
 
     override fun reload() {
         registry.reload()
         recipeManager.registerRecipes()
+        overheadIndicator.refreshAll()
         plugin.server.onlinePlayers.forEach { manager.applyBaseModifiers(it) }
     }
 
     override fun disable() {
         auraTask.stop()
         skillService.stop()
+        overheadIndicator.stop()
         recipeManager.unregisterRecipes()
+        HandlerList.unregisterAll(overheadIndicator)
         HandlerList.unregisterAll(listener)
         HandlerList.unregisterAll(recipeManager)
         listener.clearSessionState()

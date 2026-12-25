@@ -1,5 +1,6 @@
 package com.mackodes.yggdrasilcore.core.hooks
 
+import net.milkbowl.vault.chat.Chat
 import net.milkbowl.vault.economy.Economy
 import org.bukkit.plugin.Plugin
 
@@ -10,6 +11,8 @@ class HookRegistry(
     var bedrock: BedrockHook = NoOpBedrockHook
         private set
     var economy: EconomyHook = FallbackEconomyHook
+        private set
+    var chatMeta: ChatMetaHook = NoOpChatMetaHook
         private set
     var auth: AuthHook = NoOpAuthHook
         private set
@@ -31,6 +34,16 @@ class HookRegistry(
             val registration = plugin.server.servicesManager.getRegistration(Economy::class.java)
             if (registration != null) {
                 economy = VaultEconomyHook(registration.provider)
+            }
+            val chatRegistration = plugin.server.servicesManager.getRegistration(Chat::class.java)
+            if (chatRegistration != null) {
+                chatMeta = VaultChatMetaHook(chatRegistration.provider)
+            }
+        }
+
+        if (!chatMeta.available) {
+            LuckPermsReflectionChatMetaHook.tryCreate(plugin)?.let { lpHook ->
+                chatMeta = lpHook
             }
         }
 
@@ -76,6 +89,7 @@ class HookRegistry(
     fun activeHookNames(): List<String> = buildList {
         if (bedrock.available) add("Floodgate")
         if (economy.available) add("Vault")
+        chatMeta.sourceName?.let { add(it) }
         if (placeholderExpansion != null) add("PlaceholderAPI")
         auth.pluginName?.let { add(it) }
     }
