@@ -19,7 +19,7 @@ class BossLogicTest {
         tracker.record(charlie, "Charlie", 90.0)
         tracker.record(leecher, "Leecher", 10.0)
 
-        val summary = tracker.resolve(minShare = 0.05, slayerId = bob, slayerName = "Bob")
+        val summary = tracker.resolve(minShare = 0.05, slayerId = bob, slayerName = "Bob", minDamage = 30.0)
         assertEquals(500.0, summary.totalDamage, 1e-6)
         val champion = requireNotNull(summary.champion)
         assertEquals(bob, champion.playerId)
@@ -27,6 +27,7 @@ class BossLogicTest {
 
         assertEquals(listOf(alice, charlie), summary.participants.map { it.playerId })
         assertEquals(listOf(40, 18), summary.participants.map { it.sharePercent })
+        assertEquals(4, tracker.contributorCount())
     }
 
     @Test
