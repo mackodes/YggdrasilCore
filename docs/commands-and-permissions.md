@@ -44,6 +44,13 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | `/ygg artifact list` | Lists all configured Mythic Artifacts and their IDs. | `yggdrasilcore.artifact.list` |
 | `/ygg artifact give <player> <artifactId> [amount]` | Gives Mythic Artifact item(s) to an online player. | `yggdrasilcore.admin.artifact.give` |
 
+## Norse Armors (`armors`)
+
+| Command | Description | Permission |
+| :--- | :--- | :--- |
+| `/ygg armor list` | Lists all configured Norse armor pieces and their sets. | `yggdrasilcore.armor.list` |
+| `/ygg armor give <player> <armorId> [amount]` | Gives Norse armor piece(s) to an online player. | `yggdrasilcore.admin.armor.give` |
+
 ## Jarl's Vaults (`vaults`)
 
 | Command | Description | Permission |

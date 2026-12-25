@@ -9,8 +9,13 @@ YggdrasilCore runs standalone on Paper 1.26+. When any of these plugins are inst
 
 ## Vault
 - **Plugin name:** `Vault`
-- **What it does:** Pays currency bonuses from bloodline fortune/prosperity perks and relics through `EconomyHook`.
-- **Without it:** If Vault or an economy provider isn't loaded, payouts fall back to gold ingots and gold nuggets.
+- **What it does:** Pays currency bonuses from bloodline fortune/prosperity perks and relics through `EconomyHook`, and reads player rank prefixes/suffixes for the overhead race indicator via `VaultChatMetaHook` when a Vault-compatible chat plugin is loaded.
+- **Without it:** Economy payouts fall back to gold ingots and gold nuggets, and chat metadata falls back to LuckPerms directly (or plain player names).
+
+## LuckPerms
+- **Plugin name:** `LuckPerms`
+- **What it does:** Provides player rank prefixes and suffixes for the overhead race indicator through `LuckPermsReflectionChatMetaHook` as an automatic fallback when Vault Chat isn't available, supporting legacy `&`/`§`, hex, and MiniMessage formatting.
+- **Without it:** Overhead indicators simply display the player's plain name on Line 2.
 
 ## PlaceholderAPI
 - **Plugin name:** `PlaceholderAPI`

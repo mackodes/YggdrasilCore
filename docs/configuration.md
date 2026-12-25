@@ -13,6 +13,7 @@ modules:
   talismans: true
   runic: true
   artifacts: true
+  armors: true
   vaults: true
   bosses: true
   mobs: true
@@ -49,10 +50,11 @@ Configures the Bloodlines & Origins (`races`) module:
 - **`settings.master-rune`**: Base item template for Norse Master Runes (`Tier III → Master`).
 - **`settings.rune-shards`**: Defines the 3 Norse crafting shards (`tier2`, `tier3`, `master`) used to forge bloodline runes.
 - **`settings.active-skill`**: `double-sneak-trigger` (default `true`), `double-sneak-window-ms` (default `400`), and optional `sneak-swap-trigger` (default `false`), all alongside `/ygg skill`.
+- **`settings.overhead-indicator`**: Controls the 2-line passenger `TextDisplay` above players (`enabled`, `view-range-blocks`, `y-offset`, `scale`, `text-opacity`, `hide-when-sneaking`, `show-to-self`, and `format`). Line 2 pulls the player's LuckPerms or Vault chat prefix/suffix automatically.
 - **`races.<id>`**: Defines each standard (`selectable: true`) or legendary (`selectable: false`, `legendary: true`) bloodline:
   - **Icons & display:** `icon`, `icon-model`, `icon-glyph`, `menu-slot`, `bedrock-icon` (pack path or HTTP/HTTPS URL), `upgrade-rune-model`, `upgrade-rune-custom-model-data`, `tier3-rune-model`, `tier3-rune-custom-model-data`, `catalyst`, `master-rune-name`, `master-rune-model`, `master-rune-custom-model-data`, `trade-off`, and optional `passive-aura-color`.
   - **Stats & combat:** `attributes`, `combat` multipliers (including `all-damage-reduction`, `dodge-chance`, `projectile-dodge-chance`, `melee-lifesteal`, `immune-fire`, `low-health-resist-*`, `kill-heal-*`, `ally-aura-damage-reduction`, `wet-damage-multiplier`, `flora-projectile-reduction`, `undying-cooldown-seconds`, `undying-heal-amount`, `undying-invuln-ticks`), and `utility` bonuses (including `xp-orb-bonus`, `water-breathing-in-water`, `glide-no-hunger-drain`, `golden-fortune-chance`).
-  - **Active skill:** `skill.type` (`VALKYRIE_ASCENT`, `BERSERKER_FURY`, `HYMN_OF_RENEWAL`, `TEMPEST_SURGE`, `WORLD_TREE_EMBRACE`, `SEER_REFLEX`, `ALLFATHER_SIGHT_WARD`, `WRATH_OF_MIDGARD`, `TRICKSTER_DECOY`, `GRASP_OF_HELHEIM`, `BIFROST_VIGILANCE`, or `NONE`), cooldown, duration, `aura-color`, `instant-heal`, `bonus-damage`, `cleanse-debuffs`, and `cure-fire-and-poison`.
+  - **Active skill:** `skill.type` (`VALKYRIE_ASCENT`, `BERSERKER_FURY`, `HYMN_OF_RENEWAL`, `TEMPEST_SURGE`, `WORLD_TREE_EMBRACE`, `SEER_REFLEX`, `ALLFATHER_SIGHT_WARD`, `WRATH_OF_MIDGARD`, `TRICKSTER_DECOY`, `GRASP_OF_HELHEIM`, `BIFROST_VIGILANCE`, or `NONE`), cooldown, duration, `aura-color`, `instant-heal`, `bonus-damage`, `cleanse-debuffs`, `cure-fire-and-poison`, and per-skill scaling parameters (damage multipliers, radii, durations, summon/chain counts, etc.).
   - **Tiers (`tiers.2`, `tiers.3`, `tiers.4`):** Cumulative overrides for **Tier II**, **Tier III**, and **Master** (`name`, `lore`, `attributes`, `combat`, `utility`, and `skill` scaling via `duration-bonus-ticks`, `cooldown-multiplier`, `extra-heal`, `cleanse-debuffs`, `cure-fire-and-poison`). Legendary bloodlines always operate at **Master** power.
 
 ## `talismans.yml`
@@ -66,6 +68,13 @@ Configures portable Norse Talismans (`talismans` module):
 
 Configures the 9 Mythic Artifacts (`artifacts` module):
 - **`artifacts.<id>`**: Defines `type` (`MJOLNIR`, `GUNGNIR`, `TYRFING`, `GRAM`, `HOFUND`, `SKOFNUNG`, `IVALDIS_REPEATER`, `LAEVATEINN`, `SVALINN`), `material`, `item-model`, `custom-model-data` (`1301–1309`), `unbreakable`, `glint`, `cooldown-seconds`, `lore`, and per-artifact `stats`.
+
+## `armors.yml`
+
+Configures **Runic Battlegear** and **Odin's Golden Armor** (`armors` module):
+- **`settings`**: `smithing-enabled` and `preserve-enchantments-on-upgrade`.
+- **`sets`**: Configures `runic` and `odin` set rules (`requires-master-tier`, 2-piece projectile/explosion/magic damage reductions, 4-piece race skill cooldown reduction, cast Absorption/Resistance buffs, and emergency poise threshold/cooldown).
+- **`armors.<id>`**: Defines each piece (`runic_helmet`, `runic_chestplate`, `runic_leggings`, `runic_boots`, `odin_helmet`, `odin_chestplate`, `odin_leggings`, `odin_boots`) with `set`, `slot`, `material`, `item-model`, `equipment-asset`, `custom-model-data` (`1601–1608`), `unbreakable`, `glint`, `requires-master-tier`, `smithing-template-rune`, `smithing-from`, `smithing-addition-material`, `attributes`, and `lore`.
 
 ## `vaults.yml`
 

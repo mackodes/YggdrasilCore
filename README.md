@@ -7,8 +7,9 @@ YggdrasilCore is a Vanilla+ gameplay plugin for Paper (1.26+) inspired by Norse 
 ### Bloodlines & Origins 
 Players choose a Norse bloodline that shapes how they fight, explore, and progress:
 
-- **Standard Bloodlines:** 6 selectable origins (`Valkyrie-Sworn`, `Einjar-Born`, `Skald-Weaver`, `Fjord-Voyager`, `Yggdrasil-Verdant`, and `Vanaheim-Seer`) that progress from **Tier I** to **Master**, unlocking stronger passives and longer active skills as they ascend.
-- **Legendary Bloodlines:** 5 rare origins (`Allfather's Chosen`, `Thunder-Sworn`, `Trickster's Shadow`, `Helheim Sovereign`, and `Bifrost Warden`) starting at Master power with mythic passives, auras, and unique survival mechanics.
+- **Standard Bloodlines:** 6 selectable origins (`Valkyrie-Sworn`, `Einjar-Born`, `Skald-Weaver`, `Fjord-Voyager`, `Yggdrasil-Verdant`, and `Vanaheim-Seer`) that progress from **Tier I** to **Master**, unlocking stronger passives, active skills, and longer durations as they ascend.
+- **Legendary Bloodlines:** 5 rare origins (`Allfather's Chosen`, `Thunder-Sworn`, `Trickster's Shadow`, `Helheim Sovereign`, and `Bifrost Warden`) starting at Master power with mythic passives, active skills, auras, and unique survival mechanics.
+- **Overhead Race Indicator:** Proximity 2-line display above each player showing their bloodline and tier alongside their LuckPerms or Vault chat rank (visible in third-person view and hidden when sneaking).
 - **Cross-Platform Menus:** Native UIs on both Java and Bedrock for picking a bloodline, rolling a random one, checking your live progress with `/yggprofile`, and browsing full tier details with `/ygginfo`.
 - **Simple Skill Activation:** Trigger active abilities mid-combat with Double-Sneak or `/ygg skill`.
 - **Rebirth, Ascension & Admin Controls:** Ascend through **Tier II**, **Tier III**, and **Master** using Bloodline Runes or craftable Norse rune shards (`Asgardian Ember`, `Niflheim Frost`, and `Valhalla Aether`), switch races using the **Draught of Yggdrasil Rebirth**, assign or reset player races, or temporarily seal standard bloodline powers during events.
@@ -18,6 +19,11 @@ Players choose a Norse bloodline that shapes how they fight, explore, and progre
 
 ### Mythic Artifacts
 9 Norse mythic weapons and shields (`Mjölnir`, `Gungnir`, `Tyrfing`, `Gram`, `Hofund`, `Skofnung`, `Ivaldi's Repeater`, `Lævateinn`, and `Svalinn`) with zero-loss returning throws, boss-slaying strikes, timed shield parries, and resource-pack ready models.
+
+### Norse Armors
+Two upgradeable 4-piece armor sets forged at the Smithing Table while keeping your existing enchantments:
+- **Runic Battlegear (Silver Viking Plate):** Upgraded from Netherite armor using a **Jarl Key Rune** and Iron Block. Grants 2-piece projectile/explosion reduction and 4-piece skill cooldown reduction with Absorption on cast.
+- **Odin's Golden Armor (Master Tier):** Upgraded from Runic Battlegear using an **Odin Key Rune** and Gold Block. Requires Master bloodline tier to wear, adding stronger magic/projectile/explosion reductions, skill cooldown reduction, cast Resistance + Absorption, an emergency low-HP poise pulse, custom worn layers, and a 3D winged crown-helm.
 
 ### Jarl's Vaults
 3 progression-based reward vaults (`Karl's Ironbound Vault`, `Jarl's Runic Vault`, and `Odin's Mythic Vault`) with animated Java & Bedrock reward rolls, drop previews, guaranteed milestone protection, and craftable keys earned through exploration and boss fights. Each vault can be enabled or disabled individually and opened at bound vault blocks or directly from your hand.
@@ -32,7 +38,7 @@ All naturally spawning hostile mobs scale within a live level range controlled b
 
 - Runs standalone on **Paper 1.26+** (or compatible forks).
 - Works with **Geyser / Floodgate** for Bedrock players.
-- Optional support for **Vault**, **PlaceholderAPI**, and login plugins like **AuthMe**.
+- Optional support for **LuckPerms**, **Vault**, **PlaceholderAPI**, and login plugins like **AuthMe**.
 
 ## Documentation
 

@@ -10,7 +10,7 @@ YggdrasilCore is written in Kotlin for **Paper 1.26+**. Gameplay features live i
 
 - **`core/config`**: YAML file handling (`ConfigManager`), MiniMessage formatting (`MessageService`), shared PDC/attribute keys (`PluginKeys`), and item builders using `DataComponentTypes` (`DataItemBuilder`).
 - **`core/database`**: `HikariCP` pool management (`DatabaseManager`), schema migrations (`SchemaMigrator`: `v1` base tables, `v2` `race_suppressed`, `v3` `ygg_race_tiers`), JDBC queries (`PlayerProfileRepository`), and dirty-tracked caching (`PlayerProfileCache`). All database reads and writes run on a virtual-thread `CoroutineDispatcher`.
-- **`core/hooks`**: Safe wrappers for optional plugins (`Floodgate` with Cumulus forms, `Vault`, `PlaceholderAPI`, and `AuthMe` plus command-based auth fallback). Everything degrades cleanly when a plugin isn't installed.
+- **`core/hooks`**: Safe wrappers for optional plugins (`Floodgate` with Cumulus forms, `Vault` economy & chat metadata, `LuckPerms` reflection fallback via `ChatMetaHook`, `PlaceholderAPI`, and `AuthMe` plus command-based auth fallback). Everything degrades cleanly when a plugin isn't installed.
 - **`core/model`**: Native visuals via `VanillaItemModelProvider` (`DataComponentTypes.ITEM_MODEL` with optional `custom_model_data`) and `DisplayEntityRigProvider` (`ItemDisplay` / `BlockDisplay` rigs).
 - **`core/ui`**: Click-locked chest menus (`MenuView`, `MenuManager`) for inventory GUIs, paired with native Paper `Dialog` and Bedrock Cumulus forms (`RaceSelectionUi`).
 - **`core/module`**: Module lifecycle (`FeatureModule`, `ModuleRegistry`), cross-module stat stacking (`BonusModifierService`), item grants (`ItemGrantRegistry`), profile summaries (`ProfileSectionRegistry`), and boss entity tagging (`BossEntityTag`).
@@ -22,8 +22,10 @@ YggdrasilCore is written in Kotlin for **Paper 1.26+**. Gameplay features live i
 
 ## Modules
 
-1. `races` — Bloodlines & Origins 
-2. `talismans` — Norse Talismans 
-3. `artifacts` — Mythic Artifacts 
-4. `vaults` — Jarl's Vaults 
-5. `bosses` — World Bosses
+1. `races` — Bloodlines & Origins
+2. `talismans` — Norse Talismans
+3. `artifacts` — Mythic Artifacts
+4. `armors` — Norse Armors
+5. `vaults` — Jarl's Vaults
+6. `bosses` — World Bosses
+7. `mobs` — Levelled Mobs & Norse Elites
