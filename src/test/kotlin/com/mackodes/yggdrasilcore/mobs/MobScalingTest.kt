@@ -36,5 +36,21 @@ class MobScalingTest {
         assertTrue(MobScalingFormula.isDifficultyIncrease(1, 10, 5, 10))
         assertFalse(MobScalingFormula.isDifficultyIncrease(10, 25, 5, 20))
         assertFalse(MobScalingFormula.isDifficultyIncrease(10, 25, 10, 25))
+
+        val baseDmg = MobScalingFormula.effectiveSkillDamage(10.0, 1.15, 25, enraged = false, settings = settings)
+        val enragedDmg = MobScalingFormula.effectiveSkillDamage(10.0, 1.15, 25, enraged = true, settings = settings)
+        assertEquals(10.0 * 1.15 * 1.432, baseDmg, 1e-6)
+        assertEquals(baseDmg * settings.enrageDamageMultiplier, enragedDmg, 1e-6)
+
+        assertEquals(10000L, MobScalingFormula.effectiveCooldownMillis(10, enraged = false, settings = settings))
+        assertEquals(7500L, MobScalingFormula.effectiveCooldownMillis(10, enraged = true, settings = settings))
+        assertEquals(2500L, MobScalingFormula.effectiveCooldownMillis(3, enraged = true, settings = settings))
+
+        val cappedSettings = settings.copy(maxSkillDamage = 25.0)
+        assertEquals(
+            25.0,
+            MobScalingFormula.effectiveSkillDamage(20.0, 1.5, 100, enraged = true, settings = cappedSettings),
+            1e-6,
+        )
     }
 }

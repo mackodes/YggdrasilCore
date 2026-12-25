@@ -27,14 +27,46 @@ class MobConfigTest {
         val races = RaceRegistry(configManager, logger).apply { reload() }
 
         assertTrue(mobs.settings.scalingEnabled)
+        assertEquals("midgard", mobs.settings.activeDifficulty)
         assertEquals(1, mobs.settings.minLevel)
-        assertEquals(10, mobs.settings.maxLevel)
+        assertEquals(20, mobs.settings.maxLevel)
         assertEquals(1.0, mobs.settings.levelChance, 1e-6)
         assertFalse(mobs.settings.scaleSpawnerMobs)
         assertTrue(mobs.settings.announceRangeChange)
-        assertEquals(40, mobs.settings.maxActiveNorseMobs)
-        assertEquals(2, mobs.settings.maxNorsePerChunk)
+        assertEquals(0.025, mobs.settings.norseSpawnChance, 1e-6)
+        assertEquals(
+            listOf("midgard", "jotunheim", "helheim", "fimbulwinter", "ragnarok"),
+            mobs.allPresets().map { it.id },
+        )
+        assertEquals(32, mobs.settings.maxActiveNorseMobs)
+        assertEquals(1, mobs.settings.maxNorsePerChunk)
         assertEquals(20L, mobs.settings.skillTickIntervalTicks)
+        assertTrue(mobs.settings.showHealthInName)
+        assertEquals(2500L, mobs.settings.globalSkillLockMs)
+        assertEquals(0.50, mobs.settings.enrageHealthThreshold, 1e-6)
+        assertEquals(1.20, mobs.settings.enrageDamageMultiplier, 1e-6)
+        assertEquals(0.75, mobs.settings.enrageCooldownMultiplier, 1e-6)
+        assertEquals(0.03, mobs.settings.enrageSpeedBonus, 1e-6)
+
+        val prog = mobs.settings.progression
+        assertEquals(300.0, prog.spawnSafeRadiusBlocks, 1e-6)
+        assertEquals(12, prog.spawnSafeMaxHostileLevel)
+        assertTrue(prog.tierAwareSpawning)
+        assertEquals(48.0, prog.tierScanRadiusBlocks, 1e-6)
+        assertEquals(15, prog.tier1MaxUnlockLevel)
+        assertEquals(20, prog.tier1MaxMobLevel)
+        assertEquals(35, prog.tier2MaxUnlockLevel)
+        assertEquals(40, prog.tier2MaxMobLevel)
+        assertEquals(0.018, mobs.settings.healthPerLevel, 1e-6)
+        assertEquals(0.013, mobs.settings.damagePerLevel, 1e-6)
+        assertEquals(32.0, mobs.settings.maxSkillDamage, 1e-6)
+        assertTrue(mobs.settings.antiCheese.enabled)
+        assertEquals(40.0, mobs.settings.antiCheese.followRangeBlocks, 1e-6)
+        assertEquals(16.0, mobs.settings.antiCheese.rangedWardStartBlocks, 1e-6)
+        assertEquals(28.0, mobs.settings.antiCheese.rangedWardMaxBlocks, 1e-6)
+        assertEquals(0.50, mobs.settings.antiCheese.rangedWardMinReduction, 1e-6)
+        assertEquals(0.80, mobs.settings.antiCheese.rangedWardMaxReduction, 1e-6)
+        assertFalse(prog.applyInNetherAndEnd)
 
         val all = mobs.all()
         assertEquals(8, all.size)
@@ -57,8 +89,17 @@ class MobConfigTest {
         val validRaceShards = races.settings.runeShards.all().map { "race_shard_${it.id}" }.toSet()
         val validDescriptors = validVaultKeys + validVaultMaterials + validRaceShards
 
+        val primarySkills = mutableSetOf<NorseMobSkill>()
+        val secondarySkills = mutableSetOf<NorseMobSkill>()
         all.forEach { mob ->
             assertTrue(mob.enabled)
+            assertTrue(mob.secondarySkill != NorseMobSkill.NONE, "Mob '${mob.id}' must define a secondary skill")
+            assertTrue(mob.secondarySkill != mob.skill, "Mob '${mob.id}' secondary skill must differ from primary")
+            assertTrue(mob.baseHealth >= 65.0, "Mob '${mob.id}' health should be miniboss-tier")
+            assertTrue(mob.baseArmorToughness >= 2.0, "Mob '${mob.id}' should have armor toughness")
+            assertTrue(mob.knockbackResistance in 0.3..1.0, "Mob '${mob.id}' should have knockback resistance")
+            primarySkills.add(mob.skill)
+            secondarySkills.add(mob.secondarySkill)
             assertTrue(mob.drops.isNotEmpty(), "Mob '${mob.id}' must define drops")
             mob.drops.forEach { drop ->
                 assertTrue(
@@ -67,20 +108,29 @@ class MobConfigTest {
                 )
             }
         }
+        assertEquals(8, primarySkills.size, "All 8 minibosses should have distinct primary skills")
+        assertEquals(8, secondarySkills.size, "All 8 minibosses should have distinct secondary skills")
 
         val draugr = requireNotNull(mobs.get("draugr_marauder"))
         assertTrue(draugr.matchesSpawnContext(World.Environment.NORMAL, "plains", 64.0, 10))
         assertFalse(draugr.matchesSpawnContext(World.Environment.NETHER, "nether_wastes", 64.0, 10))
 
         val valkyrie = requireNotNull(mobs.get("fallen_valkyrie"))
-        assertFalse(valkyrie.matchesSpawnContext(World.Environment.THE_END, "end_highlands", 64.0, 10))
-        assertTrue(valkyrie.matchesSpawnContext(World.Environment.THE_END, "end_highlands", 64.0, 30))
+        assertFalse(valkyrie.matchesSpawnContext(World.Environment.THE_END, "end_highlands", 64.0, mobs.settings.maxLevel))
+        assertTrue(valkyrie.matchesSpawnContext(World.Environment.THE_END, "end_highlands", 64.0, 60))
 
-        mobs.updateRange(15, 30)
-        assertEquals(15, mobs.settings.minLevel)
-        assertEquals(30, mobs.settings.maxLevel)
+        val ragnarok = requireNotNull(mobs.setDifficulty("ragnarok"))
+        assertEquals("ragnarok", ragnarok.id)
+        assertEquals("ragnarok", mobs.settings.activeDifficulty)
+        assertEquals(75, mobs.settings.minLevel)
+        assertEquals(100, mobs.settings.maxLevel)
+        assertEquals(0.070, mobs.settings.norseSpawnChance, 1e-6)
+        assertTrue(valkyrie.matchesSpawnContext(World.Environment.THE_END, "end_highlands", 64.0, mobs.settings.maxLevel))
+
         val reloaded = MobRegistry(configManager, logger).apply { reload() }
-        assertEquals(15, reloaded.settings.minLevel)
-        assertEquals(30, reloaded.settings.maxLevel)
+        assertEquals("ragnarok", reloaded.settings.activeDifficulty)
+        assertEquals(75, reloaded.settings.minLevel)
+        assertEquals(100, reloaded.settings.maxLevel)
+        assertEquals(0.070, reloaded.settings.norseSpawnChance, 1e-6)
     }
 }

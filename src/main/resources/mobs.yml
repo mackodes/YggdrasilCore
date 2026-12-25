@@ -1,20 +1,48 @@
 settings:
   scaling-enabled: true
-  min-level: 1
-  max-level: 10
+  active-difficulty: midgard
   level-chance: 1.0
   scale-spawner-mobs: false
   show-hostile-level-tag: true
-  health-per-level: 0.025
-  damage-per-level: 0.018
+  health-per-level: 0.018
+  damage-per-level: 0.013
+  max-skill-damage: 32.0
   armor-per-10-levels: 0.8
   xp-bonus-per-level: 0.02
   announce-range-change: true
   norse-mobs-enabled: true
-  norse-spawn-chance: 0.05
-  max-active-norse-mobs: 40
-  max-norse-per-chunk: 2
+  norse-spawn-chance: 0.035
+  max-active-norse-mobs: 32
+  max-norse-per-chunk: 1
   skill-tick-interval-ticks: 20
+  show-health-in-name: true
+  global-skill-lock-ms: 2500
+  enrage-health-threshold: 0.50
+  enrage-damage-multiplier: 1.20
+  enrage-cooldown-multiplier: 0.75
+  enrage-speed-bonus: 0.03
+  progression:
+    spawn-safe-radius-blocks: 300.0
+    spawn-safe-max-hostile-level: 12
+    tier-aware-spawning: true
+    tier-scan-radius-blocks: 48.0
+    tier1-max-unlock-level: 15
+    tier1-max-mob-level: 20
+    tier2-max-unlock-level: 35
+    tier2-max-mob-level: 40
+    apply-in-nether-and-end: false
+  anti-cheese:
+    enabled: true
+    follow-range-blocks: 40.0
+    ranged-ward-start-blocks: 16.0
+    ranged-ward-max-blocks: 28.0
+    ranged-ward-min-reduction: 0.50
+    ranged-ward-max-reduction: 0.80
+    counter-cooldown-seconds: 9
+    pillar-height-diff-blocks: 3.5
+    pillar-horizontal-range-blocks: 7.5
+    out-of-combat-regen-delay-seconds: 12
+    out-of-combat-regen-percent-per-sec: 0.04
   eligible-hostiles:
     - ZOMBIE
     - ZOMBIE_VILLAGER
@@ -44,15 +72,54 @@ settings:
     - GUARDIAN
     - BREEZE
 
+difficulties:
+  midgard:
+    order: 1
+    display-name: "<green><bold>Dawn of Midgard</bold></green>"
+    subtitle: "Peaceful Beginnings"
+    min-level: 1
+    max-level: 20
+    norse-spawn-chance: 0.025
+  jotunheim:
+    order: 2
+    display-name: "<aqua><bold>Frost of Jötunheim</bold></aqua>"
+    subtitle: "The Giants Stir"
+    min-level: 15
+    max-level: 40
+    norse-spawn-chance: 0.035
+  helheim:
+    order: 3
+    display-name: "<dark_purple><bold>Shadow of Helheim</bold></dark_purple>"
+    subtitle: "The Dead Rise"
+    min-level: 35
+    max-level: 60
+    norse-spawn-chance: 0.045
+  fimbulwinter:
+    order: 4
+    display-name: "<blue><bold>Fimbulwinter</bold></blue>"
+    subtitle: "The Endless Winter"
+    min-level: 55
+    max-level: 80
+    norse-spawn-chance: 0.055
+  ragnarok:
+    order: 5
+    display-name: "<dark_red><bold>Ragnarök</bold></dark_red>"
+    subtitle: "Twilight of the Gods"
+    min-level: 75
+    max-level: 100
+    norse-spawn-chance: 0.070
+
 norse-mobs:
   draugr_marauder:
     enabled: true
     display-name: "<dark_aqua><bold>Draugr Marauder</bold></dark_aqua>"
     carrier: ZOMBIE
-    scale: 1.08
-    base-health: 34.0
+    scale: 1.16
+    base-health: 65.0
     base-damage: 6.5
-    base-armor: 4.0
+    base-armor: 6.0
+    base-armor-toughness: 2.0
+    knockback-resistance: 0.40
     movement-speed: 0.25
     min-unlock-level: 1
     dimensions: [NORMAL]
@@ -60,146 +127,64 @@ norse-mobs:
     weapon: IRON_AXE
     helmet: CHAINMAIL_HELMET
     chestplate: CHAINMAIL_CHESTPLATE
+    leggings: CHAINMAIL_LEGGINGS
+    boots: IRON_BOOTS
     skill: GRAVE_CLEAVE
     skill-cooldown-seconds: 8
+    secondary-skill: SEPULCHRAL_LEAP
+    secondary-cooldown-seconds: 12
+    skill-damage-multiplier: 1.0
+    poison-wither-immune: true
+    enrage-roar-radius: 4.5
     drops:
       - item: vault_material_runic_key_shard
         min: 1
-        max: 1
-        chance: 0.18
+        max: 2
+        chance: 0.26
       - item: race_shard_tier2
         min: 1
-        max: 1
-        chance: 0.16
+        max: 2
+        chance: 0.24
       - item: vault_key_karls_wooden
         min: 1
         max: 1
-        chance: 0.03
+        chance: 0.05
 
   frost_jotunn_raider:
     enabled: true
     display-name: "<aqua><bold>Frost Jotunn Raider</bold></aqua>"
     carrier: STRAY
-    scale: 1.14
-    base-health: 38.0
+    scale: 1.24
+    base-health: 75.0
     base-damage: 6.5
-    base-armor: 4.0
-    movement-speed: 0.26
-    min-unlock-level: 5
-    dimensions: [NORMAL]
-    biomes: [snow, ice, frozen, taiga, grove, peak, jagged]
-    weapon: BOW
-    helmet: LEATHER_HELMET
-    chestplate: CHAINMAIL_CHESTPLATE
-    skill: CHILLING_VOLLEY
-    skill-cooldown-seconds: 7
-    drops:
-      - item: vault_material_runic_key_shard
-        min: 1
-        max: 1
-        chance: 0.22
-      - item: race_shard_tier2
-        min: 1
-        max: 1
-        chance: 0.18
-      - item: race_shard_tier3
-        min: 1
-        max: 1
-        chance: 0.08
-      - item: vault_key_karls_wooden
-        min: 1
-        max: 1
-        chance: 0.04
-
-  fjord_reaver:
-    enabled: true
-    display-name: "<blue><bold>Fjord Reaver</bold></blue>"
-    carrier: DROWNED
-    scale: 1.10
-    base-health: 38.0
-    base-damage: 7.0
-    base-armor: 4.0
-    movement-speed: 0.26
-    min-unlock-level: 5
-    dimensions: [NORMAL]
-    biomes: [ocean, river, beach, shore]
-    weapon: TRIDENT
-    helmet: TURTLE_HELMET
-    chestplate: CHAINMAIL_CHESTPLATE
-    skill: TIDAL_PULL
-    skill-cooldown-seconds: 9
-    drops:
-      - item: vault_material_runic_key_shard
-        min: 1
-        max: 1
-        chance: 0.22
-      - item: race_shard_tier2
-        min: 1
-        max: 1
-        chance: 0.18
-      - item: race_shard_tier3
-        min: 1
-        max: 1
-        chance: 0.10
-      - item: vault_key_karls_wooden
-        min: 1
-        max: 1
-        chance: 0.04
-
-  seidr_witch:
-    enabled: true
-    display-name: "<light_purple><bold>Seiðr Hexweaver</bold></light_purple>"
-    carrier: WITCH
-    scale: 1.06
-    base-health: 40.0
-    base-damage: 6.0
-    base-armor: 3.0
+    base-armor: 7.0
+    base-armor-toughness: 3.0
+    knockback-resistance: 0.45
     movement-speed: 0.26
     min-unlock-level: 8
     dimensions: [NORMAL]
-    biomes: [swamp, mangrove, dark_forest, pale_garden, lush_caves, dripstone]
-    skill: WYRD_HEX
-    skill-cooldown-seconds: 10
-    drops:
-      - item: vault_material_runic_key_shard
-        min: 1
-        max: 1
-        chance: 0.22
-      - item: race_shard_tier2
-        min: 1
-        max: 1
-        chance: 0.20
-      - item: race_shard_tier3
-        min: 1
-        max: 1
-        chance: 0.10
-      - item: vault_key_karls_wooden
-        min: 1
-        max: 1
-        chance: 0.04
-
-  einherjar_revenant:
-    enabled: true
-    display-name: "<gold><bold>Einherjar Revenant</bold></gold>"
-    carrier: VINDICATOR
-    scale: 1.10
-    base-health: 46.0
-    base-damage: 8.0
-    base-armor: 6.0
-    movement-speed: 0.29
-    min-unlock-level: 12
-    dimensions: [NORMAL]
-    biomes: [plains, forest, birch, meadow, savanna, winds, hills]
-    weapon: IRON_AXE
-    helmet: IRON_HELMET
+    biomes: [snow, ice, frozen, taiga, grove, peak, jagged]
+    weapon: BOW
+    helmet: CHAINMAIL_HELMET
     chestplate: IRON_CHESTPLATE
-    skill: VALHALLA_RUSH
-    skill-cooldown-seconds: 14
+    leggings: CHAINMAIL_LEGGINGS
+    boots: IRON_BOOTS
+    skill: CHILLING_VOLLEY
+    skill-cooldown-seconds: 7
+    secondary-skill: GLACIAL_SHATTER
+    secondary-cooldown-seconds: 11
+    skill-damage-multiplier: 1.0
+    projectile-resistance: 0.25
+    enrage-roar-radius: 5.0
     drops:
       - item: vault_material_runic_key_shard
         min: 1
         max: 2
-        chance: 0.25
+        chance: 0.30
+      - item: race_shard_tier2
+        min: 1
+        max: 2
+        chance: 0.26
       - item: race_shard_tier3
         min: 1
         max: 1
@@ -207,110 +192,173 @@ norse-mobs:
       - item: vault_key_karls_wooden
         min: 1
         max: 1
-        chance: 0.05
+        chance: 0.06
 
-  helheim_stalker:
+  fjord_reaver:
     enabled: true
-    display-name: "<dark_purple><bold>Helheim Stalker</bold></dark_purple>"
-    carrier: WITHER_SKELETON
-    scale: 1.12
-    base-health: 52.0
-    base-damage: 8.5
-    base-armor: 6.0
-    movement-speed: 0.28
-    min-unlock-level: 18
-    dimensions: [NORMAL, NETHER]
-    biomes: [soul, deep_dark, dripstone, lush_caves]
-    max-y: 16
-    weapon: IRON_SWORD
-    helmet: NETHERITE_HELMET
+    display-name: "<blue><bold>Fjord Reaver</bold></blue>"
+    carrier: DROWNED
+    scale: 1.20
+    base-health: 80.0
+    base-damage: 7.0
+    base-armor: 7.0
+    base-armor-toughness: 3.0
+    knockback-resistance: 0.45
+    movement-speed: 0.26
+    min-unlock-level: 10
+    dimensions: [NORMAL]
+    biomes: [ocean, river, beach, shore]
+    weapon: TRIDENT
+    helmet: TURTLE_HELMET
     chestplate: IRON_CHESTPLATE
-    skill: SOUL_SIPHON
+    leggings: CHAINMAIL_LEGGINGS
+    boots: IRON_BOOTS
+    skill: TIDAL_PULL
     skill-cooldown-seconds: 9
+    secondary-skill: RIPTIDE_SURGE
+    secondary-cooldown-seconds: 12
+    skill-damage-multiplier: 1.0
+    projectile-resistance: 0.20
+    enrage-roar-radius: 4.5
     drops:
       - item: vault_material_runic_key_shard
+        min: 1
+        max: 2
+        chance: 0.30
+      - item: race_shard_tier2
+        min: 1
+        max: 2
+        chance: 0.26
+      - item: race_shard_tier3
+        min: 1
+        max: 1
+        chance: 0.15
+      - item: vault_key_karls_wooden
+        min: 1
+        max: 1
+        chance: 0.06
+
+  seidr_witch:
+    enabled: true
+    display-name: "<light_purple><bold>Seiðr Hexweaver</bold></light_purple>"
+    carrier: WITCH
+    scale: 1.14
+    base-health: 80.0
+    base-damage: 6.5
+    base-armor: 6.0
+    base-armor-toughness: 3.0
+    knockback-resistance: 0.35
+    movement-speed: 0.27
+    min-unlock-level: 15
+    dimensions: [NORMAL]
+    biomes: [swamp, mangrove, dark_forest, pale_garden, lush_caves, dripstone]
+    skill: WYRD_HEX
+    skill-cooldown-seconds: 9
+    secondary-skill: SEIDR_WARD
+    secondary-cooldown-seconds: 13
+    skill-damage-multiplier: 1.0
+    magic-resistance: 0.40
+    poison-wither-immune: true
+    enrage-roar-radius: 4.5
+    drops:
+      - item: vault_material_runic_key_shard
+        min: 1
+        max: 2
+        chance: 0.32
+      - item: race_shard_tier2
         min: 1
         max: 2
         chance: 0.28
       - item: race_shard_tier3
         min: 1
         max: 1
-        chance: 0.18
-      - item: vault_material_jarl_key_rune
+        chance: 0.16
+      - item: vault_key_karls_wooden
         min: 1
         max: 1
-        chance: 0.04
-      - item: vault_key_jarls_runic
-        min: 1
-        max: 1
-        chance: 0.03
+        chance: 0.07
 
-  muspel_pyromancer:
+  einherjar_revenant:
     enabled: true
-    display-name: "<red><bold>Muspel Pyromancer</bold></red>"
-    carrier: WITHER_SKELETON
-    scale: 1.14
-    base-health: 56.0
-    base-damage: 9.0
-    base-armor: 7.0
-    movement-speed: 0.28
-    min-unlock-level: 20
-    dimensions: [NETHER]
-    biomes: []
-    weapon: GOLDEN_SWORD
-    helmet: GOLDEN_HELMET
-    chestplate: GOLDEN_CHESTPLATE
-    skill: EMBER_NOVA
-    skill-cooldown-seconds: 9
-    drops:
-      - item: vault_material_runic_key_shard
-        min: 1
-        max: 2
-        chance: 0.30
-      - item: race_shard_tier3
-        min: 1
-        max: 2
-        chance: 0.20
-      - item: vault_material_jarl_key_rune
-        min: 1
-        max: 1
-        chance: 0.05
-      - item: vault_key_jarls_runic
-        min: 1
-        max: 1
-        chance: 0.035
-
-  fallen_valkyrie:
-    enabled: true
-    display-name: "<yellow><bold>Fallen Valkyrie</bold></yellow>"
-    carrier: WITHER_SKELETON
-    scale: 1.15
-    base-health: 64.0
-    base-damage: 9.5
-    base-armor: 8.0
-    movement-speed: 0.30
+    display-name: "<gold><bold>Einherjar Revenant</bold></gold>"
+    carrier: VINDICATOR
+    scale: 1.22
+    base-health: 95.0
+    base-damage: 8.0
+    base-armor: 10.0
+    base-armor-toughness: 5.0
+    knockback-resistance: 0.60
+    movement-speed: 0.29
     min-unlock-level: 25
-    dimensions: [THE_END, NORMAL]
-    biomes: [end, peak, jagged, frozen_peaks, stony_peaks]
-    min-y: 50
-    weapon: DIAMOND_SWORD
-    helmet: GOLDEN_HELMET
-    chestplate: ELYTRA
-    skill: VALKYRIE_DIVE
-    skill-cooldown-seconds: 8
+    dimensions: [NORMAL]
+    biomes: [plains, forest, birch, meadow, savanna, winds, hills]
+    weapon: DIAMOND_AXE
+    helmet: IRON_HELMET
+    chestplate: IRON_CHESTPLATE
+    leggings: IRON_LEGGINGS
+    boots: IRON_BOOTS
+    skill: VALHALLA_RUSH
+    skill-cooldown-seconds: 10
+    secondary-skill: WARCRY_BERSERK
+    secondary-cooldown-seconds: 14
+    skill-damage-multiplier: 1.0
+    thorns-damage: 2.0
+    enrage-roar-radius: 5.5
     drops:
       - item: vault_material_runic_key_shard
         min: 1
         max: 2
-        chance: 0.35
+        chance: 0.36
       - item: race_shard_tier3
         min: 1
         max: 2
         chance: 0.22
-      - item: race_shard_master
+      - item: vault_key_karls_wooden
         min: 1
         max: 1
         chance: 0.08
+      - item: vault_material_jarl_key_rune
+        min: 1
+        max: 1
+        chance: 0.04
+
+  helheim_stalker:
+    enabled: true
+    display-name: "<dark_purple><bold>Helheim Stalker</bold></dark_purple>"
+    carrier: WITHER_SKELETON
+    scale: 1.22
+    base-health: 105.0
+    base-damage: 8.5
+    base-armor: 10.0
+    base-armor-toughness: 5.0
+    knockback-resistance: 0.50
+    movement-speed: 0.29
+    min-unlock-level: 35
+    dimensions: [NORMAL, NETHER]
+    biomes: [soul, deep_dark, dripstone, lush_caves]
+    max-y: 16
+    weapon: NETHERITE_SWORD
+    helmet: NETHERITE_HELMET
+    chestplate: IRON_CHESTPLATE
+    leggings: IRON_LEGGINGS
+    boots: NETHERITE_BOOTS
+    skill: SOUL_SIPHON
+    skill-cooldown-seconds: 9
+    secondary-skill: SHADOW_STEP
+    secondary-cooldown-seconds: 11
+    skill-damage-multiplier: 1.0
+    poison-wither-immune: true
+    enraged-thorns-damage: 2.0
+    enrage-roar-radius: 5.0
+    drops:
+      - item: vault_material_runic_key_shard
+        min: 1
+        max: 2
+        chance: 0.40
+      - item: race_shard_tier3
+        min: 1
+        max: 2
+        chance: 0.26
       - item: vault_material_jarl_key_rune
         min: 1
         max: 1
@@ -319,3 +367,101 @@ norse-mobs:
         min: 1
         max: 1
         chance: 0.05
+
+  muspel_pyromancer:
+    enabled: true
+    display-name: "<red><bold>Muspel Pyromancer</bold></red>"
+    carrier: WITHER_SKELETON
+    scale: 1.25
+    base-health: 115.0
+    base-damage: 9.0
+    base-armor: 11.0
+    base-armor-toughness: 6.0
+    knockback-resistance: 0.55
+    movement-speed: 0.28
+    min-unlock-level: 45
+    dimensions: [NETHER]
+    biomes: []
+    weapon: GOLDEN_SWORD
+    helmet: GOLDEN_HELMET
+    chestplate: GOLDEN_CHESTPLATE
+    leggings: GOLDEN_LEGGINGS
+    boots: GOLDEN_BOOTS
+    skill: EMBER_NOVA
+    skill-cooldown-seconds: 9
+    secondary-skill: MAGMA_BARRAGE
+    secondary-cooldown-seconds: 11
+    skill-damage-multiplier: 1.0
+    fire-immune: true
+    thorns-damage: 2.0
+    enraged-thorns-damage: 3.0
+    enrage-roar-radius: 5.5
+    drops:
+      - item: vault_material_runic_key_shard
+        min: 1
+        max: 3
+        chance: 0.42
+      - item: race_shard_tier3
+        min: 1
+        max: 2
+        chance: 0.28
+      - item: vault_material_jarl_key_rune
+        min: 1
+        max: 1
+        chance: 0.08
+      - item: vault_key_jarls_runic
+        min: 1
+        max: 1
+        chance: 0.06
+
+  fallen_valkyrie:
+    enabled: true
+    display-name: "<yellow><bold>Fallen Valkyrie</bold></yellow>"
+    carrier: WITHER_SKELETON
+    scale: 1.28
+    base-health: 135.0
+    base-damage: 10.0
+    base-armor: 12.0
+    base-armor-toughness: 8.0
+    knockback-resistance: 0.65
+    movement-speed: 0.30
+    min-unlock-level: 60
+    dimensions: [THE_END, NORMAL]
+    biomes: [end, peak, jagged, frozen_peaks, stony_peaks]
+    min-y: 50
+    weapon: DIAMOND_SWORD
+    helmet: GOLDEN_HELMET
+    chestplate: ELYTRA
+    leggings: NETHERITE_LEGGINGS
+    boots: GOLDEN_BOOTS
+    skill: VALKYRIE_DIVE
+    skill-cooldown-seconds: 8
+    secondary-skill: STORM_SPEAR_WAVE
+    secondary-cooldown-seconds: 12
+    skill-damage-multiplier: 1.0
+    projectile-resistance: 0.25
+    fall-immune: true
+    lightning-immune: true
+    enraged-thorns-damage: 2.5
+    enrage-roar-radius: 6.0
+    drops:
+      - item: vault_material_runic_key_shard
+        min: 1
+        max: 3
+        chance: 0.45
+      - item: race_shard_tier3
+        min: 1
+        max: 2
+        chance: 0.30
+      - item: race_shard_master
+        min: 1
+        max: 1
+        chance: 0.14
+      - item: vault_material_jarl_key_rune
+        min: 1
+        max: 1
+        chance: 0.10
+      - item: vault_key_jarls_runic
+        min: 1
+        max: 1
+        chance: 0.08

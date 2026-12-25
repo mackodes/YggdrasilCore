@@ -32,4 +32,25 @@ object MobScalingFormula {
 
     fun isDifficultyIncrease(oldMin: Int, oldMax: Int, newMin: Int, newMax: Int): Boolean =
         newMax > oldMax || newMin > oldMin
+
+    fun effectiveSkillDamage(
+        baseDamage: Double,
+        skillMultiplier: Double,
+        level: Int,
+        enraged: Boolean,
+        settings: MobSettings,
+    ): Double {
+        val enrageMult = if (enraged) settings.enrageDamageMultiplier else 1.0
+        val raw = baseDamage * skillMultiplier * damageMultiplier(level, settings) * enrageMult
+        return if (settings.maxSkillDamage > 0.0) raw.coerceAtMost(settings.maxSkillDamage) else raw
+    }
+
+    fun effectiveCooldownMillis(
+        baseSeconds: Int,
+        enraged: Boolean,
+        settings: MobSettings,
+    ): Long {
+        val enrageMult = if (enraged) settings.enrageCooldownMultiplier else 1.0
+        return (baseSeconds * 1000.0 * enrageMult).toLong().coerceAtLeast(2500L)
+    }
 }
