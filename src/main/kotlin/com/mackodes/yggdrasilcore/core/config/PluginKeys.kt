@@ -22,6 +22,8 @@ class PluginKeys(plugin: Plugin) {
     val bossId = NamespacedKey(plugin, "boss_id")
     val bossInstanceId = NamespacedKey(plugin, "boss_instance_id")
     val bossRigOwner = NamespacedKey(plugin, "boss_rig_owner")
+    val bossPurgeEpoch = NamespacedKey(plugin, "boss_purge_epoch")
+    val bossSpawnEpoch = NamespacedKey(plugin, "boss_spawn_epoch")
     val bossPhase = NamespacedKey(plugin, "boss_phase")
     val bossPeakRaiders = NamespacedKey(plugin, "boss_peak_raiders")
     val bossDamageMult = NamespacedKey(plugin, "boss_damage_mult")

@@ -29,7 +29,7 @@ class BossConfigTest {
 
         assertEquals(3, bosses.settings.maxActiveBosses)
         assertEquals(2L, bosses.settings.rigSyncIntervalTicks)
-        assertEquals(0L, bosses.settings.despawnTimeoutSeconds)
+        assertEquals(3600L, bosses.settings.despawnTimeoutSeconds)
         assertEquals(0.05, bosses.settings.minContributionPercent, 1e-6)
         assertTrue(bosses.settings.hideDisplayRigFromBedrock)
         assertTrue(bosses.settings.ambientAuraParticles)
@@ -143,6 +143,14 @@ class BossConfigTest {
             )
             assertTrue(boss.topRewards.isNotEmpty(), "Boss '${boss.id}' must define champion rewards")
             assertTrue(boss.participantRewards.isNotEmpty(), "Boss '${boss.id}' must define participant rewards")
+            assertTrue(
+                boss.participantRewards.any { it.item == "race_shard_master" },
+                "Boss '${boss.id}' participant rewards should include race_shard_master",
+            )
+            assertTrue(
+                boss.participantRewards.any { it.item == "vault_material_odin_key_rune" },
+                "Boss '${boss.id}' participant rewards should include vault_material_odin_key_rune",
+            )
             (boss.topRewards + boss.participantRewards).forEach { drop ->
                 assertTrue(
                     drop.item in validDescriptors,

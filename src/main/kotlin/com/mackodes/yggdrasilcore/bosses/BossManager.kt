@@ -301,6 +301,13 @@ class BossManager(
     fun reattachIfBoss(entity: LivingEntity): ActiveBoss? {
         val pdc = entity.persistentDataContainer
         val bossId = pdc.get(keys.bossId, PersistentDataType.STRING) ?: return null
+        val spawnEpoch = pdc.get(keys.bossSpawnEpoch, PersistentDataType.INTEGER) ?: 0
+        if (spawnEpoch < currentPurgeEpoch()) {
+            if (entity.isValid) {
+                entity.remove()
+            }
+            return null
+        }
         if (!entity.isValid || entity.isDead || activeByEntityId.containsKey(entity.uniqueId)) return null
         val def = registry.get(bossId) ?: return null
         if (!def.enabled) return null
@@ -367,6 +374,7 @@ class BossManager(
     }
 
     fun killAll(): Pair<Int, Int> {
+        incrementPurgeEpoch()
         val snapshot = activeByEntityId.values.toList()
         activeByEntityId.clear()
         val removedIds = HashSet<UUID>(snapshot.size)
@@ -742,6 +750,7 @@ class BossManager(
         val pdc = entity.persistentDataContainer
         pdc.set(keys.bossId, PersistentDataType.STRING, def.id)
         pdc.set(keys.bossInstanceId, PersistentDataType.STRING, instanceId.toString())
+        pdc.set(keys.bossSpawnEpoch, PersistentDataType.INTEGER, currentPurgeEpoch())
         return incomingDamageScale
     }
 
@@ -788,6 +797,18 @@ class BossManager(
         phaseThree -> def.phaseThreeColor
         phaseTwo -> def.phaseTwoColor
         else -> def.bossBarColor
+    }
+
+    private fun primaryWorld() = plugin.server.worlds.firstOrNull()
+
+    private fun currentPurgeEpoch(): Int =
+        primaryWorld()?.persistentDataContainer?.get(keys.bossPurgeEpoch, PersistentDataType.INTEGER) ?: 0
+
+    private fun incrementPurgeEpoch(): Int {
+        val world = primaryWorld() ?: return 0
+        val next = currentPurgeEpoch() + 1
+        world.persistentDataContainer.set(keys.bossPurgeEpoch, PersistentDataType.INTEGER, next)
+        return next
     }
 
     private fun activeOwnerIds(): Set<UUID> =
