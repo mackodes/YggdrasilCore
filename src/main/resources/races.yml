@@ -89,7 +89,7 @@ settings:
   overhead-indicator:
     enabled: true
     view-range-blocks: 28.0
-    y-offset: 0.28
+    y-offset: 0.55
     scale: 0.80
     text-opacity: 230
     hide-when-sneaking: true
@@ -110,7 +110,7 @@ races:
     upgrade-rune-custom-model-data: 1101
     tier3-rune-model: tier3_rune_valkyrie_sworn
     tier3-rune-custom-model-data: 1121
-    catalyst: BREEZE_ROD
+    catalyst: PHANTOM_MEMBRANE
     master-rune-name: "Master Rune of Brynhildr's Wing"
     master-rune-model: master_rune_valkyrie_sworn
     master-rune-custom-model-data: 1151
@@ -144,7 +144,7 @@ races:
       melee-fragility-duration-ticks: 100
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -246,7 +246,7 @@ races:
       post-kill-speed-amplifier: 0
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -313,7 +313,7 @@ races:
     upgrade-rune-custom-model-data: 1103
     tier3-rune-model: tier3_rune_skald_weaver
     tier3-rune-custom-model-data: 1123
-    catalyst: AMETHYST_CLUSTER
+    catalyst: AMETHYST_BLOCK
     master-rune-name: "Master Rune of Bragi's Harp"
     master-rune-model: master_rune_skald_weaver
     master-rune-custom-model-data: 1153
@@ -322,7 +322,7 @@ races:
       - "-1 max heart (18 HP) when solo (>16 blocks from allies)"
     lore:
       - "<gold>Passives (Tier I → Master):</gold>"
-      - "  <green>• +8%→15% rune potency & +5%→10% enchanting efficiency</green>"
+      - "  <green>• +15%→30% positive potion duration & +5%→10% enchanting efficiency</green>"
       - "  <green>• Tier II: +10% XP orbs | Tier III: 5% ally ward aura | Master: cleanses debuffs</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
       - "  <green>• Hymn of Renewal: Instant heal & Regen II (ally Regen I at Tier III)</green>"
@@ -345,7 +345,7 @@ races:
       ally-check-radius: 16.0
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.08
+      potion-duration-bonus: 0.15
       enchanting-efficiency-bonus: 0.05
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -364,13 +364,13 @@ races:
       1:
         name: "Tier I"
         lore:
-          - "+8% rune potency & +5% enchanting efficiency"
+          - "+15% positive potion duration & +5% enchanting efficiency"
       2:
         name: "Tier II"
         lore:
-          - "+10% XP orbs, +12% rune potency & Hymn bursts +1.5 instant hearts"
+          - "+10% XP orbs, +22% potion duration & Hymn bursts +1.5 instant hearts"
         utility:
-          rune-potency-bonus: 0.12
+          potion-duration-bonus: 0.22
           xp-orb-bonus: 0.10
         skill:
           duration-bonus-ticks: 40
@@ -378,12 +378,12 @@ races:
       3:
         name: "Tier III"
         lore:
-          - "+15% rune, +10% ench, 5% ally ward; Hymn grants ally Regen I"
+          - "+30% potion duration, +10% ench, 5% ally ward; Hymn grants ally Regen I"
         combat:
           ally-aura-damage-reduction: 0.05
           ally-aura-radius: 12.0
         utility:
-          rune-potency-bonus: 0.15
+          potion-duration-bonus: 0.30
           enchanting-efficiency-bonus: 0.10
         skill:
           duration-bonus-ticks: 60
@@ -440,7 +440,7 @@ races:
       lightning-damage-multiplier: 0.90
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -542,7 +542,7 @@ races:
       lightning-damage-multiplier: 1.0
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -610,7 +610,7 @@ races:
     upgrade-rune-custom-model-data: 1106
     tier3-rune-model: tier3_rune_vanaheim_seer
     tier3-rune-custom-model-data: 1126
-    catalyst: SPYGLASS
+    catalyst: ENDER_EYE
     master-rune-name: "Master Rune of Freyja's Seiðr"
     master-rune-model: master_rune_vanaheim_seer
     master-rune-custom-model-data: 1156
@@ -640,7 +640,7 @@ races:
       lightning-damage-multiplier: 1.0
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.08
       vault-luck-bonus: 0.0
@@ -704,7 +704,7 @@ races:
     lore:
       - "<gold>Mythic Passives:</gold>"
       - "  <green>• +6 hearts (32 HP), +15% speed, +25% spear/trident & +20% proj dmg</green>"
-      - "  <green>• 15% damage reduction, -70% lightning, +35% XP/rune/enchanting</green>"
+      - "  <green>• 15% damage reduction, -70% lightning, +35% XP/potions/enchanting</green>"
       - "  <green>• Wyrd's Favor: cheats death once per 60s</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
       - "  <green>• Allfather's Decree (15s / 30s CD): 48b reveal, Judgment Mark (+35% dmg, no crits), Strength II & Resistance II</green>"
@@ -727,7 +727,7 @@ races:
       undying-invuln-ticks: 100
     utility:
       combat-xp-bonus: 0.35
-      rune-potency-bonus: 0.35
+      potion-duration-bonus: 0.35
       enchanting-efficiency-bonus: 0.35
       trade-payout-bonus: 0.15
       vault-luck-bonus: 0.15
@@ -779,7 +779,7 @@ races:
       undying-invuln-ticks: 100
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -830,7 +830,7 @@ races:
       undying-invuln-ticks: 100
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -887,7 +887,7 @@ races:
       undying-invuln-ticks: 120
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -938,7 +938,7 @@ races:
       undying-invuln-ticks: 120
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0

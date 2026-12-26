@@ -168,7 +168,7 @@ data class ActiveSkillTriggerSettings(
 data class OverheadIndicatorSettings(
     val enabled: Boolean = true,
     val viewRangeBlocks: Double = 28.0,
-    val yOffset: Float = 0.28f,
+    val yOffset: Float = 0.55f,
     val scale: Float = 0.80f,
     val textOpacity: Int = 230,
     val hideWhenSneaking: Boolean = true,
@@ -249,7 +249,7 @@ data class RaceCombatConfig(
 
 data class RaceUtilityConfig(
     val combatXpBonus: Double = 0.0,
-    val runePotencyBonus: Double = 0.0,
+    val potionDurationBonus: Double = 0.0,
     val enchantingEfficiencyBonus: Double = 0.0,
     val tradePayoutBonus: Double = 0.0,
     val vaultLuckBonus: Double = 0.0,

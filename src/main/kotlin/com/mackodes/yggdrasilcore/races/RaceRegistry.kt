@@ -390,7 +390,7 @@ class RaceRegistry(
         if (section == null) return fallback
         return RaceUtilityConfig(
             combatXpBonus = doubleOr(section, "combat-xp-bonus", fallback.combatXpBonus),
-            runePotencyBonus = doubleOr(section, "rune-potency-bonus", fallback.runePotencyBonus),
+            potionDurationBonus = doubleOr(section, "potion-duration-bonus", fallback.potionDurationBonus).coerceAtLeast(0.0),
             enchantingEfficiencyBonus = doubleOr(section, "enchanting-efficiency-bonus", fallback.enchantingEfficiencyBonus),
             tradePayoutBonus = doubleOr(section, "trade-payout-bonus", fallback.tradePayoutBonus),
             vaultLuckBonus = doubleOr(section, "vault-luck-bonus", fallback.vaultLuckBonus),

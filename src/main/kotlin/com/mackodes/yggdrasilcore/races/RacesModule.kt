@@ -63,7 +63,6 @@ class RacesModule(
         raceManager = manager,
         keys = plugin.keys,
         messages = plugin.messages,
-        hooks = plugin.hooks,
     )
     private val command = RaceCommand(
         registry = registry,

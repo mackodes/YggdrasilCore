@@ -56,4 +56,16 @@ class RaceModifierMathTest {
         assertEquals(0.0, RaceDamageCalculator.scaleIncomingDamage(6.0, helheim, EnvironmentalDamageKind.FIRE_OR_LAVA), 1e-6)
         assertEquals(8.5, RaceDamageCalculator.scaleIncomingDamage(10.0, helheim, EnvironmentalDamageKind.OTHER), 1e-6)
     }
+
+    @Test
+    fun `scales positive potion duration while leaving infinite and instant effects unchanged`() {
+        assertEquals(4140, RaceDamageCalculator.scalePotionDuration(3600, 0.15))
+        assertEquals(4392, RaceDamageCalculator.scalePotionDuration(3600, 0.22))
+        assertEquals(4680, RaceDamageCalculator.scalePotionDuration(3600, 0.30))
+        assertEquals(4860, RaceDamageCalculator.scalePotionDuration(3600, 0.35))
+        assertEquals(3600, RaceDamageCalculator.scalePotionDuration(3600, 0.0))
+        assertEquals(-1, RaceDamageCalculator.scalePotionDuration(-1, 0.30))
+        assertEquals(1, RaceDamageCalculator.scalePotionDuration(1, 0.30))
+        assertEquals(20, RaceDamageCalculator.scalePotionDuration(20, 0.30))
+    }
 }

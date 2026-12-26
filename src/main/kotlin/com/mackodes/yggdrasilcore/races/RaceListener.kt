@@ -66,6 +66,7 @@ class RaceListener(
     private val boatBoostCooldown = ConcurrentHashMap<UUID, Long>()
     private val lastSneakStartMs = ConcurrentHashMap<UUID, Long>()
     private val promptedThisSession = ConcurrentHashMap.newKeySet<UUID>()
+    private val extendingPotionPlayers = ConcurrentHashMap.newKeySet<UUID>()
 
     @EventHandler(priority = EventPriority.NORMAL)
     fun onPlayerJoin(event: PlayerJoinEvent) {
@@ -90,6 +91,7 @@ class RaceListener(
         lowHealthResistCooldown.clear()
         boatBoostCooldown.clear()
         lastSneakStartMs.clear()
+        extendingPotionPlayers.clear()
     }
 
     private fun scheduleFirstJoinPrompt(player: Player, delayTicks: Long, retriesRemaining: Int) {
@@ -138,6 +140,7 @@ class RaceListener(
         lowHealthResistCooldown.remove(uuid)
         boatBoostCooldown.remove(uuid)
         lastSneakStartMs.remove(uuid)
+        extendingPotionPlayers.remove(uuid)
         promptedThisSession.remove(uuid)
         skillService.clearAura(uuid)
     }
@@ -573,6 +576,45 @@ class RaceListener(
             (type == PotionEffectType.WITHER || type == PotionEffectType.POISON)
         ) {
             event.isCancelled = true
+            return
+        }
+
+        val newEffect = event.newEffect ?: return
+        if (event.action != EntityPotionEffectEvent.Action.ADDED &&
+            event.action != EntityPotionEffectEvent.Action.CHANGED
+        ) {
+            return
+        }
+        if (event.cause !in EXTENDABLE_POTION_CAUSES) return
+        if (newEffect.duration <= 20 || newEffect.type !in BENEFICIAL_POTION_TYPES) return
+
+        val bonus = race.utility.potionDurationBonus
+        if (bonus <= 0.0) return
+
+        val extendedTicks = RaceDamageCalculator.scalePotionDuration(newEffect.duration, bonus)
+        if (extendedTicks <= newEffect.duration) return
+
+        val oldEffect = event.oldEffect
+        if (oldEffect != null && oldEffect.amplifier == newEffect.amplifier && oldEffect.duration >= extendedTicks) {
+            return
+        }
+
+        // Guard re-entry because re-applying fires EntityPotionEffectEvent with Cause.PLUGIN.
+        if (!extendingPotionPlayers.add(player.uniqueId)) return
+        try {
+            event.isCancelled = true
+            player.addPotionEffect(
+                PotionEffect(
+                    newEffect.type,
+                    extendedTicks,
+                    newEffect.amplifier,
+                    newEffect.isAmbient,
+                    newEffect.hasParticles(),
+                    newEffect.hasIcon(),
+                ),
+            )
+        } finally {
+            extendingPotionPlayers.remove(player.uniqueId)
         }
     }
 
@@ -1119,6 +1161,35 @@ class RaceListener(
             PotionEffectType.MINING_FATIGUE,
             PotionEffectType.NAUSEA,
             PotionEffectType.LEVITATION,
+        )
+
+        private val EXTENDABLE_POTION_CAUSES = setOf(
+            EntityPotionEffectEvent.Cause.POTION_DRINK,
+            EntityPotionEffectEvent.Cause.POTION_SPLASH,
+            EntityPotionEffectEvent.Cause.AREA_EFFECT_CLOUD,
+            EntityPotionEffectEvent.Cause.FOOD,
+            EntityPotionEffectEvent.Cause.ARROW,
+        )
+
+        private val BENEFICIAL_POTION_TYPES = setOf(
+            PotionEffectType.SPEED,
+            PotionEffectType.HASTE,
+            PotionEffectType.STRENGTH,
+            PotionEffectType.REGENERATION,
+            PotionEffectType.RESISTANCE,
+            PotionEffectType.FIRE_RESISTANCE,
+            PotionEffectType.WATER_BREATHING,
+            PotionEffectType.INVISIBILITY,
+            PotionEffectType.NIGHT_VISION,
+            PotionEffectType.HEALTH_BOOST,
+            PotionEffectType.ABSORPTION,
+            PotionEffectType.SATURATION,
+            PotionEffectType.LUCK,
+            PotionEffectType.SLOW_FALLING,
+            PotionEffectType.CONDUIT_POWER,
+            PotionEffectType.DOLPHINS_GRACE,
+            PotionEffectType.JUMP_BOOST,
+            PotionEffectType.HERO_OF_THE_VILLAGE,
         )
     }
 }

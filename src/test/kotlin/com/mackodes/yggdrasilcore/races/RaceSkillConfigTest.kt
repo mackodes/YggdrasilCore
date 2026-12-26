@@ -96,7 +96,7 @@ class RaceSkillConfigTest {
         val overhead = registry.settings.overheadIndicator
         assertTrue(overhead.enabled)
         assertEquals(28.0, overhead.viewRangeBlocks, 1e-6)
-        assertEquals(0.28f, overhead.yOffset, 1e-6f)
+        assertEquals(0.55f, overhead.yOffset, 1e-6f)
         assertEquals(0.80f, overhead.scale, 1e-6f)
         assertEquals(230, overhead.textOpacity)
         assertTrue(overhead.hideWhenSneaking)
