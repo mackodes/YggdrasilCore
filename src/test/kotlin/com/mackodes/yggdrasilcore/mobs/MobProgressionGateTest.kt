@@ -52,6 +52,21 @@ class MobProgressionGateTest {
     }
 
     @Test
+    fun `resolves capped level ranges without pinning every mob to one level`() {
+        assertEquals(1 to 20, MobProgressionGate.resolveCappedRange(1, 20, 20))
+        assertEquals(1 to 12, MobProgressionGate.resolveCappedRange(1, 20, 12))
+        assertEquals(15 to 20, MobProgressionGate.resolveCappedRange(15, 40, 20))
+        assertEquals(1 to 12, MobProgressionGate.resolveCappedRange(15, 40, 12))
+        assertEquals(15 to 40, MobProgressionGate.resolveCappedRange(15, 40, 40))
+        assertEquals(35 to 40, MobProgressionGate.resolveCappedRange(35, 60, 40))
+        assertEquals(1 to 12, MobProgressionGate.resolveCappedRange(75, 100, 12))
+        assertEquals(1 to 20, MobProgressionGate.resolveCappedRange(75, 100, 20))
+        assertEquals(15 to 40, MobProgressionGate.resolveCappedRange(75, 100, 40))
+        assertEquals(75 to 100, MobProgressionGate.resolveCappedRange(75, 100, 0))
+        assertEquals(75 to 100, MobProgressionGate.resolveCappedRange(75, 100, 100))
+    }
+
+    @Test
     fun `resolves miniboss unlock and level limits by highest nearby bloodline tier`() {
         val tier1 = MobProgressionGate.resolveMinibossLimits(World.Environment.NORMAL, 1, 100, defaults)
         assertEquals(MinibossSpawnLimits(15, 20), tier1)

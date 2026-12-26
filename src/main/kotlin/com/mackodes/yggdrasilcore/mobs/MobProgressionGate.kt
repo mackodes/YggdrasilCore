@@ -38,6 +38,24 @@ object MobProgressionGate {
         return rolledLevel.coerceAtMost(settings.spawnSafeMaxHostileLevel)
     }
 
+    /** Computes an effective level roll range under a cap so mobs spread across a range instead of pinning to one level. */
+    fun resolveCappedRange(
+        serverMinLevel: Int,
+        serverMaxLevel: Int,
+        cap: Int,
+    ): Pair<Int, Int> {
+        val min = serverMinLevel.coerceIn(1, 100)
+        val max = serverMaxLevel.coerceIn(min, 100)
+        if (cap <= 0 || cap >= max) return min to max
+        val effectiveCap = cap.coerceIn(1, 100)
+        val cappedMin = if (min <= effectiveCap) {
+            min
+        } else {
+            (effectiveCap - (max - min)).coerceAtLeast(1)
+        }
+        return cappedMin to effectiveCap
+    }
+
     fun resolveMinibossLimits(
         environment: World.Environment,
         highestNearbyTier: Int?,

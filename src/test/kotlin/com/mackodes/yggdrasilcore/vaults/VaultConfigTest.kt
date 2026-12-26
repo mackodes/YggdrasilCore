@@ -34,8 +34,10 @@ class VaultConfigTest {
         assertTrue(vaults.settings.craftingEnabled)
         assertEquals(1.75, vaults.settings.smartRunePityMultiplier, 1e-6)
         assertEquals(0.20, vaults.settings.acquisition.earlyChestKeyChance, 1e-6)
-        assertEquals(0.08, vaults.settings.acquisition.endgameBossMythicKeyChance, 1e-6)
-        assertEquals(0.15, vaults.settings.acquisition.endgameBossOdinRuneChance, 1e-6)
+        assertEquals(0.03, vaults.settings.acquisition.highRiskChestOdinRuneChance, 1e-6)
+        assertEquals(0.015, vaults.settings.acquisition.endgameBossMythicKeyChance, 1e-6)
+        assertEquals(0.03, vaults.settings.acquisition.endgameBossOdinRuneChance, 1e-6)
+        assertEquals(0.05, vaults.settings.acquisition.endgameBossMasterShardChance, 1e-6)
         assertEquals(3, vaults.allMaterials().size)
         assertEquals(
             setOf("runic_key_shard", "jarl_key_rune", "odin_key_rune"),
@@ -55,7 +57,7 @@ class VaultConfigTest {
         assertEquals(VaultRarity.RARE, karls.pityRarity)
         assertEquals(16, jarls.pityThreshold)
         assertEquals(VaultRarity.EPIC, jarls.pityRarity)
-        assertEquals(20, odins.pityThreshold)
+        assertEquals(24, odins.pityThreshold)
         assertEquals(VaultRarity.MYTHIC, odins.pityRarity)
 
         assertEquals(3, all.mapNotNull { it.key.visual.itemModel }.toSet().size)
@@ -65,6 +67,21 @@ class VaultConfigTest {
         val shardIds = races.settings.runeShards.all().map { it.id }.toSet()
         val talismanIds = talismans.all().map { it.id }.toSet()
         val artifactIds = artifacts.all().map { it.id }.toSet()
+
+        assertEquals(
+            standardRaceIds.map { "race_tier3_rune_$it" }.toSet(),
+            jarls.rewards.map { it.reward }.filter { it.startsWith("race_tier3_rune_") }.toSet(),
+            "Jarl's Runic Vault should contain all 6 Tier III bloodline runes",
+        )
+        assertTrue(
+            odins.rewards.none { it.reward.startsWith("race_tier3_rune_") },
+            "Odin's Mythic Vault should not contain Tier III bloodline runes",
+        )
+        assertEquals(
+            standardRaceIds.map { "race_master_rune_$it" }.toSet(),
+            odins.rewards.map { it.reward }.filter { it.startsWith("race_master_rune_") }.toSet(),
+            "Odin's Mythic Vault should contain all 6 Master bloodline runes",
+        )
 
         all.forEach { vault ->
             assertTrue(vault.enabled)

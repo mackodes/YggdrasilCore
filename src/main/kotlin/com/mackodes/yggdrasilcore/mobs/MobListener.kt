@@ -45,7 +45,6 @@ class MobListener(
         }
 
         val rng = ThreadLocalRandom.current()
-        val rolledLevel = MobScalingFormula.rollLevel(settings, rng)
         val loc = event.location
         val world = loc.world
         val progression = settings.progression
@@ -85,7 +84,12 @@ class MobListener(
             }
             if (candidates.isNotEmpty()) {
                 val chosen = candidates[rng.nextInt(candidates.size)]
-                val eliteLevel = rolledLevel.coerceAtMost(limits.maxMobLevel)
+                val (eMin, eMax) = MobProgressionGate.resolveCappedRange(
+                    settings.minLevel,
+                    settings.maxLevel,
+                    limits.maxMobLevel,
+                )
+                val eliteLevel = MobScalingFormula.rollLevelInRange(eMin, eMax, rng)
                 event.isCancelled = true
                 manager.spawnNorseElite(chosen, loc, eliteLevel)
                 return
@@ -94,7 +98,16 @@ class MobListener(
 
         if (!settings.scalingEnabled) return
         if (settings.levelChance < 1.0 && rng.nextDouble() > settings.levelChance) return
-        val finalLevel = MobProgressionGate.clampHostileLevel(rolledLevel, inSafeZone, progression)
+        val finalLevel = if (inSafeZone && progression.spawnSafeMaxHostileLevel > 0) {
+            val (hMin, hMax) = MobProgressionGate.resolveCappedRange(
+                settings.minLevel,
+                settings.maxLevel,
+                progression.spawnSafeMaxHostileLevel,
+            )
+            MobScalingFormula.rollLevelInRange(hMin, hMax, rng)
+        } else {
+            MobScalingFormula.rollLevel(settings, rng)
+        }
         manager.applyHostileScaling(entity, finalLevel)
     }
 

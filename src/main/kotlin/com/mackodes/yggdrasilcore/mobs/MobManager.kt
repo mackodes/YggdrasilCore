@@ -307,8 +307,10 @@ class MobManager(
         val world = loc.world ?: return
         val rng = ThreadLocalRandom.current()
 
+        val dropMult = registry.activePreset().dropChanceMultiplier
         def.drops.forEach { drop ->
-            if (drop.chance < 1.0 && rng.nextDouble() > drop.chance) return@forEach
+            val effectiveChance = (drop.chance * dropMult).coerceAtMost(1.0)
+            if (effectiveChance < 1.0 && rng.nextDouble() > effectiveChance) return@forEach
             val amount = if (drop.max > drop.min) rng.nextInt(drop.min, drop.max + 1) else drop.min
             val stack = itemGrantRegistry.resolve(drop.item, amount) ?: return@forEach
             world.dropItemNaturally(loc, stack)

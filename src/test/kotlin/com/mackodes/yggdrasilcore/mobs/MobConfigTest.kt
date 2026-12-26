@@ -119,18 +119,47 @@ class MobConfigTest {
         assertFalse(valkyrie.matchesSpawnContext(World.Environment.THE_END, "end_highlands", 64.0, mobs.settings.maxLevel))
         assertTrue(valkyrie.matchesSpawnContext(World.Environment.THE_END, "end_highlands", 64.0, 60))
 
+        val midgard = requireNotNull(mobs.getPreset("midgard"))
+        assertEquals(1.00, midgard.dropChanceMultiplier, 1e-6)
         val ragnarok = requireNotNull(mobs.setDifficulty("ragnarok"))
         assertEquals("ragnarok", ragnarok.id)
         assertEquals("ragnarok", mobs.settings.activeDifficulty)
         assertEquals(75, mobs.settings.minLevel)
         assertEquals(100, mobs.settings.maxLevel)
         assertEquals(0.070, mobs.settings.norseSpawnChance, 1e-6)
+        assertEquals(1.50, ragnarok.dropChanceMultiplier, 1e-6)
         assertTrue(valkyrie.matchesSpawnContext(World.Environment.THE_END, "end_highlands", 64.0, mobs.settings.maxLevel))
+        assertTrue(valkyrie.drops.any { it.item == "vault_material_odin_key_rune" })
+        val pyromancer = requireNotNull(mobs.get("muspel_pyromancer"))
+        assertTrue(pyromancer.drops.any { it.item == "race_shard_master" })
 
         val reloaded = MobRegistry(configManager, logger).apply { reload() }
         assertEquals("ragnarok", reloaded.settings.activeDifficulty)
         assertEquals(75, reloaded.settings.minLevel)
         assertEquals(100, reloaded.settings.maxLevel)
         assertEquals(0.070, reloaded.settings.norseSpawnChance, 1e-6)
+    }
+
+    @Test
+    fun `legacy config without difficulties section honors active-difficulty over stale min and max levels`(@TempDir tempDir: File) {
+        val legacyFile = File(tempDir, "mobs.yml")
+        legacyFile.writeText(
+            """
+            settings:
+              scaling-enabled: true
+              active-difficulty: ragnarok
+              min-level: 1
+              max-level: 10
+            """.trimIndent(),
+        )
+        val configManager = ConfigManager(
+            dataFolder = tempDir,
+            resourceProvider = { path -> javaClass.classLoader.getResourceAsStream(path) },
+            logger = logger,
+        )
+        val mobs = MobRegistry(configManager, logger).apply { reload() }
+        assertEquals("ragnarok", mobs.settings.activeDifficulty)
+        assertEquals(75, mobs.settings.minLevel)
+        assertEquals(100, mobs.settings.maxLevel)
     }
 }

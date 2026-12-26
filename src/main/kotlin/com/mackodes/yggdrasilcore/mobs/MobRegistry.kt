@@ -29,22 +29,20 @@ class MobRegistry(
         if (diffSec != null && diffSec.getKeys(false).isNotEmpty()) {
             diffSec.getKeys(false).forEachIndexed { idx, rawId ->
                 val id = rawId.lowercase()
-                val sec = diffSec.getConfigurationSection(rawId) ?: return@forEachIndexed
-                val pMin = sec.getInt("min-level", 1).coerceIn(1, 100)
-                val pMax = sec.getInt("max-level", pMin).coerceIn(pMin, 100)
-                val pChance = if (sec.contains("norse-spawn-chance")) {
-                    sec.getDouble("norse-spawn-chance").coerceIn(0.0, 1.0)
-                } else {
-                    null
-                }
+                val base = "difficulties.$rawId"
+                if (!yaml.contains("$base.min-level") && !yaml.contains("$base.max-level")) return@forEachIndexed
+                val pMin = ((yaml.get("$base.min-level") as? Number)?.toInt() ?: 1).coerceIn(1, 100)
+                val pMax = ((yaml.get("$base.max-level") as? Number)?.toInt() ?: pMin).coerceIn(pMin, 100)
+                val pChance = (yaml.get("$base.norse-spawn-chance") as? Number)?.toDouble()?.coerceIn(0.0, 1.0)
                 presets[id] = DifficultyPreset(
                     id = id,
-                    order = sec.getInt("order", idx + 1),
-                    displayName = sec.getString("display-name") ?: "<gold>$id</gold>",
-                    subtitle = sec.getString("subtitle") ?: "",
+                    order = (yaml.get("$base.order") as? Number)?.toInt() ?: (idx + 1),
+                    displayName = yaml.getString("$base.display-name") ?: "<gold>$id</gold>",
+                    subtitle = yaml.getString("$base.subtitle") ?: "",
                     minLevel = pMin,
                     maxLevel = pMax,
                     norseSpawnChance = pChance,
+                    dropChanceMultiplier = ((yaml.get("$base.drop-chance-multiplier") as? Number)?.toDouble() ?: 1.0).coerceIn(0.1, 3.0),
                 )
             }
         }
@@ -58,8 +56,9 @@ class MobRegistry(
         } else {
             presets.values.first()
         }
-        val minLevel = if (diffSec != null) active.minLevel else legacyMin
-        val maxLevel = if (diffSec != null) active.maxLevel else legacyMax
+        val usePresetRange = diffSec != null || !requestedDiff.isNullOrBlank()
+        val minLevel = if (usePresetRange) active.minLevel else legacyMin
+        val maxLevel = if (usePresetRange) active.maxLevel else legacyMax
         val activeChance = active.norseSpawnChance ?: baseNorseSpawnChance
 
         val hostilesList = s?.getStringList("eligible-hostiles").orEmpty()
@@ -261,11 +260,11 @@ class MobRegistry(
         const val FILE_NAME = "mobs.yml"
 
         private fun defaultPresets(): List<DifficultyPreset> = listOf(
-            DifficultyPreset("midgard", 1, "<green><bold>Dawn of Midgard</bold></green>", "Peaceful Beginnings", 1, 20, 0.025),
-            DifficultyPreset("jotunheim", 2, "<aqua><bold>Frost of Jötunheim</bold></aqua>", "The Giants Stir", 15, 40, 0.035),
-            DifficultyPreset("helheim", 3, "<dark_purple><bold>Shadow of Helheim</bold></dark_purple>", "The Dead Rise", 35, 60, 0.045),
-            DifficultyPreset("fimbulwinter", 4, "<blue><bold>Fimbulwinter</bold></blue>", "The Endless Winter", 55, 80, 0.055),
-            DifficultyPreset("ragnarok", 5, "<dark_red><bold>Ragnarök</bold></dark_red>", "Twilight of the Gods", 75, 100, 0.070),
+            DifficultyPreset("midgard", 1, "<green><bold>Dawn of Midgard</bold></green>", "Peaceful Beginnings", 1, 20, 0.025, 1.00),
+            DifficultyPreset("jotunheim", 2, "<aqua><bold>Frost of Jötunheim</bold></aqua>", "The Giants Stir", 15, 40, 0.035, 1.10),
+            DifficultyPreset("helheim", 3, "<dark_purple><bold>Shadow of Helheim</bold></dark_purple>", "The Dead Rise", 35, 60, 0.045, 1.20),
+            DifficultyPreset("fimbulwinter", 4, "<blue><bold>Fimbulwinter</bold></blue>", "The Endless Winter", 55, 80, 0.055, 1.35),
+            DifficultyPreset("ragnarok", 5, "<dark_red><bold>Ragnarök</bold></dark_red>", "Twilight of the Gods", 75, 100, 0.070, 1.50),
         )
     }
 }

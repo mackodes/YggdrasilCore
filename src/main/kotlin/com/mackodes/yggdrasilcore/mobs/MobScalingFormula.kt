@@ -3,9 +3,12 @@ package com.mackodes.yggdrasilcore.mobs
 import java.util.Random
 
 object MobScalingFormula {
-    fun rollLevel(settings: MobSettings, random: Random): Int {
-        val min = settings.minLevel.coerceIn(1, 100)
-        val max = settings.maxLevel.coerceIn(min, 100)
+    fun rollLevel(settings: MobSettings, random: Random): Int =
+        rollLevelInRange(settings.minLevel, settings.maxLevel, random)
+
+    fun rollLevelInRange(minLevel: Int, maxLevel: Int, random: Random): Int {
+        val min = minLevel.coerceIn(1, 100)
+        val max = maxLevel.coerceIn(min, 100)
         if (min == max) return min
         return min + random.nextInt(max - min + 1)
     }

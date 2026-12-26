@@ -43,6 +43,7 @@ data class DifficultyPreset(
     val minLevel: Int,
     val maxLevel: Int,
     val norseSpawnChance: Double? = null,
+    val dropChanceMultiplier: Double = 1.0,
 ) {
     val plainName: String
         get() = displayName.replace(Regex("<[^>]+>"), "").ifBlank { id }

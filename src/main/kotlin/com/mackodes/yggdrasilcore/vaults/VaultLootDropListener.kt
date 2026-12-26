@@ -88,7 +88,7 @@ class VaultLootDropListener(
                     event.drops.add(registry.createMaterialItem(odinRune, 1))
                 }
                 if (acq.endgameBossMasterShardChance > 0.0 && rng.nextDouble() < acq.endgameBossMasterShardChance) {
-                    itemGrantRegistry.resolve("race_shard_master", rng.nextInt(1, 3))?.let { event.drops.add(it) }
+                    itemGrantRegistry.resolve("race_shard_master", 1)?.let { event.drops.add(it) }
                 }
             }
             EntityType.WARDEN,
@@ -99,12 +99,6 @@ class VaultLootDropListener(
                 }
                 if (acq.highRiskChestTier3ShardChance > 0.0 && rng.nextDouble() < acq.highRiskChestTier3ShardChance) {
                     itemGrantRegistry.resolve("race_shard_tier3", rng.nextInt(1, 3))?.let { event.drops.add(it) }
-                }
-                if (event.entityType == EntityType.WARDEN) {
-                    val odinRune = registry.getMaterial(VaultRecipeManager.MAT_ODIN_RUNE)
-                    if (odinRune != null && acq.wardenOdinRuneChance > 0.0 && rng.nextDouble() < acq.wardenOdinRuneChance) {
-                        event.drops.add(registry.createMaterialItem(odinRune, 1))
-                    }
                 }
             }
             else -> Unit
