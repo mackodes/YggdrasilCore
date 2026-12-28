@@ -36,12 +36,4 @@ class BossRaidScalerTest {
         assertEquals(0.015, share30, 1e-6)
         assertEquals(0.05, BossRaidScaler.effectiveMinShare(0.05, 30, dynamicEnabled = false), 1e-6)
     }
-
-    @Test
-    fun `applies ranged ward only beyond configured distance`() {
-        assertEquals(1.0, BossRaidScaler.rangedWardMultiplier(20.0, defaults), 1e-6)
-        assertEquals(1.0, BossRaidScaler.rangedWardMultiplier(28.0, defaults), 1e-6)
-        assertEquals(0.50, BossRaidScaler.rangedWardMultiplier(35.0, defaults), 1e-6)
-        assertEquals(1.0, BossRaidScaler.rangedWardMultiplier(35.0, defaults.copy(enabled = false)), 1e-6)
-    }
 }

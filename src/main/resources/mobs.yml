@@ -4,10 +4,10 @@ settings:
   level-chance: 1.0
   scale-spawner-mobs: false
   show-hostile-level-tag: true
-  health-per-level: 0.018
-  damage-per-level: 0.013
-  max-skill-damage: 32.0
-  armor-per-10-levels: 0.8
+  health-per-level: 0.014
+  damage-per-level: 0.009
+  max-skill-damage: 18.0
+  armor-per-10-levels: 0.5
   xp-bonus-per-level: 0.02
   announce-range-change: true
   norse-mobs-enabled: true
@@ -16,11 +16,20 @@ settings:
   max-norse-per-chunk: 1
   skill-tick-interval-ticks: 20
   show-health-in-name: true
-  global-skill-lock-ms: 2500
+  global-skill-lock-ms: 3500
   enrage-health-threshold: 0.50
-  enrage-damage-multiplier: 1.20
-  enrage-cooldown-multiplier: 0.75
-  enrage-speed-bonus: 0.03
+  enrage-damage-multiplier: 1.12
+  enrage-cooldown-multiplier: 0.85
+  enrage-speed-bonus: 0.02
+  enrage-resistance-ticks: 40
+  enrage-resistance-amplifier: 0
+  warcry-buff-duration-ticks: 70
+  warcry-grant-resistance: false
+  seidr-ward-heal-percent: 0.06
+  soul-siphon-heal-percent: 0.05
+  soul-siphon-max-heal-percent: 0.12
+  passive-on-hit-cooldown-ms: 6000
+  skill-debuff-max-amplifier: 0
   progression:
     spawn-safe-radius-blocks: 300.0
     spawn-safe-max-hostile-level: 12
@@ -36,13 +45,13 @@ settings:
     follow-range-blocks: 40.0
     ranged-ward-start-blocks: 16.0
     ranged-ward-max-blocks: 28.0
-    ranged-ward-min-reduction: 0.50
-    ranged-ward-max-reduction: 0.80
-    counter-cooldown-seconds: 9
+    ranged-ward-min-reduction: 0.35
+    ranged-ward-max-reduction: 0.60
+    counter-cooldown-seconds: 12
     pillar-height-diff-blocks: 3.5
     pillar-horizontal-range-blocks: 7.5
-    out-of-combat-regen-delay-seconds: 12
-    out-of-combat-regen-percent-per-sec: 0.04
+    out-of-combat-regen-delay-seconds: 14
+    out-of-combat-regen-percent-per-sec: 0.025
   eligible-hostiles:
     - ZOMBIE
     - ZOMBIE_VILLAGER
@@ -120,10 +129,10 @@ norse-mobs:
     display-name: "<dark_aqua><bold>Draugr Marauder</bold></dark_aqua>"
     carrier: ZOMBIE
     scale: 1.16
-    base-health: 65.0
-    base-damage: 6.5
-    base-armor: 6.0
-    base-armor-toughness: 2.0
+    base-health: 50.0
+    base-damage: 5.0
+    base-armor: 4.0
+    base-armor-toughness: 1.0
     knockback-resistance: 0.40
     movement-speed: 0.25
     min-unlock-level: 1
@@ -135,9 +144,9 @@ norse-mobs:
     leggings: CHAINMAIL_LEGGINGS
     boots: IRON_BOOTS
     skill: GRAVE_CLEAVE
-    skill-cooldown-seconds: 8
+    skill-cooldown-seconds: 10
     secondary-skill: SEPULCHRAL_LEAP
-    secondary-cooldown-seconds: 12
+    secondary-cooldown-seconds: 14
     skill-damage-multiplier: 1.0
     poison-wither-immune: true
     enrage-roar-radius: 4.5
@@ -160,10 +169,10 @@ norse-mobs:
     display-name: "<aqua><bold>Frost Jotunn Raider</bold></aqua>"
     carrier: STRAY
     scale: 1.24
-    base-health: 75.0
-    base-damage: 6.5
-    base-armor: 7.0
-    base-armor-toughness: 3.0
+    base-health: 58.0
+    base-damage: 5.5
+    base-armor: 5.0
+    base-armor-toughness: 2.0
     knockback-resistance: 0.45
     movement-speed: 0.26
     min-unlock-level: 8
@@ -175,11 +184,11 @@ norse-mobs:
     leggings: CHAINMAIL_LEGGINGS
     boots: IRON_BOOTS
     skill: CHILLING_VOLLEY
-    skill-cooldown-seconds: 7
+    skill-cooldown-seconds: 10
     secondary-skill: GLACIAL_SHATTER
-    secondary-cooldown-seconds: 11
+    secondary-cooldown-seconds: 14
     skill-damage-multiplier: 1.0
-    projectile-resistance: 0.25
+    projectile-resistance: 0.15
     enrage-roar-radius: 5.0
     drops:
       - item: vault_material_runic_key_shard
@@ -204,10 +213,10 @@ norse-mobs:
     display-name: "<blue><bold>Fjord Reaver</bold></blue>"
     carrier: DROWNED
     scale: 1.20
-    base-health: 80.0
-    base-damage: 7.0
-    base-armor: 7.0
-    base-armor-toughness: 3.0
+    base-health: 62.0
+    base-damage: 5.5
+    base-armor: 5.0
+    base-armor-toughness: 2.0
     knockback-resistance: 0.45
     movement-speed: 0.26
     min-unlock-level: 10
@@ -219,11 +228,11 @@ norse-mobs:
     leggings: CHAINMAIL_LEGGINGS
     boots: IRON_BOOTS
     skill: TIDAL_PULL
-    skill-cooldown-seconds: 9
+    skill-cooldown-seconds: 11
     secondary-skill: RIPTIDE_SURGE
-    secondary-cooldown-seconds: 12
+    secondary-cooldown-seconds: 14
     skill-damage-multiplier: 1.0
-    projectile-resistance: 0.20
+    projectile-resistance: 0.15
     enrage-roar-radius: 4.5
     drops:
       - item: vault_material_runic_key_shard
@@ -248,21 +257,21 @@ norse-mobs:
     display-name: "<light_purple><bold>Seiðr Hexweaver</bold></light_purple>"
     carrier: WITCH
     scale: 1.14
-    base-health: 80.0
-    base-damage: 6.5
-    base-armor: 6.0
-    base-armor-toughness: 3.0
+    base-health: 60.0
+    base-damage: 5.5
+    base-armor: 4.0
+    base-armor-toughness: 2.0
     knockback-resistance: 0.35
     movement-speed: 0.27
     min-unlock-level: 15
     dimensions: [NORMAL]
     biomes: [swamp, mangrove, dark_forest, pale_garden, lush_caves, dripstone]
     skill: WYRD_HEX
-    skill-cooldown-seconds: 9
+    skill-cooldown-seconds: 11
     secondary-skill: SEIDR_WARD
-    secondary-cooldown-seconds: 13
+    secondary-cooldown-seconds: 16
     skill-damage-multiplier: 1.0
-    magic-resistance: 0.40
+    magic-resistance: 0.25
     poison-wither-immune: true
     enrage-roar-radius: 4.5
     drops:
@@ -288,10 +297,10 @@ norse-mobs:
     display-name: "<gold><bold>Einherjar Revenant</bold></gold>"
     carrier: VINDICATOR
     scale: 1.22
-    base-health: 95.0
-    base-damage: 8.0
-    base-armor: 10.0
-    base-armor-toughness: 5.0
+    base-health: 75.0
+    base-damage: 6.5
+    base-armor: 7.0
+    base-armor-toughness: 3.0
     knockback-resistance: 0.60
     movement-speed: 0.29
     min-unlock-level: 25
@@ -303,11 +312,11 @@ norse-mobs:
     leggings: IRON_LEGGINGS
     boots: IRON_BOOTS
     skill: VALHALLA_RUSH
-    skill-cooldown-seconds: 10
+    skill-cooldown-seconds: 12
     secondary-skill: WARCRY_BERSERK
-    secondary-cooldown-seconds: 14
+    secondary-cooldown-seconds: 16
     skill-damage-multiplier: 1.0
-    thorns-damage: 2.0
+    thorns-damage: 1.0
     enrage-roar-radius: 5.5
     drops:
       - item: vault_material_runic_key_shard
@@ -332,10 +341,10 @@ norse-mobs:
     display-name: "<dark_purple><bold>Helheim Stalker</bold></dark_purple>"
     carrier: WITHER_SKELETON
     scale: 1.22
-    base-health: 105.0
-    base-damage: 8.5
-    base-armor: 10.0
-    base-armor-toughness: 5.0
+    base-health: 82.0
+    base-damage: 7.0
+    base-armor: 7.0
+    base-armor-toughness: 3.0
     knockback-resistance: 0.50
     movement-speed: 0.29
     min-unlock-level: 35
@@ -348,12 +357,12 @@ norse-mobs:
     leggings: IRON_LEGGINGS
     boots: NETHERITE_BOOTS
     skill: SOUL_SIPHON
-    skill-cooldown-seconds: 9
+    skill-cooldown-seconds: 11
     secondary-skill: SHADOW_STEP
-    secondary-cooldown-seconds: 11
+    secondary-cooldown-seconds: 14
     skill-damage-multiplier: 1.0
     poison-wither-immune: true
-    enraged-thorns-damage: 2.0
+    enraged-thorns-damage: 1.0
     enrage-roar-radius: 5.0
     drops:
       - item: vault_material_runic_key_shard
@@ -378,10 +387,10 @@ norse-mobs:
     display-name: "<red><bold>Muspel Pyromancer</bold></red>"
     carrier: WITHER_SKELETON
     scale: 1.25
-    base-health: 115.0
-    base-damage: 9.0
-    base-armor: 11.0
-    base-armor-toughness: 6.0
+    base-health: 90.0
+    base-damage: 7.5
+    base-armor: 8.0
+    base-armor-toughness: 4.0
     knockback-resistance: 0.55
     movement-speed: 0.28
     min-unlock-level: 45
@@ -393,13 +402,13 @@ norse-mobs:
     leggings: GOLDEN_LEGGINGS
     boots: GOLDEN_BOOTS
     skill: EMBER_NOVA
-    skill-cooldown-seconds: 9
+    skill-cooldown-seconds: 11
     secondary-skill: MAGMA_BARRAGE
-    secondary-cooldown-seconds: 11
+    secondary-cooldown-seconds: 14
     skill-damage-multiplier: 1.0
     fire-immune: true
-    thorns-damage: 2.0
-    enraged-thorns-damage: 3.0
+    thorns-damage: 1.0
+    enraged-thorns-damage: 1.5
     enrage-roar-radius: 5.5
     drops:
       - item: vault_material_runic_key_shard
@@ -428,10 +437,10 @@ norse-mobs:
     display-name: "<yellow><bold>Fallen Valkyrie</bold></yellow>"
     carrier: WITHER_SKELETON
     scale: 1.28
-    base-health: 135.0
-    base-damage: 10.0
-    base-armor: 12.0
-    base-armor-toughness: 8.0
+    base-health: 105.0
+    base-damage: 8.0
+    base-armor: 9.0
+    base-armor-toughness: 5.0
     knockback-resistance: 0.65
     movement-speed: 0.30
     min-unlock-level: 60
@@ -444,14 +453,14 @@ norse-mobs:
     leggings: NETHERITE_LEGGINGS
     boots: GOLDEN_BOOTS
     skill: VALKYRIE_DIVE
-    skill-cooldown-seconds: 8
+    skill-cooldown-seconds: 10
     secondary-skill: STORM_SPEAR_WAVE
-    secondary-cooldown-seconds: 12
+    secondary-cooldown-seconds: 15
     skill-damage-multiplier: 1.0
-    projectile-resistance: 0.25
+    projectile-resistance: 0.15
     fall-immune: true
     lightning-immune: true
-    enraged-thorns-damage: 2.5
+    enraged-thorns-damage: 1.5
     enrage-roar-radius: 6.0
     drops:
       - item: vault_material_runic_key_shard

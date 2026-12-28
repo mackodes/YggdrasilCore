@@ -45,13 +45,6 @@ class BossListener(
             event.isCancelled = true
             return
         }
-        if (event is EntityDamageByEntityEvent) {
-            val attacker = resolvePlayer(event.damager)
-            if (attacker != null && attacker.isValid && attacker.world == boss.entity.world) {
-                val dist = attacker.location.distance(boss.entity.location)
-                event.damage *= manager.applyRangedWard(boss, attacker, dist)
-            }
-        }
         if (boss.incomingDamageScale < 1.0) {
             event.damage = event.damage * boss.incomingDamageScale
         }
@@ -62,7 +55,7 @@ class BossListener(
         val projectile = event.damager as? Projectile ?: return
         val shooter = projectile.shooter as? LivingEntity ?: return
         val boss = manager.getByEntity(shooter.uniqueId) ?: return
-        val minDamage = boss.definition.attackDamage * 0.60 * boss.damageMultiplier
+        val minDamage = boss.definition.attackDamage * boss.definition.abilityDamageMultiplier * boss.damageMultiplier
         if (event.entity is Player && event.damage < minDamage) {
             event.damage = minDamage
         }

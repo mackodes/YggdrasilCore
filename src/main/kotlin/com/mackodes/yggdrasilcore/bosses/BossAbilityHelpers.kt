@@ -8,6 +8,8 @@ import org.bukkit.Particle
 import org.bukkit.World
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
+import org.bukkit.potion.PotionEffect
+import org.bukkit.potion.PotionEffectType
 import org.bukkit.util.Vector
 import kotlin.math.PI
 import kotlin.math.cos
@@ -16,7 +18,25 @@ import kotlin.math.sin
 class BossAbilityHelpers(
     private val plugin: Plugin,
 ) {
-    fun dmg(boss: ActiveBoss, base: Double): Double = base * boss.damageMultiplier
+    fun dmg(boss: ActiveBoss, base: Double): Double =
+        base * boss.definition.abilityDamageMultiplier * boss.damageMultiplier
+
+    fun applyDebuff(
+        boss: ActiveBoss,
+        player: Player,
+        type: PotionEffectType,
+        baseTicks: Int,
+        baseAmplifier: Int,
+    ) {
+        val ticks = (baseTicks * boss.definition.debuffDurationMultiplier).toInt().coerceAtLeast(10)
+        val amp = baseAmplifier.coerceAtMost(boss.definition.debuffMaxAmplifier).coerceAtLeast(0)
+        player.addPotionEffect(PotionEffect(type, ticks, amp, false, true, true))
+    }
+
+    fun applyFreeze(boss: ActiveBoss, player: Player, baseTicks: Int) {
+        val scaled = (baseTicks * boss.definition.freezeTicksMultiplier).toInt().coerceAtLeast(0)
+        player.freezeTicks = maxOf(player.freezeTicks, scaled)
+    }
 
     fun chestOrigin(boss: ActiveBoss): Location =
         boss.entity.location.clone().add(0.0, boss.entity.height.coerceAtLeast(1.8) * 0.65, 0.0)

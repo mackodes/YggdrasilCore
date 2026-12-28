@@ -26,9 +26,4 @@ object BossRaidScaler {
         if (!dynamicEnabled || activeContributors <= 1) return clampedConfig
         return minOf(clampedConfig, (0.45 / activeContributors).coerceAtLeast(0.008))
     }
-
-    fun rangedWardMultiplier(distanceBlocks: Double, scaling: BossScalingSettings): Double {
-        if (!scaling.enabled || distanceBlocks <= scaling.rangedWardDistanceBlocks) return 1.0
-        return scaling.rangedWardDamageMultiplier.coerceIn(0.10, 1.0)
-    }
 }

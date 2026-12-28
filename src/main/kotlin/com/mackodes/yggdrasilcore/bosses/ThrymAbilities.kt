@@ -5,7 +5,6 @@ import org.bukkit.Material
 import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.entity.Player
-import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.util.Vector
 
@@ -29,8 +28,8 @@ class ThrymAbilities(
             val amount = h.dmg(boss, if (phaseTwo) 13.5 else 11.0)
             h.playersInRange(center, 7.4).forEach { player ->
                 player.damage(amount, boss.entity)
-                player.freezeTicks = maxOf(player.freezeTicks, 180)
-                player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 80, 1, false, true, true))
+                h.applyFreeze(boss, player, 180)
+                h.applyDebuff(boss, player, PotionEffectType.SLOWNESS, 80, 1)
             }
         }
     }
@@ -61,7 +60,7 @@ class ThrymAbilities(
                 h.playersNearRaySegment(start, dir, 28.0, 1.9).forEach { player ->
                     if (hit.add(player.uniqueId)) {
                         player.damage(amount, boss.entity)
-                        player.freezeTicks = maxOf(player.freezeTicks, 160)
+                        h.applyFreeze(boss, player, 160)
                     }
                 }
             }
@@ -92,8 +91,8 @@ class ThrymAbilities(
                     world.spawnParticle(Particle.SNOWFLAKE, spot.clone().add(0.0, 1.8, 0.0), 12, 1.6, 0.9, 1.6, 0.04)
                     h.playersInRange(spot, 3.9).forEach { player ->
                         player.damage(amount, boss.entity)
-                        player.freezeTicks = maxOf(player.freezeTicks, 180)
-                        player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 70, 1, false, true, true))
+                        h.applyFreeze(boss, player, 180)
+                        h.applyDebuff(boss, player, PotionEffectType.SLOWNESS, 70, 1)
                     }
                 }
             }
@@ -115,7 +114,7 @@ class ThrymAbilities(
                 h.ringParticles(center.clone().add(0.0, 0.6, 0.0), radius, Particle.SNOWFLAKE, 22)
                 h.playersInRing(center, (radius - 2.6).coerceAtLeast(0.0), radius + 2.0).forEach { player ->
                     player.damage(amount, boss.entity)
-                    player.freezeTicks = maxOf(player.freezeTicks, 160)
+                    h.applyFreeze(boss, player, 160)
                 }
             }
         }
@@ -143,8 +142,8 @@ class ThrymAbilities(
                     world.playSound(center, Sound.BLOCK_GLASS_BREAK, 1.5f, 0.5f)
                     h.playersInRange(center, 7.8).forEach { player ->
                         player.damage(amount, boss.entity)
-                        player.freezeTicks = maxOf(player.freezeTicks, 180)
-                        player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 70, 1, false, true, true))
+                        h.applyFreeze(boss, player, 180)
+                        h.applyDebuff(boss, player, PotionEffectType.SLOWNESS, 70, 1)
                     }
                 }
             }
@@ -176,7 +175,7 @@ class ThrymAbilities(
                 h.playersInRange(spot, 3.6).forEach { player ->
                     player.damage(amount, boss.entity)
                     player.velocity = player.velocity.add(Vector(0.0, 0.75, 0.0))
-                    player.freezeTicks = maxOf(player.freezeTicks, 160)
+                    h.applyFreeze(boss, player, 160)
                 }
             }
         }
@@ -200,8 +199,8 @@ class ThrymAbilities(
             val amount = h.dmg(boss, 12.5)
             h.playersInRange(dest, 5.8).forEach { player ->
                 player.damage(amount, boss.entity)
-                player.freezeTicks = maxOf(player.freezeTicks, 160)
-                player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 60, 1, false, true, true))
+                h.applyFreeze(boss, player, 160)
+                h.applyDebuff(boss, player, PotionEffectType.SLOWNESS, 60, 1)
             }
         }
     }
@@ -225,7 +224,7 @@ class ThrymAbilities(
                     h.playersInRange(point, 4.0).forEach { player ->
                         if (hit.add(player.uniqueId)) {
                             player.damage(amount, entity)
-                            player.freezeTicks = maxOf(player.freezeTicks, 180)
+                            h.applyFreeze(boss, player, 180)
                         }
                     }
                 }
@@ -249,8 +248,8 @@ class ThrymAbilities(
                 h.ringParticles(origin.clone().add(0.0, 0.8, 0.0), 16.0, Particle.SNOWFLAKE, 24)
                 h.playersInRing(origin, 5.8, 28.0).forEach { player ->
                     player.damage(amount, boss.entity)
-                    player.freezeTicks = maxOf(player.freezeTicks, 200)
-                    player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 80, 1, false, true, true))
+                    h.applyFreeze(boss, player, 200)
+                    h.applyDebuff(boss, player, PotionEffectType.SLOWNESS, 80, 1)
                 }
             }
         }

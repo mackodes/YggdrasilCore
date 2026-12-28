@@ -16,6 +16,7 @@ class MobScalingTest {
             damagePerLevel = 0.018,
             armorPer10Levels = 0.8,
             xpBonusPerLevel = 0.02,
+            maxSkillDamage = 32.0,
         )
         val rng = Random(42L)
         repeat(200) {
@@ -43,8 +44,9 @@ class MobScalingTest {
         assertEquals(baseDmg * settings.enrageDamageMultiplier, enragedDmg, 1e-6)
 
         assertEquals(10000L, MobScalingFormula.effectiveCooldownMillis(10, enraged = false, settings = settings))
-        assertEquals(7500L, MobScalingFormula.effectiveCooldownMillis(10, enraged = true, settings = settings))
-        assertEquals(2500L, MobScalingFormula.effectiveCooldownMillis(3, enraged = true, settings = settings))
+        assertEquals(8500L, MobScalingFormula.effectiveCooldownMillis(10, enraged = true, settings = settings))
+        assertEquals(2550L, MobScalingFormula.effectiveCooldownMillis(3, enraged = true, settings = settings))
+        assertEquals(2500L, MobScalingFormula.effectiveCooldownMillis(2, enraged = true, settings = settings))
 
         val cappedSettings = settings.copy(maxSkillDamage = 25.0)
         assertEquals(

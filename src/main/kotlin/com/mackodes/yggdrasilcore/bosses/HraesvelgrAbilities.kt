@@ -4,7 +4,6 @@ import com.mackodes.yggdrasilcore.core.model.RigPose
 import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.entity.Player
-import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.util.Vector
 
@@ -95,7 +94,7 @@ class HraesvelgrAbilities(
                         if (hit.add(player.uniqueId)) {
                             player.damage(amount, boss.entity)
                             player.velocity = player.velocity.add(Vector(0.0, 0.72, 0.0))
-                            player.addPotionEffect(PotionEffect(PotionEffectType.LEVITATION, 24, 0, false, true, true))
+                            h.applyDebuff(boss, player, PotionEffectType.LEVITATION, 24, 0)
                         }
                     }
                 }
@@ -129,7 +128,7 @@ class HraesvelgrAbilities(
                 world.strikeLightningEffect(spot)
                 h.playersInRange(spot, 3.3).forEach { player ->
                     player.damage(amount, boss.entity)
-                    player.addPotionEffect(PotionEffect(PotionEffectType.BLINDNESS, 40, 0, false, true, true))
+                    h.applyDebuff(boss, player, PotionEffectType.BLINDNESS, 40, 0)
                 }
             }
         }
@@ -151,7 +150,7 @@ class HraesvelgrAbilities(
             h.playersInRange(center, 9.6).forEach { player ->
                 player.damage(amount, boss.entity)
                 player.velocity = player.velocity.add(Vector(0.0, 0.9, 0.0))
-                player.addPotionEffect(PotionEffect(PotionEffectType.LEVITATION, 32, 0, false, true, true))
+                h.applyDebuff(boss, player, PotionEffectType.LEVITATION, 32, 0)
             }
         }
     }

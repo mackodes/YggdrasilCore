@@ -38,7 +38,6 @@ class ActiveNorseMob(
     var pendingPostDamageUpdate: Boolean = false
     var lastCombatMillis: Long = System.currentTimeMillis()
     var nextAntiCheeseCounterMillis: Long = 0L
-    var nextWardCueMillis: Long = 0L
 }
 
 class MobManager(
@@ -52,7 +51,7 @@ class MobManager(
     private val skillExecutor = NorseMobSkillExecutor(plugin, registry, keys) { elite ->
         refreshNameplate(elite)
     }
-    private val antiCheese = MobAntiCheese(keys, messages)
+    private val antiCheese = MobAntiCheese(keys)
     private var tickTask: BukkitTask? = null
 
     fun start() {

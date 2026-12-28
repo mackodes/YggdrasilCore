@@ -12,9 +12,9 @@ class MobAntiCheeseTest {
     fun `ranged ward applies zero reduction inside range and interpolates falloff beyond it`() {
         assertEquals(1.0, MobAntiCheese.rangedDamageMultiplier(8.0, defaults), 1e-6)
         assertEquals(1.0, MobAntiCheese.rangedDamageMultiplier(16.0, defaults), 1e-6)
-        assertEquals(0.35, MobAntiCheese.rangedDamageMultiplier(22.0, defaults), 1e-6)
-        assertEquals(0.20, MobAntiCheese.rangedDamageMultiplier(28.0, defaults), 1e-6)
-        assertEquals(0.20, MobAntiCheese.rangedDamageMultiplier(45.0, defaults), 1e-6)
+        assertEquals(0.525, MobAntiCheese.rangedDamageMultiplier(22.0, defaults), 1e-6)
+        assertEquals(0.40, MobAntiCheese.rangedDamageMultiplier(28.0, defaults), 1e-6)
+        assertEquals(0.40, MobAntiCheese.rangedDamageMultiplier(45.0, defaults), 1e-6)
         assertEquals(1.0, MobAntiCheese.rangedDamageMultiplier(45.0, defaults.copy(enabled = false)), 1e-6)
     }
 

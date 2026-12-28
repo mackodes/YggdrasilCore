@@ -75,7 +75,7 @@ class NorseMobSkillExecutor(
             } else false
 
             NorseMobSkill.SEIDR_WARD -> if (distSq <= 36.0 || hpRatio <= 0.75) {
-                castSeidrWard(elite, target)
+                castSeidrWard(elite, target, settings)
                 true
             } else false
 
@@ -85,7 +85,7 @@ class NorseMobSkillExecutor(
             } else false
 
             NorseMobSkill.WARCRY_BERSERK -> if (distSq <= 144.0) {
-                castWarcryBerserk(elite)
+                castWarcryBerserk(elite, settings)
                 true
             } else false
 
@@ -136,7 +136,18 @@ class NorseMobSkillExecutor(
         entity.getAttribute(Attribute.MOVEMENT_SPEED)?.let { attr ->
             attr.baseValue = (attr.baseValue + settings.enrageSpeedBonus).coerceAtMost(0.50)
         }
-        entity.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, 60, 0, false, true, true))
+        if (settings.enrageResistanceTicks > 0) {
+            entity.addPotionEffect(
+                PotionEffect(
+                    PotionEffectType.RESISTANCE,
+                    settings.enrageResistanceTicks,
+                    settings.enrageResistanceAmplifier,
+                    false,
+                    true,
+                    true,
+                ),
+            )
+        }
 
         val center = entity.location
         val world = center.world ?: return
@@ -180,7 +191,7 @@ class NorseMobSkillExecutor(
             else -> false
         }
         if (applied) {
-            elite.nextPassiveHitMillis = now + PASSIVE_ON_HIT_COOLDOWN_MS
+            elite.nextPassiveHitMillis = now + registry.settings.passiveOnHitCooldownMs
         }
     }
 
@@ -270,7 +281,7 @@ class NorseMobSkillExecutor(
             val dmg = skillDmg(elite, 1.0, settings)
             nearbyValidPlayers(w, center, 20.25).forEach { player ->
                 player.damage(dmg, elite.entity)
-                player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 60, 2, false, true, true))
+                applyDebuff(player, PotionEffectType.SLOWNESS, 60, 2, settings)
                 player.freezeTicks = maxOf(player.freezeTicks, 180)
                 val push = player.location.toVector().subtract(center.toVector()).setY(0.0)
                 if (push.lengthSquared() > 1e-4) {
@@ -335,13 +346,13 @@ class NorseMobSkillExecutor(
             nearbyValidPlayers(w, spot, 12.25).forEach { player ->
                 player.damage(dmg, elite.entity)
                 player.addPotionEffect(PotionEffect(PotionEffectType.BLINDNESS, 50, 0, false, true, true))
-                player.addPotionEffect(PotionEffect(PotionEffectType.POISON, 80, 1, false, true, true))
+                applyDebuff(player, PotionEffectType.POISON, 80, 1, settings)
                 player.addPotionEffect(PotionEffect(PotionEffectType.DARKNESS, 60, 0, false, true, true))
             }
         }, 18L)
     }
 
-    private fun castSeidrWard(elite: ActiveNorseMob, target: Player) {
+    private fun castSeidrWard(elite: ActiveNorseMob, target: Player, settings: MobSettings) {
         val entity = elite.entity
         val oldLoc = entity.location.clone()
         val world = oldLoc.world ?: return
@@ -354,7 +365,7 @@ class NorseMobSkillExecutor(
         world.playSound(oldLoc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.9f, 1.2f)
 
         nearbyValidPlayers(world, oldLoc, 12.25).forEach { player ->
-            player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 60, 1, false, true, true))
+            applyDebuff(player, PotionEffectType.SLOWNESS, 60, 1, settings)
             player.addPotionEffect(PotionEffect(PotionEffectType.WEAKNESS, 60, 0, false, true, true))
         }
 
@@ -363,11 +374,13 @@ class NorseMobSkillExecutor(
             world.spawnParticle(Particle.WITCH, safeSpot.clone().add(0.0, 1.0, 0.0), 10, 0.4, 0.6, 0.4, 0.02)
         }
 
-        val maxHp = entity.getAttribute(Attribute.MAX_HEALTH)?.value ?: elite.definition.baseHealth
-        val newHp = (entity.health + maxHp * 0.12).coerceAtMost(maxHp)
-        if (newHp > entity.health) {
-            entity.health = newHp
-            onNameplateDirty(elite)
+        if (settings.seidrWardHealPercent > 0.0) {
+            val maxHp = entity.getAttribute(Attribute.MAX_HEALTH)?.value ?: elite.definition.baseHealth
+            val newHp = (entity.health + maxHp * settings.seidrWardHealPercent).coerceAtMost(maxHp)
+            if (newHp > entity.health) {
+                entity.health = newHp
+                onNameplateDirty(elite)
+            }
         }
     }
 
@@ -405,13 +418,17 @@ class NorseMobSkillExecutor(
         }, 15L)
     }
 
-    private fun castWarcryBerserk(elite: ActiveNorseMob) {
+    private fun castWarcryBerserk(elite: ActiveNorseMob, settings: MobSettings) {
         val entity = elite.entity
         val center = entity.location
         val world = center.world ?: return
-        entity.addPotionEffect(PotionEffect(PotionEffectType.SPEED, 100, 1, false, true, true))
-        entity.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, 100, 0, false, true, true))
-        entity.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, 100, 0, false, true, true))
+        val duration = settings.warcryBuffDurationTicks
+        val speedAmp = minOf(1, settings.skillDebuffMaxAmplifier).coerceAtLeast(0)
+        entity.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, speedAmp, false, true, true))
+        entity.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, duration, 0, false, true, true))
+        if (settings.warcryGrantResistance) {
+            entity.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, false, true, true))
+        }
         ringParticles(center.clone().add(0.0, 0.5, 0.0), 6.0, Particle.CRIT, 14)
         world.playSound(center, Sound.ENTITY_RAVAGER_ROAR, 0.85f, 1.1f)
 
@@ -436,13 +453,14 @@ class NorseMobSkillExecutor(
             var hits = 0
             nearbyValidPlayers(w, center, 42.25).forEach { player ->
                 player.damage(dmg, elite.entity)
-                player.addPotionEffect(PotionEffect(PotionEffectType.WITHER, 80, 1, false, true, true))
+                applyDebuff(player, PotionEffectType.WITHER, 80, 1, settings)
                 player.addPotionEffect(PotionEffect(PotionEffectType.WEAKNESS, 60, 0, false, true, true))
                 hits++
             }
-            if (hits > 0) {
+            if (hits > 0 && settings.soulSiphonHealPercent > 0.0 && settings.soulSiphonMaxHealPercent > 0.0) {
                 val maxHp = elite.entity.getAttribute(Attribute.MAX_HEALTH)?.value ?: elite.definition.baseHealth
-                val heal = (maxHp * 0.08 * hits).coerceAtMost(maxHp * 0.20)
+                val heal = (maxHp * settings.soulSiphonHealPercent * hits)
+                    .coerceAtMost(maxHp * settings.soulSiphonMaxHealPercent)
                 elite.entity.health = (elite.entity.health + heal).coerceAtMost(maxHp)
                 onNameplateDirty(elite)
             }
@@ -580,10 +598,21 @@ class NorseMobSkillExecutor(
                     if (!hitPlayers.add(player.uniqueId)) return@forEach
                     player.damage(dmg, elite.entity)
                     player.addPotionEffect(PotionEffect(PotionEffectType.GLOWING, 80, 0, false, true, true))
-                    player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 50, 1, false, true, true))
+                    applyDebuff(player, PotionEffectType.SLOWNESS, 50, 1, settings)
                 }
             }
         }, 16L)
+    }
+
+    private fun applyDebuff(
+        player: Player,
+        type: PotionEffectType,
+        ticks: Int,
+        baseAmplifier: Int,
+        settings: MobSettings,
+    ) {
+        val amp = baseAmplifier.coerceAtMost(settings.skillDebuffMaxAmplifier).coerceAtLeast(0)
+        player.addPotionEffect(PotionEffect(type, ticks, amp, false, true, true))
     }
 
     private fun skillDmg(elite: ActiveNorseMob, skillMult: Double, settings: MobSettings): Double =
@@ -669,8 +698,4 @@ class NorseMobSkillExecutor(
             !player.isDead &&
             player.gameMode != GameMode.CREATIVE &&
             player.gameMode != GameMode.SPECTATOR
-
-    companion object {
-        private const val PASSIVE_ON_HIT_COOLDOWN_MS = 4000L
-    }
 }

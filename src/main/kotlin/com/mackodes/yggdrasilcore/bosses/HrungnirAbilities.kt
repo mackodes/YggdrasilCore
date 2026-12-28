@@ -32,7 +32,7 @@ class HrungnirAbilities(
                 player.damage(amount, boss.entity)
                 h.disableShield(player, 80)
                 player.velocity = player.velocity.add(Vector(0.0, 0.72, 0.0))
-                player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 70, 1, false, true, true))
+                h.applyDebuff(boss, player, PotionEffectType.SLOWNESS, 70, 1)
             }
         }
     }
@@ -142,7 +142,7 @@ class HrungnirAbilities(
                         if (hit.add(player.uniqueId)) {
                             player.damage(amount, boss.entity)
                             player.velocity = player.velocity.add(Vector(0.0, 0.75, 0.0))
-                            player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 60, 1, false, true, true))
+                            h.applyDebuff(boss, player, PotionEffectType.SLOWNESS, 60, 1)
                         }
                     }
                 }
@@ -180,9 +180,22 @@ class HrungnirAbilities(
         boss.setPose(RigPose.CHANNEL, 28)
         world.playSound(loc, Sound.BLOCK_ANVIL_USE, 1.4f, 0.65f)
         h.ringParticles(loc.clone().add(0.0, 1.4, 0.0), 4.0, Particle.ENCHANTED_HIT, 20)
-        boss.entity.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, 100, 1, false, true, true))
-        val actualMax = boss.entity.getAttribute(Attribute.MAX_HEALTH)?.value ?: boss.definition.maxHealth
-        boss.entity.health = (boss.entity.health + actualMax * 0.03).coerceAtMost(actualMax)
+        if (boss.definition.wardResistanceTicks > 0) {
+            boss.entity.addPotionEffect(
+                PotionEffect(
+                    PotionEffectType.RESISTANCE,
+                    boss.definition.wardResistanceTicks,
+                    boss.definition.wardResistanceAmplifier,
+                    false,
+                    true,
+                    true,
+                ),
+            )
+        }
+        if (boss.definition.wardHealPercent > 0.0) {
+            val actualMax = boss.entity.getAttribute(Attribute.MAX_HEALTH)?.value ?: boss.definition.maxHealth
+            boss.entity.health = (boss.entity.health + actualMax * boss.definition.wardHealPercent).coerceAtMost(actualMax)
+        }
 
         val amount = h.dmg(boss, 8.5)
         h.playersInRange(loc, 6.5).forEach { player ->
@@ -272,7 +285,7 @@ class HrungnirAbilities(
                 h.playersInRing(center, (radius - 2.8).coerceAtLeast(0.0), radius + 2.4).forEach { player ->
                     player.damage(amount, boss.entity)
                     player.velocity = player.velocity.add(Vector(0.0, 0.80, 0.0))
-                    player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 60, 1, false, true, true))
+                    h.applyDebuff(boss, player, PotionEffectType.SLOWNESS, 60, 1)
                 }
             }
         }

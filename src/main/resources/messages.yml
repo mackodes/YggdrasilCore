@@ -74,6 +74,7 @@ talismans:
   not-found: "<red>Unknown talisman: <white><id></white></red>"
   naglfar-proc: "<dark_purple>✦ Naglfar's Fang bites deeper (+15% dmg & Slowness)</dark_purple>"
   kvasir-lapis-saved: "<gold>✦ Kvasir's Mead preserved <white><amount>x</white> Lapis Lazuli</gold>"
+  freyr-bonemeal-saved: "<green>✦ Freyr's Sickle preserved your Bone Meal</green>"
 
 artifacts:
   list-header: "<gold><bold>ᛉ Mythic Artifacts:</bold></gold>"
@@ -120,7 +121,6 @@ bosses:
   spawn-broadcast: "<red><bold>ᛉ WORLD BOSS AWAKENED:</bold></red> <boss> <gray>— <subtitle> has descended upon <white><world></white> (<x>, <y>, <z>)!</gray>"
   phase-two-broadcast: "<dark_red><bold>✦ PHASE II:</bold></dark_red> <boss> <gray>unleashes its full fury!</gray>"
   phase-three-broadcast: "<dark_red><bold>☠ FINAL STAND:</bold></dark_red> <boss> <gray>channels its mythic wrath!</gray>"
-  ranged-ward-cue: "<aqua>✦ Distant strikes are dulled — press closer!</aqua>"
   defeated-broadcast: "<gold><bold>ᛉ WORLD BOSS SLAIN:</bold></gold> <boss> <gray>has fallen! Champion: <white><champion></white> (<share>% damage).</gray>"
   reward-champion: "<gold><bold>✦ Champion's Spoils!</bold></gold> <gray>You led the battle against <white><boss></white> (<share>% damage) and claimed mythic rewards!</gray>"
   reward-participant: "<green>✦ Battle Spoils!</green> <gray>Your valor against <white><boss></white> (<share>% damage) earned Jarl's rewards!</gray>"
@@ -142,7 +142,6 @@ mobs:
   difficulty-increased-subtitle: "<gray><subtitle> · <gold>Lv.<min> – Lv.<max></gold></gray>"
   scaling-toggled: "<green>Hostile mob level scaling is now <white><state></white>.</green>"
   cleared: "<yellow>Banished <white><count></white> active Levelled Norse Elite(s).</yellow>"
-  ranged-ward-cue: "<aqua>✦ Runic Ward deflects distant strikes — move closer!</aqua>"
 
 armors:
   list-header: "<gold><bold>=== Norse Armors ===</bold></gold>"

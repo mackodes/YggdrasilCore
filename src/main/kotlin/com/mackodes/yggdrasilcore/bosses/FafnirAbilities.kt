@@ -5,7 +5,6 @@ import org.bukkit.Material
 import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.entity.Player
-import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.util.Vector
 
@@ -33,7 +32,7 @@ class FafnirAbilities(
                 h.playersInCone(head, dir, 18.0, 0.82).forEach { player ->
                     player.damage(amount, boss.entity)
                     player.fireTicks = maxOf(player.fireTicks, 80)
-                    player.addPotionEffect(PotionEffect(PotionEffectType.POISON, 100, 1, false, true, true))
+                    h.applyDebuff(boss, player, PotionEffectType.POISON, 100, 1)
                 }
             }
         }
@@ -87,7 +86,7 @@ class FafnirAbilities(
                 h.playersInRange(spot, 4.0).forEach { player ->
                     player.damage(amount, boss.entity)
                     player.fireTicks = maxOf(player.fireTicks, 80)
-                    player.addPotionEffect(PotionEffect(PotionEffectType.POISON, 80, 1, false, true, true))
+                    h.applyDebuff(boss, player, PotionEffectType.POISON, 80, 1)
                 }
             }
         }
@@ -117,7 +116,7 @@ class FafnirAbilities(
                 world.spawnParticle(Particle.BLOCK, spot.clone().add(0.0, 2.2, 0.0), 16, 1.1, 1.2, 1.1, 0.1, gold)
                 h.playersInRange(spot, 3.9).forEach { player ->
                     player.damage(amount, boss.entity)
-                    player.addPotionEffect(PotionEffect(PotionEffectType.WEAKNESS, 100, 1, false, true, true))
+                    h.applyDebuff(boss, player, PotionEffectType.WEAKNESS, 100, 1)
                 }
             }
         }
@@ -147,7 +146,7 @@ class FafnirAbilities(
                 world.spawnParticle(Particle.BLOCK, spot.clone().add(0.0, 0.6, 0.0), 16, 1.2, 0.6, 1.2, 0.12, gold)
                 h.playersInRange(spot, 3.8).forEach { player ->
                     player.damage(amount, boss.entity)
-                    player.addPotionEffect(PotionEffect(PotionEffectType.WEAKNESS, 80, 0, false, true, true))
+                    h.applyDebuff(boss, player, PotionEffectType.WEAKNESS, 80, 0)
                 }
             }
         }
@@ -169,8 +168,8 @@ class FafnirAbilities(
             h.ringParticles(center.clone().add(0.0, 0.8, 0.0), 9.5, Particle.SNEEZE, 22)
             h.playersInRange(center, 9.6).forEach { player ->
                 player.damage(amount, boss.entity)
-                player.addPotionEffect(PotionEffect(PotionEffectType.WITHER, 100, 1, false, true, true))
-                player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 80, 0, false, true, true))
+                h.applyDebuff(boss, player, PotionEffectType.WITHER, 100, 1)
+                h.applyDebuff(boss, player, PotionEffectType.SLOWNESS, 80, 0)
             }
         }
     }
@@ -196,7 +195,7 @@ class FafnirAbilities(
                     h.playersInRange(point, 4.2).forEach { player ->
                         if (hit.add(player.uniqueId)) {
                             player.damage(amount, entity)
-                            player.addPotionEffect(PotionEffect(PotionEffectType.POISON, 80, 1, false, true, true))
+                            h.applyDebuff(boss, player, PotionEffectType.POISON, 80, 1)
                         }
                     }
                 }
@@ -227,8 +226,8 @@ class FafnirAbilities(
                 h.ringParticles(spot.clone().add(0.0, 0.5, 0.0), 4.0, Particle.SNEEZE, 16)
                 h.playersInRange(spot, 4.2).forEach { player ->
                     player.damage(amount, boss.entity)
-                    player.addPotionEffect(PotionEffect(PotionEffectType.WITHER, 80, 1, false, true, true))
-                    player.addPotionEffect(PotionEffect(PotionEffectType.DARKNESS, 60, 0, false, true, true))
+                    h.applyDebuff(boss, player, PotionEffectType.WITHER, 80, 1)
+                    h.applyDebuff(boss, player, PotionEffectType.DARKNESS, 60, 0)
                 }
             }
         }
@@ -258,7 +257,7 @@ class FafnirAbilities(
             h.playersInRange(center, 11.2).forEach { player ->
                 if (hit.add(player.uniqueId)) {
                     player.damage(amount, boss.entity)
-                    player.addPotionEffect(PotionEffect(PotionEffectType.WITHER, 100, 1, false, true, true))
+                    h.applyDebuff(boss, player, PotionEffectType.WITHER, 100, 1)
                 }
             }
             spots.forEach { spot ->
@@ -266,7 +265,7 @@ class FafnirAbilities(
                 h.playersInRange(spot, 4.1).forEach { player ->
                     if (hit.add(player.uniqueId)) {
                         player.damage(amount, boss.entity)
-                        player.addPotionEffect(PotionEffect(PotionEffectType.WEAKNESS, 120, 1, false, true, true))
+                        h.applyDebuff(boss, player, PotionEffectType.WEAKNESS, 120, 1)
                     }
                 }
             }

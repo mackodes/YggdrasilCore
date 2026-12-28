@@ -1,6 +1,5 @@
 package com.mackodes.yggdrasilcore.mobs
 
-import com.mackodes.yggdrasilcore.core.config.MessageService
 import com.mackodes.yggdrasilcore.core.config.PluginKeys
 import org.bukkit.Location
 import org.bukkit.Particle
@@ -18,7 +17,6 @@ import kotlin.math.sin
 
 class MobAntiCheese(
     private val keys: PluginKeys,
-    private val messages: MessageService,
 ) {
     fun handlePlayerDamage(
         elite: ActiveNorseMob,
@@ -32,16 +30,9 @@ class MobAntiCheese(
         (elite.entity as? Mob)?.target = attacker
 
         val mult = rangedDamageMultiplier(distanceBlocks, ac)
-        if (mult < 1.0) {
-            if (now >= elite.nextWardCueMillis) {
-                elite.nextWardCueMillis = now + WARD_CUE_COOLDOWN_MS
-                attacker.sendActionBar(messages.component("mobs.ranged-ward-cue"))
-                attacker.playSound(attacker.location, Sound.ITEM_SHIELD_BLOCK, 0.6f, 1.2f)
-            }
-            if (now >= elite.nextAntiCheeseCounterMillis) {
-                elite.nextAntiCheeseCounterMillis = now + ac.counterCooldownSeconds * 1000L
-                executeSnipeCounter(elite, attacker, settings)
-            }
+        if (mult < 1.0 && now >= elite.nextAntiCheeseCounterMillis) {
+            elite.nextAntiCheeseCounterMillis = now + ac.counterCooldownSeconds * 1000L
+            executeSnipeCounter(elite, attacker, settings)
         }
         return mult
     }
@@ -151,8 +142,6 @@ class MobAntiCheese(
     }
 
     companion object {
-        private const val WARD_CUE_COOLDOWN_MS = 3000L
-
         fun rangedDamageMultiplier(distanceBlocks: Double, settings: AntiCheeseSettings): Double {
             if (!settings.enabled || distanceBlocks <= settings.rangedWardStartBlocks) return 1.0
             val span = (settings.rangedWardMaxBlocks - settings.rangedWardStartBlocks).coerceAtLeast(1.0)

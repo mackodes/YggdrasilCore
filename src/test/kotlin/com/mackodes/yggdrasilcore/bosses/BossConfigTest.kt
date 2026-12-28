@@ -29,17 +29,17 @@ class BossConfigTest {
 
         assertEquals(3, bosses.settings.maxActiveBosses)
         assertEquals(2L, bosses.settings.rigSyncIntervalTicks)
-        assertEquals(3600L, bosses.settings.despawnTimeoutSeconds)
+        assertEquals(0L, bosses.settings.despawnTimeoutSeconds)
         assertEquals(0.05, bosses.settings.minContributionPercent, 1e-6)
         assertTrue(bosses.settings.hideDisplayRigFromBedrock)
         assertTrue(bosses.settings.ambientAuraParticles)
         assertTrue(bosses.settings.scaling.enabled)
         assertTrue(bosses.settings.scaling.dynamicLiveRescaling)
-        assertEquals(1.05, bosses.settings.scaling.healthPerExtraPlayer, 1e-6)
-        assertEquals(60.0, bosses.settings.scaling.maxHealthMultiplier, 1e-6)
+        assertEquals(0.90, bosses.settings.scaling.healthPerExtraPlayer, 1e-6)
+        assertEquals(35.0, bosses.settings.scaling.maxHealthMultiplier, 1e-6)
         assertEquals(0.015, bosses.settings.scaling.minIncomingDamageScale, 1e-6)
-        assertEquals(28.0, bosses.settings.scaling.rangedWardDistanceBlocks, 1e-6)
-        assertEquals(0.50, bosses.settings.scaling.rangedWardDamageMultiplier, 1e-6)
+        assertEquals(0.008, bosses.settings.scaling.damagePerExtraPlayer, 1e-6)
+        assertEquals(1.20, bosses.settings.scaling.maxDamageMultiplier, 1e-6)
 
         val all = bosses.all()
         assertEquals(4, all.size)
@@ -97,6 +97,13 @@ class BossConfigTest {
         assertTrue(hrungnir.rig.parts.any { it.role == RigPartRole.LEFT_LEG })
         assertTrue(hrungnir.rig.parts.any { it.role == RigPartRole.RIGHT_LEG })
         assertTrue(hrungnir.rig.parts.any { it.role == RigPartRole.WEAPON })
+        assertEquals(0.65, hrungnir.abilityDamageMultiplier, 1e-6)
+        assertEquals(0.015, hrungnir.wardHealPercent, 1e-6)
+        assertEquals(60, hrungnir.wardResistanceTicks)
+        assertEquals(0, hrungnir.wardResistanceAmplifier)
+        assertEquals(0, fafnir.debuffMaxAmplifier)
+        assertEquals(0.75, thrym.freezeTicksMultiplier, 1e-6)
+        assertEquals(0.85, hraesvelgr.abilityDamageMultiplier, 1e-6)
 
         val cmdToModels = mutableMapOf<Int, MutableSet<String>>()
         all.forEach { boss ->
@@ -120,8 +127,8 @@ class BossConfigTest {
             assertTrue(boss.enabled)
             assertTrue(boss.invisibleCarrier, "Boss '${boss.id}' should hide its vanilla carrier")
             assertTrue(boss.rig.bedrockAttachable != null, "Boss '${boss.id}' bedrock-model should be enabled")
-            assertTrue(boss.maxHealth >= 1100.0, "Boss '${boss.id}' should be buffed for multiplayer fights")
-            assertTrue(boss.armor >= 8.0, "Boss '${boss.id}' should have raid armor")
+            assertTrue(boss.maxHealth >= 900.0, "Boss '${boss.id}' should be buffed for multiplayer fights")
+            assertTrue(boss.armor >= 4.0, "Boss '${boss.id}' should have raid armor")
             assertTrue(boss.rig.parts.isNotEmpty(), "Boss '${boss.id}' must define rig parts")
             boss.rig.parts.forEach { part ->
                 val itemPart = part as? RigPartSpec.ItemPart

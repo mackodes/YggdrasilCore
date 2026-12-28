@@ -1,7 +1,7 @@
 settings:
   max-active-bosses: 3
   rig-sync-interval-ticks: 2
-  despawn-timeout-seconds: 3600
+  despawn-timeout-seconds: 0
   bossbar-range: 72.0
   aggro-range: 44.0
   min-contribution-percent: 0.05
@@ -15,13 +15,11 @@ settings:
     dynamic-live-rescaling: true
     rescale-interval-ticks: 100
     scan-radius: 64.0
-    health-per-extra-player: 1.05
-    max-health-multiplier: 60.0
+    health-per-extra-player: 0.90
+    max-health-multiplier: 35.0
     min-incoming-damage-scale: 0.015
-    damage-per-extra-player: 0.018
-    max-damage-multiplier: 1.55
-    ranged-ward-distance-blocks: 28.0
-    ranged-ward-damage-multiplier: 0.50
+    damage-per-extra-player: 0.008
+    max-damage-multiplier: 1.20
     dynamic-contribution-scaling: true
     min-flat-contribution-damage: 30.0
 
@@ -33,10 +31,10 @@ bosses:
     carrier: IRON_GOLEM
     invisible-carrier: true
     scale: 2.40
-    max-health: 1200.0
-    attack-damage: 18.0
-    armor: 10.0
-    armor-toughness: 6.0
+    max-health: 900.0
+    attack-damage: 11.0
+    armor: 4.0
+    armor-toughness: 2.0
     movement-speed: 0.29
     knockback-resistance: 0.95
     bossbar-color: YELLOW
@@ -44,10 +42,16 @@ bosses:
     phase-two-threshold: 0.55
     phase-three-color: RED
     phase-three-threshold: 0.20
-    ability-cooldown-ticks: 68
-    phase-two-cooldown-ticks: 46
-    phase-three-cooldown-ticks: 36
+    ability-cooldown-ticks: 84
+    phase-two-cooldown-ticks: 64
+    phase-three-cooldown-ticks: 52
     phase-three-ultimate: RUMBLE_OF_JOTUNHEIM
+    ability-damage-multiplier: 0.65
+    debuff-duration-multiplier: 0.75
+    debuff-max-amplifier: 0
+    ward-heal-percent: 0.015
+    ward-resistance-ticks: 60
+    ward-resistance-amplifier: 0
     ambient-particle: FLAME
     phase-one-abilities:
       - WHETSTONE_SLAM
@@ -188,10 +192,10 @@ bosses:
     carrier: RAVAGER
     invisible-carrier: true
     scale: 1.58
-    max-health: 1400.0
-    attack-damage: 17.0
-    armor: 10.0
-    armor-toughness: 6.0
+    max-health: 1100.0
+    attack-damage: 12.5
+    armor: 6.0
+    armor-toughness: 3.0
     movement-speed: 0.32
     knockback-resistance: 0.90
     bossbar-color: GREEN
@@ -199,10 +203,13 @@ bosses:
     phase-two-threshold: 0.55
     phase-three-color: RED
     phase-three-threshold: 0.20
-    ability-cooldown-ticks: 66
-    phase-two-cooldown-ticks: 44
-    phase-three-cooldown-ticks: 36
+    ability-cooldown-ticks: 80
+    phase-two-cooldown-ticks: 60
+    phase-three-cooldown-ticks: 48
     phase-three-ultimate: CURSE_OF_ANDVARI
+    ability-damage-multiplier: 0.72
+    debuff-duration-multiplier: 0.70
+    debuff-max-amplifier: 0
     ambient-particle: DRAGON_BREATH
     phase-one-abilities:
       - CURSED_FLAME_BREATH
@@ -358,9 +365,9 @@ bosses:
     invisible-carrier: true
     scale: 2.40
     max-health: 1300.0
-    attack-damage: 17.5
-    armor: 10.0
-    armor-toughness: 6.0
+    attack-damage: 13.5
+    armor: 7.0
+    armor-toughness: 4.0
     movement-speed: 0.29
     knockback-resistance: 0.95
     bossbar-color: BLUE
@@ -368,10 +375,14 @@ bosses:
     phase-two-threshold: 0.55
     phase-three-color: RED
     phase-three-threshold: 0.20
-    ability-cooldown-ticks: 66
-    phase-two-cooldown-ticks: 44
-    phase-three-cooldown-ticks: 36
+    ability-cooldown-ticks: 78
+    phase-two-cooldown-ticks: 58
+    phase-three-cooldown-ticks: 46
     phase-three-ultimate: HEART_OF_NIFLHEIM
+    ability-damage-multiplier: 0.78
+    debuff-duration-multiplier: 0.75
+    debuff-max-amplifier: 0
+    freeze-ticks-multiplier: 0.75
     ambient-particle: SNOWFLAKE
     phase-one-abilities:
       - GLACIAL_STOMP
@@ -520,10 +531,10 @@ bosses:
     carrier: IRON_GOLEM
     invisible-carrier: true
     scale: 1.65
-    max-health: 1150.0
-    attack-damage: 16.0
-    armor: 8.0
-    armor-toughness: 5.0
+    max-health: 1450.0
+    attack-damage: 14.5
+    armor: 6.0
+    armor-toughness: 3.0
     movement-speed: 0.36
     knockback-resistance: 0.75
     bossbar-color: WHITE
@@ -531,10 +542,13 @@ bosses:
     phase-two-threshold: 0.55
     phase-three-color: RED
     phase-three-threshold: 0.20
-    ability-cooldown-ticks: 62
-    phase-two-cooldown-ticks: 42
-    phase-three-cooldown-ticks: 34
+    ability-cooldown-ticks: 74
+    phase-two-cooldown-ticks: 54
+    phase-three-cooldown-ticks: 44
     phase-three-ultimate: WRATH_OF_CORPSE_SWALLOWER
+    ability-damage-multiplier: 0.85
+    debuff-duration-multiplier: 0.80
+    debuff-max-amplifier: 0
     ambient-particle: CLOUD
     phase-one-abilities:
       - GALE_DIVE

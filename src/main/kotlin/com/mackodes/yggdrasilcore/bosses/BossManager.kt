@@ -44,7 +44,6 @@ class ActiveBoss(
     var phaseTwo: Boolean = false
     var phaseThree: Boolean = false
     var nextRescaleTick: Int = 100
-    var nextWardCueMillis: Long = 0L
     var pose: RigPose = RigPose.IDLE
         private set
     var poseResetAtTick: Int = 0
@@ -142,19 +141,6 @@ class BossManager(
         val ownerRaw = entity.persistentDataContainer.get(keys.bossRigOwner, PersistentDataType.STRING) ?: return null
         val ownerId = runCatching { UUID.fromString(ownerRaw) }.getOrNull() ?: return null
         return activeByEntityId.values.firstOrNull { it.instanceId == ownerId }
-    }
-
-    fun applyRangedWard(boss: ActiveBoss, attacker: Player, distanceBlocks: Double): Double {
-        val mult = BossRaidScaler.rangedWardMultiplier(distanceBlocks, registry.settings.scaling)
-        if (mult < 1.0) {
-            val now = System.currentTimeMillis()
-            if (now >= boss.nextWardCueMillis) {
-                boss.nextWardCueMillis = now + 3000L
-                attacker.sendActionBar(messages.component("bosses.ranged-ward-cue"))
-                attacker.playSound(attacker.location, Sound.ITEM_SHIELD_BLOCK, 0.6f, 1.15f)
-            }
-        }
-        return mult
     }
 
     fun onPlayerJoin(player: Player) {
