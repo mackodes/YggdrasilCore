@@ -171,6 +171,10 @@ class RaceListener(
         val isProjectile = event.damager is Projectile
         val victim = event.entity as? Player
 
+        if (attacker != null && victim != null && attacker.uniqueId != victim.uniqueId) {
+            skillService.recordPvpHit(attacker.uniqueId, victim.uniqueId)
+        }
+
         val judgmentMark = skillService.getJudgmentMark(event.entity.uniqueId)
         if (judgmentMark != null && judgmentMark.bonusFraction > 0.0) {
             event.damage *= (1.0 + judgmentMark.bonusFraction)
@@ -214,6 +218,12 @@ class RaceListener(
                         if (victim.isOnline && !victim.isDead) victim.velocity = savedVelocity
                     })
                 }
+                if (skillService.tryConsumeForesightDodge(victim.uniqueId)) {
+                    event.isCancelled = true
+                    RaceSkillVisuals.playForesightDodge(victim)
+                    victim.sendActionBar(messages.parse("<color:#FACC15>✦ <bold>Foresight Dodge!</bold></color>"))
+                    return
+                }
                 val passiveDodge = victimRace.combat.dodgeChance
                 val projDodge = if (isProjectile) victimRace.combat.projectileDodgeChance else 0.0
                 val seerActiveDodge = if (victimRace.tier >= RaceTier.TIER_III &&
@@ -235,6 +245,21 @@ class RaceListener(
                 }
                 if (!isProjectile && victimRace.combat.meleeFragilityHealthDelta != 0.0) {
                     raceManager.triggerMeleeFragility(victim.uniqueId, victimRace.combat.meleeFragilityDurationTicks)
+                }
+                if (!isProjectile &&
+                    victimRace.skill.type == RaceActiveSkillType.WORLD_TREE_EMBRACE &&
+                    victimRace.skill.recoilDamage > 0.0 &&
+                    skillService.isSkillActive(victim.uniqueId, RaceActiveSkillType.WORLD_TREE_EMBRACE)
+                ) {
+                    val meleeDamager = event.damager as? LivingEntity
+                    if (meleeDamager != null &&
+                        meleeDamager.uniqueId != victim.uniqueId &&
+                        !meleeDamager.isDead &&
+                        skillService.tryTriggerIronbarkRecoil(victim.uniqueId, victimRace.skill.recoilCooldownMs)
+                    ) {
+                        meleeDamager.damage(victimRace.skill.recoilDamage, victim)
+                        RaceSkillVisuals.playIronbarkRecoil(meleeDamager)
+                    }
                 }
             }
             val allyReduction = maxOf(
@@ -351,13 +376,12 @@ class RaceListener(
                                     PotionEffect(PotionEffectType.SLOWNESS, 20, 0, true, true, true),
                                 )
                             }
-                            if (race.tier >= RaceTier.MASTER) {
-                                val lastBolt = lightningDischargeCooldown[attacker.uniqueId] ?: 0L
-                                if (now - lastBolt >= 3000L) {
-                                    lightningDischargeCooldown[attacker.uniqueId] = now
-                                    event.damage += 2.0
-                                    event.entity.world.strikeLightningEffect(event.entity.location)
-                                }
+                            if (race.tier >= RaceTier.MASTER &&
+                                skillService.incrementTempestHitAndCheckBolt(attacker.uniqueId)
+                            ) {
+                                event.damage += 2.0
+                                event.entity.world.strikeLightningEffect(event.entity.location)
+                                event.entity.world.playSound(event.entity.location, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.4f, 1.5f)
                             }
                             event.entity.world.spawnParticle(
                                 Particle.ELECTRIC_SPARK,
@@ -389,7 +413,7 @@ class RaceListener(
                         targetLoc.world?.spawnParticle(Particle.FLAME, targetLoc.clone().add(0.0, 1.0, 0.0), 10, 0.5, 0.3, 0.5, 0.03)
                         event.entity.getNearbyEntities(3.0, 2.0, 3.0)
                             .filterIsInstance<LivingEntity>()
-                            .filter { it.uniqueId != attacker.uniqueId && it.uniqueId != event.entity.uniqueId }
+                            .filter { it.uniqueId != event.entity.uniqueId && skillService.isHostileTarget(attacker, it) }
                             .take(4)
                             .forEach { cleaveTarget -> cleaveTarget.damage(3.0, attacker) }
                     }
@@ -452,10 +476,12 @@ class RaceListener(
         val kind = classifyDamageCause(event)
         val fallDist = player.fallDistance
         if (kind == EnvironmentalDamageKind.FALL &&
-            race.tier >= RaceTier.TIER_III &&
             skillService.isSkillActive(player.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)
         ) {
             event.isCancelled = true
+            if (fallDist >= 3.0f) {
+                RaceSkillVisuals.playValkyrieLandingGust(player)
+            }
             return
         }
         val inForest = kind == EnvironmentalDamageKind.FALL && isForestBiome(player.location.block.biome.key.key)
@@ -697,7 +723,7 @@ class RaceListener(
     fun onFoodLevelChange(event: FoodLevelChangeEvent) {
         val player = event.entity as? Player ?: return
         if (event.foodLevel >= player.foodLevel) return
-        if (!player.isGliding && !player.hasPotionEffect(PotionEffectType.SLOW_FALLING)) return
+        if (!player.isGliding && !skillService.isSkillActive(player.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)) return
         val race = raceManager.getEffectivePlayerRace(player.uniqueId) ?: return
         if (race.utility.glideNoHungerDrain) {
             event.isCancelled = true
@@ -1116,6 +1142,7 @@ class RaceListener(
         var best = 0.0
         for (other in victim.world.players) {
             if (other.uniqueId == victim.uniqueId) continue
+            if (!skillService.isAlly(other, victim)) continue
             val race = raceManager.getEffectivePlayerRace(other.uniqueId) ?: continue
             val reduction = race.combat.allyAuraDamageReduction
             if (reduction <= best) continue

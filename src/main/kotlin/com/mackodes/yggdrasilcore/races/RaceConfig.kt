@@ -310,6 +310,16 @@ data class RaceActiveSkillConfig(
     val rootAmplifier: Int = 0,
     val rootRadius: Double = 5.0,
     val dashVelocity: Double = 0.0,
+    val jumpLaunchVelocity: Double = 0.0,
+    val jumpBoostAmplifier: Int = 1,
+    val warcryRadius: Double = 0.0,
+    val warcryWeaknessTicks: Int = 0,
+    val pulseCount: Int = 0,
+    val pulseIntervalTicks: Int = 50,
+    val pulseHealAmount: Double = 0.0,
+    val recoilDamage: Double = 0.0,
+    val recoilCooldownMs: Long = 1500L,
+    val foresightDodgeWindowTicks: Int = 0,
 )
 
 data class RaceTierSummary(

@@ -2,11 +2,13 @@ package com.mackodes.yggdrasilcore.races
 
 import com.mackodes.yggdrasilcore.core.config.ConfigManager
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
+import java.util.UUID
 import java.util.logging.Logger
 
 class RaceSkillConfigTest {
@@ -57,37 +59,74 @@ class RaceSkillConfigTest {
 
         val valkyrie = assertNotNullAndGet(registry, "valkyrie_sworn")
         assertEquals(32L, valkyrie.skill.cooldownSeconds)
+        assertEquals(0.92, valkyrie.skill.jumpLaunchVelocity, 1e-6)
+        assertEquals(1, valkyrie.skill.jumpBoostAmplifier)
         assertEquals(2.5, valkyrie.skill.slamBonusDamage, 1e-6)
         assertEquals(0.45, valkyrie.skill.slamKnockback, 1e-6)
 
         val einjar = assertNotNullAndGet(registry, "einjar_born")
         assertEquals(38L, einjar.skill.cooldownSeconds)
+        assertEquals(4.0, einjar.skill.warcryRadius, 1e-6)
+        assertEquals(40, einjar.skill.warcryWeaknessTicks)
         assertEquals(50, einjar.skill.killExtendTicks)
         assertEquals(200, einjar.skill.maxExtendTicks)
 
         val skald = assertNotNullAndGet(registry, "skald_weaver")
         assertEquals(35L, skald.skill.cooldownSeconds)
+        assertEquals(3, skald.skill.pulseCount)
+        assertEquals(50, skald.skill.pulseIntervalTicks)
+        assertEquals(2.0, skald.forTier(RaceTier.MIN).skill.pulseHealAmount, 1e-6)
+        assertEquals(2.5, skald.forTier(RaceTier.TIER_II).skill.pulseHealAmount, 1e-6)
+        assertEquals(3.0, skald.forTier(RaceTier.MASTER).skill.pulseHealAmount, 1e-6)
         assertEquals(0.15, skald.skill.allyDamageReduction, 1e-6)
         assertEquals(100, skald.skill.allyDamageReductionTicks)
 
         val fjord = assertNotNullAndGet(registry, "fjord_voyager")
-        assertEquals(32L, fjord.skill.cooldownSeconds)
+        assertEquals(30L, fjord.skill.cooldownSeconds)
+        assertEquals(2.5, fjord.forTier(RaceTier.MIN).skill.bonusDamage, 1e-6)
+        assertEquals(3.5, fjord.forTier(RaceTier.TIER_III).skill.bonusDamage, 1e-6)
         assertEquals(0.65, fjord.skill.dashVelocity, 1e-6)
         assertEquals(50, fjord.skill.firstHitSlowTicks)
         assertEquals(1, fjord.skill.firstHitSlowAmplifier)
 
         val verdant = assertNotNullAndGet(registry, "yggdrasil_verdant")
         assertEquals(38L, verdant.skill.cooldownSeconds)
-        assertEquals(60, verdant.skill.rootTicks)
+        assertEquals(50, verdant.skill.rootTicks)
         assertEquals(3, verdant.skill.rootAmplifier)
         assertEquals(5.0, verdant.skill.rootRadius, 1e-6)
+        assertEquals(1.5, verdant.forTier(RaceTier.MIN).skill.recoilDamage, 1e-6)
+        assertEquals(2.0, verdant.forTier(RaceTier.TIER_III).skill.recoilDamage, 1e-6)
+        assertEquals(1500L, verdant.skill.recoilCooldownMs)
 
         val seer = assertNotNullAndGet(registry, "vanaheim_seer")
         assertEquals(32L, seer.skill.cooldownSeconds)
         assertEquals(0.20, seer.skill.markDamageBonus, 1e-6)
-        assertEquals(0.0, seer.forTier(RaceTier.MIN).skill.dashVelocity, 1e-6)
-        assertEquals(0.55, seer.forTier(RaceTier.TIER_II).skill.dashVelocity, 1e-6)
+        assertEquals(80, seer.skill.foresightDodgeWindowTicks)
+        assertEquals(0.45, seer.forTier(RaceTier.MIN).skill.dashVelocity, 1e-6)
+        assertEquals(0.60, seer.forTier(RaceTier.TIER_II).skill.dashVelocity, 1e-6)
         assertEquals(0.75, seer.forTier(RaceTier.MASTER).skill.dashVelocity, 1e-6)
+    }
+
+    @Test
+    fun `target policy evaluates teams and recent pvp hits accurately`() {
+        assertTrue(RaceTargetPolicy.evaluatePlayerAlly(sameTeam = true, opposingTeams = false, inPvp = true))
+        assertFalse(RaceTargetPolicy.evaluatePlayerAlly(sameTeam = false, opposingTeams = true, inPvp = false))
+        assertTrue(RaceTargetPolicy.evaluatePlayerAlly(sameTeam = false, opposingTeams = false, inPvp = false))
+        assertFalse(RaceTargetPolicy.evaluatePlayerAlly(sameTeam = false, opposingTeams = false, inPvp = true))
+
+        val policy = RaceTargetPolicy()
+        val a = UUID.randomUUID()
+        val b = UUID.randomUUID()
+        val t0 = 1_000L
+        assertFalse(policy.isInPvp(a, b, t0))
+        policy.recordPvpHit(a, b, t0)
+        assertTrue(policy.isInPvp(a, b, t0 + 5_000L))
+        assertTrue(policy.isInPvp(b, a, t0 + 9_999L))
+        assertFalse(policy.isInPvp(a, b, t0 + RaceTargetPolicy.PVP_MEMORY_MS))
+
+        policy.recordPvpHit(a, b, t0)
+        policy.clearPlayer(a)
+        assertFalse(policy.isInPvp(a, b, t0 + 1_000L))
     }
 
     @Test
