@@ -9,6 +9,7 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | `/ygg reload` | Reloads all YAML configs and active modules. | `yggdrasilcore.admin.reload` |
 | `/ygg status` | Shows plugin version, active database dialect, module states, and detected hooks. | `yggdrasilcore.admin.status` |
 | `/ygg items` | Opens the GUI for items. | `yggdrasilcore.admin.items` |
+| `/ygg guide [topic]` | Opens the in-game Java & Bedrock Compendium (bloodlines, catalysts, key crafting, armor smithing, difficulty, bosses, and controls). | `yggdrasilcore.guide` *(default: all players)* |
 
 ## Bloodlines & Origins (`races`)
 
@@ -52,6 +53,13 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | `/ygg armor list` | Lists all configured Norse armor pieces and their sets. | `yggdrasilcore.armor.list` |
 | `/ygg armor give <player> <armorId> [amount]` | Gives Norse armor piece(s) to an online player. | `yggdrasilcore.admin.armor.give` |
 
+## Norse Weapons (`weapons`)
+
+| Command | Description | Permission |
+| :--- | :--- | :--- |
+| `/ygg weapon list` | Lists all configured craftable mid-game Norse weapons. | `yggdrasilcore.weapon.list` |
+| `/ygg weapon give <player> <weaponId> [amount]` | Gives mid-game Norse weapon(s) to an online player. | `yggdrasilcore.admin.weapon.give` |
+
 ## Jarl's Vaults (`vaults`)
 
 | Command | Description | Permission |
@@ -70,7 +78,7 @@ Root command: `/yggdrasil` (aliases: `/ygg`, `/yg`).
 | :--- | :--- | :--- |
 | `/ygg boss list` | Lists all 4 event World Bosses, their HP, and enabled states. | `yggdrasilcore.boss.list` |
 | `/ygg boss spawn <bossId>` | Summons a colossal World Boss (`hrungnir`, `fafnir`, `thrym`, `hraesvelgr`) at your location. | `yggdrasilcore.admin.boss.spawn` |
-| `/ygg boss killall` | Removes all active World Bosses and cleans up any stray rig entities. | `yggdrasilcore.admin.boss.manage` |
+| `/ygg boss killall` | Removes all active World Bosses, clears stray rig entities, and increments the purge epoch so unloaded event bosses self-delete on chunk load. | `yggdrasilcore.admin.boss.manage` |
 
 ## Levelled Mobs & Norse Elites (`mobs`)
 

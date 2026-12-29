@@ -67,7 +67,7 @@ Configures portable Norse Talismans (`talismans` module):
 ## `artifacts.yml`
 
 Configures the 9 Mythic Artifacts (`artifacts` module):
-- **`artifacts.<id>`**: Defines `type` (`MJOLNIR`, `GUNGNIR`, `TYRFING`, `GRAM`, `HOFUND`, `SKOFNUNG`, `IVALDIS_REPEATER`, `LAEVATEINN`, `SVALINN`), `material`, `item-model`, `custom-model-data` (`1301–1309`), `unbreakable`, `glint`, `cooldown-seconds`, `lore`, and per-artifact `stats`.
+- **`artifacts.<id>`**: Defines `type` (`MJOLNIR`, `GUNGNIR`, `TYRFING`, `GRAM`, `HOFUND`, `SKOFNUNG`, `IVALDIS_REPEATER`, `LAEVATEINN`, `SVALINN`), `material`, `item-model`, `custom-model-data` (`1301–1309`), `unbreakable`, `glint`, `cooldown-seconds`, `lore`, and per-artifact `stats` (including `summon-attack-damage`, `summon-max-health`, `side-bolt-damage-multiplier`, and 100-block ranges on Mjölnir, Gungnir, and Lævateinn). AoE actives and summons respect ally/villager/pet targeting rules.
 
 ## `armors.yml`
 
@@ -76,11 +76,17 @@ Configures **Runic Battlegear** and **Odin's Golden Armor** (`armors` module):
 - **`sets`**: Configures `runic` and `odin` set rules (`requires-master-tier`, 2-piece projectile/explosion/magic damage reductions, 4-piece race skill cooldown reduction, cast Absorption/Resistance buffs, and emergency poise threshold/cooldown).
 - **`armors.<id>`**: Defines each piece (`runic_helmet`, `runic_chestplate`, `runic_leggings`, `runic_boots`, `odin_helmet`, `odin_chestplate`, `odin_leggings`, `odin_boots`) with `set`, `slot`, `material`, `item-model`, `equipment-asset`, `custom-model-data` (`1601–1608`), `unbreakable`, `glint`, `requires-master-tier`, `smithing-template-rune`, `smithing-from`, `smithing-addition-material`, `attributes`, and `lore`.
 
+## `weapons.yml`
+
+Configures the 6 craftable mid-game Norse weapons & shield (`weapons` module):
+- **`settings`**: `smithing-enabled` and `preserve-enchantments-on-upgrade`.
+- **`weapons.<id>`**: Defines each item (`ulfberht_blade`, `skeggox`, `seax_nidavellir`, `jotunn_longbow`, `atgeir`, `runic_shield`) forged at a Smithing Table with the non-duplicatable `runic_smithing_template`, vanilla base item, and addition block (`custom-model-data` `1701–1706`). Supports `attributes` (`attack-damage`, `attack-speed`, `entity-interaction-range`) and per-weapon `stats` (no tick loops or DB tables).
+
 ## `vaults.yml`
 
 Configures Jarl's Vaults (`vaults` module):
-- **`settings`**: Global `physical-vaults` toggles (`enabled`, `holograms-enabled`, `ambient-particles`), `portable-key-open`, `roll-animation-ticks`, `smart-rune-pity-multiplier` (weights bloodline rune drops toward the opener's active race), `crafting-enabled`, and `acquisition` drop chances for structure chests and vanilla bosses (`endgame-boss-mythic-key-chance: 0.015`, `endgame-boss-odin-rune-chance: 0.03`, `endgame-boss-master-shard-chance: 0.05` for Ender Dragon & Wither, `high-risk-chest-odin-rune-chance: 0.03`, and no Warden Odin Rune drop).
-- **`materials`**: Defines the 3 key-crafting materials (`runic_key_shard`, `jarl_key_rune`, `odin_key_rune`). Key crafting recipes: **Karl's Key** (`4× Runic Key Shards + Iron Ingot`), **Jarl's Key** (`2× Karl's Keys + 3× Iron Blocks + Jarl Key Rune`), and **Odin's Key** (`3× Jarl's Keys + 3× Gold Blocks + Nether Star`).
+- **`settings`**: Global `physical-vaults` toggles (`enabled`, `holograms-enabled`, `ambient-particles`), `portable-key-open`, `roll-animation-ticks`, `smart-rune-pity-multiplier` (weights bloodline rune drops toward the opener's active race), `crafting-enabled`, and `acquisition` drop chances for structure chests and vanilla bosses (`high-risk-chest-runic-template-chance: 0.15`, `miniboss-runic-template-chance: 0.35`, `high-risk-chest-asgardian-template-chance: 0.02`, `endgame-boss-asgardian-template-chance: 0.04`, `endgame-boss-mythic-key-chance: 0.015`, `endgame-boss-master-shard-chance: 0.05` for Ender Dragon & Wither; legacy `high-risk-chest-odin-rune-chance` and `endgame-boss-odin-rune-chance` default to `0.0`, and no Warden Odin Rune drop).
+- **`materials`**: Defines the 3 key-crafting materials (`runic_key_shard`, `jarl_key_rune`, legacy `odin_key_rune`) plus the 2 non-duplicatable armor smithing templates (`runic_smithing_template`, `asgardian_smithing_template`). Key crafting recipes: **Karl's Key** (`4× Runic Key Shards + Iron Ingot`), **Jarl's Key** (`2× Karl's Keys + 3× Iron Blocks + Jarl Key Rune`), and **Odin's Key** (`3× Jarl's Keys + 3× Gold Blocks + Nether Star`).
 - **`vaults.<id>`**: Defines each vault (`karls_wooden` pity `12`, `jarls_runic` pity `16` with Tier III bloodline runes, and `odins_mythic` pity `24` focused on Master Runes & Mythic Artifacts) with per-vault `enabled`, `physical-vault-enabled`, and `portable-key-open` overrides, `recommended-stage`, `key` item spec, milestone threshold & guaranteed rarity, `broadcast-mythic`, and weighted `rewards` entries.
 
 ## `bosses.yml`
