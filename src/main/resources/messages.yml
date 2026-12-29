@@ -151,3 +151,10 @@ armors:
   master-required: "<red>You must reach <gold><bold>Master</bold></gold> Bloodline Tier to wear <white><armor></white>.</red>"
   unequipped-tier-lost: "<yellow>Your <gold><armor></gold> was unequipped because you are no longer Master Tier.</yellow>"
   emergency-pulse: "<gold><bold>Allfather's Aegis!</bold></gold> <yellow>Odin's ward shields you from defeat.</yellow>"
+
+weapons:
+  list-header: "<gold><bold>ᛉ Mid-Game Norse Weapons:</bold></gold>"
+  list-entry: "<gray>• <white><id></white> — <gold><weapon></gold> <gray>(<subtitle>)</gray>"
+  list-empty: "<gray>No Norse weapons configured.</gray>"
+  not-found: "<red>Unknown weapon: <white><id></white></red>"
+  given: "<green>Gave <white><amount>x</white> <gold><weapon></gold> to <white><player></white>.</green>"

@@ -5,6 +5,8 @@ import org.bukkit.plugin.Plugin
 
 class PluginKeys(plugin: Plugin) {
     val artifactId = NamespacedKey(plugin, "artifact_id")
+    val weaponId = NamespacedKey(plugin, "weapon_id")
+    val weaponArrowId = NamespacedKey(plugin, "weapon_arrow_id")
     val uniqueInstanceId = NamespacedKey(plugin, "unique_uid")
     val runes = NamespacedKey(plugin, "runes")
     val runestoneId = NamespacedKey(plugin, "runestone_id")

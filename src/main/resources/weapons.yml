@@ -1,0 +1,137 @@
+settings:
+  smithing-enabled: true
+  preserve-enchantments-on-upgrade: true
+
+weapons:
+  ulfberht_blade:
+    type: ULFBERHT_BLADE
+    display-name: "<white><bold>Ulfberht Blade</bold></white>"
+    subtitle: "<gray>Crucible Viking Sword</gray>"
+    material: NETHERITE_SWORD
+    item-model: "minecraft:netherite_sword"
+    custom-model-data: 1701
+    unbreakable: false
+    glint: false
+    smithing-template: "runic_smithing_template"
+    smithing-from: "DIAMOND_SWORD"
+    smithing-addition: "IRON_BLOCK"
+    attributes:
+      attack-damage: 7.0
+      attack-speed: -2.4
+    stats:
+      miniboss-undead-bonus: 0.15
+    lore:
+      - "<gray>Pattern-welded steel stamped with the mark of master smiths.</gray>"
+      - "<gold>Passive:</gold> <green>+15% damage vs Norse Elites, Undead & Illagers.</green>"
+      - "<dark_gray>Forged at Smithing Table: Runic Template + Diamond Sword + Iron Block.</dark_gray>"
+
+  skeggox:
+    type: SKEGGOX
+    display-name: "<gray><bold>Skeggöx</bold></gray>"
+    subtitle: "<gray>Bearded Dane Axe</gray>"
+    material: NETHERITE_AXE
+    item-model: "minecraft:netherite_axe"
+    custom-model-data: 1702
+    unbreakable: false
+    glint: false
+    smithing-template: "runic_smithing_template"
+    smithing-from: "DIAMOND_AXE"
+    smithing-addition: "IRON_BLOCK"
+    attributes:
+      attack-damage: 9.0
+      attack-speed: -3.0
+    stats:
+      weakness-ticks: 50
+      weakness-cooldown-seconds: 6
+    lore:
+      - "<gray>A hooked raider's axe built to catch shields and break guards.</gray>"
+      - "<gold>Passive:</gold> <green>Crits & shield hits inflict Weakness I (2.5s · 6s CD).</green>"
+      - "<dark_gray>Forged at Smithing Table: Runic Template + Diamond Axe + Iron Block.</dark_gray>"
+
+  seax_nidavellir:
+    type: SEAX_NIDAVELLIR
+    display-name: "<light_purple><bold>Seax of Nidavellir</bold></light_purple>"
+    subtitle: "<gray>Dwarven War-Knife</gray>"
+    material: NETHERITE_SWORD
+    item-model: "minecraft:netherite_sword"
+    custom-model-data: 1703
+    unbreakable: false
+    glint: false
+    smithing-template: "runic_smithing_template"
+    smithing-from: "DIAMOND_SWORD"
+    smithing-addition: "AMETHYST_BLOCK"
+    attributes:
+      attack-damage: 5.5
+      attack-speed: -2.0
+    stats:
+      combo-hits: 4
+      combo-window-ms: 4000
+      combo-bonus-damage: 2.5
+    lore:
+      - "<gray>A swift crystal-honed seax balanced for relentless strikes.</gray>"
+      - "<gold>Passive:</gold> <green>Faster swing; every 4th hit deals +2.5 bonus damage.</green>"
+      - "<dark_gray>Forged at Smithing Table: Runic Template + Diamond Sword + Amethyst Block.</dark_gray>"
+
+  jotunn_longbow:
+    type: JOTUNN_LONGBOW
+    display-name: "<aqua><bold>Jötunn-Bane Longbow</bold></aqua>"
+    subtitle: "<gray>Yew Recurve Bow</gray>"
+    material: BOW
+    item-model: "minecraft:bow"
+    custom-model-data: 1704
+    unbreakable: false
+    glint: false
+    smithing-template: "runic_smithing_template"
+    smithing-from: "BOW"
+    smithing-addition: "BONE_BLOCK"
+    stats:
+      velocity-multiplier: 1.15
+      min-draw-force: 0.90
+      slow-ticks: 50
+      slow-cooldown-seconds: 4
+    lore:
+      - "<gray>Bone-backed yew limbs strung to pierce mountain gales.</gray>"
+      - "<gold>Passive:</gold> <green>+15% arrow speed; full draws apply Slowness I (2.5s · 4s CD).</green>"
+      - "<dark_gray>Forged at Smithing Table: Runic Template + Bow + Bone Block.</dark_gray>"
+
+  atgeir:
+    type: ATGEIR
+    display-name: "<gold><bold>Atgeir</bold></gold>"
+    subtitle: "<gray>Norse War-Glaive</gray>"
+    material: NETHERITE_SWORD
+    item-model: "minecraft:netherite_sword"
+    custom-model-data: 1705
+    unbreakable: false
+    glint: false
+    smithing-template: "runic_smithing_template"
+    smithing-from: "DIAMOND_SWORD"
+    smithing-addition: "COPPER_BLOCK"
+    attributes:
+      attack-damage: 7.0
+      attack-speed: -2.65
+      entity-interaction-range: 0.60
+    stats: {}
+    lore:
+      - "<gray>A copper-bound halberd favored by skald-warriors of Iceland.</gray>"
+      - "<gold>Passive:</gold> <green>+0.60 block melee reach with slightly slower swings.</green>"
+      - "<dark_gray>Forged at Smithing Table: Runic Template + Diamond Sword + Copper Block.</dark_gray>"
+
+  runic_shield:
+    type: RUNIC_SHIELD
+    display-name: "<aqua><bold>Runic Battle Shield</bold></aqua>"
+    subtitle: "<gray>Silver-Steel Guard</gray>"
+    material: SHIELD
+    item-model: weapon_runic_shield
+    custom-model-data: 1706
+    unbreakable: false
+    glint: false
+    smithing-template: "runic_smithing_template"
+    smithing-from: "SHIELD"
+    smithing-addition: "IRON_BLOCK"
+    stats:
+      block-recoil-damage: 1.5
+      block-recoil-cooldown-seconds: 4
+    lore:
+      - "<gray>Forged from slate-iron and rimmed in Runic silver-steel.</gray>"
+      - "<gold>Passive:</gold> <green>Blocking melee hits deals 1.5 recoil damage (4s CD).</green>"
+      - "<dark_gray>Forged at Smithing Table: Runic Template + Shield + Iron Block.</dark_gray>"

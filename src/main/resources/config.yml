@@ -1,9 +1,9 @@
 modules:
   races: true
   talismans: true
-  runic: true
   artifacts: true
   armors: true
+  weapons: true
   vaults: true
   bosses: true
   mobs: true
