@@ -89,7 +89,7 @@ settings:
   overhead-indicator:
     enabled: true
     view-range-blocks: 28.0
-    y-offset: 0.28
+    y-offset: 0.55
     scale: 0.80
     text-opacity: 230
     hide-when-sneaking: true
@@ -110,7 +110,7 @@ races:
     upgrade-rune-custom-model-data: 1101
     tier3-rune-model: tier3_rune_valkyrie_sworn
     tier3-rune-custom-model-data: 1121
-    catalyst: BREEZE_ROD
+    catalyst: PHANTOM_MEMBRANE
     master-rune-name: "Master Rune of Brynhildr's Wing"
     master-rune-model: master_rune_valkyrie_sworn
     master-rune-custom-model-data: 1151
@@ -122,7 +122,7 @@ races:
       - "  <green>• +5%→10% speed & -20%→35% fall damage (+landing gust at Tier III)</green>"
       - "  <green>• Tier II: +10% bow/spear/trident dmg | Master: +1 heart heal on ranged/spear kills</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Valkyrie's Ascent: Wind launch, Slow Falling & bonus ranged/spear damage</green>"
+      - "  <green>• Valkyrie's Ascent: High Jump, Jump Boost II, fall immunity & wind-slam</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -1 max heart (18 HP) in close melee</red>"
     attributes:
@@ -144,7 +144,7 @@ races:
       melee-fragility-duration-ticks: 100
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -152,10 +152,12 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: VALKYRIE_ASCENT
-      description: "Wind launch, Slow Falling, light wind-slam & +15%→25% ranged/spear dmg"
+      description: "High Jump, Jump Boost II, fall immunity, wind-slam & +15%→25% ranged/spear dmg"
       cooldown-seconds: 32
       duration-ticks: 160
       aura-color: "#55FFFF"
+      jump-launch-velocity: 0.92
+      jump-boost-amplifier: 1
       bonus-damage: 0.15
       slam-bonus-damage: 2.5
       slam-knockback: 0.45
@@ -226,7 +228,7 @@ races:
       - "  <green>• +1 max heart (22 HP) & +5%→10% melee/axe/mace damage</green>"
       - "  <green>• Tier II: +15% combat XP & kill Speed | Tier III: low-HP Resistance | Master: kill heal + CD trim</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Berserker's Fury: Strength I & Absorption hearts (grows stronger with tiers)</green>"
+      - "  <green>• Berserker's Fury: War-Cry stagger, Strength I, Haste I & Absorption</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• +10% fire & lava burn damage</red>"
     attributes:
@@ -246,7 +248,7 @@ races:
       post-kill-speed-amplifier: 0
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -254,10 +256,12 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: BERSERKER_FURY
-      description: "Strength I, +2→4 Absorption & kills extend Fury (+2.5s, max +10s)"
+      description: "War-Cry stagger, Strength I, Haste I, +2→4 Absorption & kills extend Fury (+2.5s)"
       cooldown-seconds: 38
       duration-ticks: 180
       aura-color: "#FF4444"
+      warcry-radius: 4.0
+      warcry-weakness-ticks: 40
       kill-extend-ticks: 50
       max-extend-ticks: 200
     tiers:
@@ -292,7 +296,7 @@ races:
       4:
         name: "Master"
         lore:
-          - "Blood-Drunk (1.5h kill heal + -3s CD); Fury grants Strength II (4s) & +3 AoE cleave"
+          - "Blood-Drunk (1.5h kill heal + -3s CD); Fury grants Strength II (3s) & +3 AoE cleave"
         combat:
           kill-heal-amount: 3.0
           kill-skill-cooldown-reduction-seconds: 3
@@ -313,7 +317,7 @@ races:
     upgrade-rune-custom-model-data: 1103
     tier3-rune-model: tier3_rune_skald_weaver
     tier3-rune-custom-model-data: 1123
-    catalyst: AMETHYST_CLUSTER
+    catalyst: AMETHYST_BLOCK
     master-rune-name: "Master Rune of Bragi's Harp"
     master-rune-model: master_rune_skald_weaver
     master-rune-custom-model-data: 1153
@@ -322,10 +326,10 @@ races:
       - "-1 max heart (18 HP) when solo (>16 blocks from allies)"
     lore:
       - "<gold>Passives (Tier I → Master):</gold>"
-      - "  <green>• +8%→15% rune potency & +5%→10% enchanting efficiency</green>"
+      - "  <green>• +15%→30% positive potion duration & +5%→10% enchanting efficiency</green>"
       - "  <green>• Tier II: +10% XP orbs | Tier III: 5% ally ward aura | Master: cleanses debuffs</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Hymn of Renewal: Instant heal & Regen II (ally Regen I at Tier III)</green>"
+      - "  <green>• Hymn of Renewal: 3-beat pulsing heal, Speed/Haste & ally ward</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -1 max heart (18 HP) when solo (>16 blocks from allies)</red>"
     attributes:
@@ -345,7 +349,7 @@ races:
       ally-check-radius: 16.0
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.08
+      potion-duration-bonus: 0.15
       enchanting-efficiency-bonus: 0.05
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -353,10 +357,13 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: HYMN_OF_RENEWAL
-      description: "Heal, cleanse, Regen II & ally Speed I, Haste I + -15% dmg shield (5s)"
+      description: "3-beat Hymn pulses (heal + ally Speed/Haste + -15% Harmonic Ward)"
       cooldown-seconds: 35
       duration-ticks: 180
       aura-color: "#D870FF"
+      pulse-count: 3
+      pulse-interval-ticks: 50
+      pulse-heal-amount: 2.0
       ally-buff-radius: 10.0
       ally-damage-reduction: 0.15
       ally-damage-reduction-ticks: 100
@@ -364,36 +371,38 @@ races:
       1:
         name: "Tier I"
         lore:
-          - "+8% rune potency & +5% enchanting efficiency"
+          - "+15% positive potion duration & +5% enchanting efficiency"
       2:
         name: "Tier II"
         lore:
-          - "+10% XP orbs, +12% rune potency & Hymn bursts +1.5 instant hearts"
+          - "+10% XP orbs, +22% potion duration & Hymn pulses stronger heals"
         utility:
-          rune-potency-bonus: 0.12
+          potion-duration-bonus: 0.22
           xp-orb-bonus: 0.10
         skill:
           duration-bonus-ticks: 40
+          pulse-heal-amount: 2.5
           extra-heal: 3.0
       3:
         name: "Tier III"
         lore:
-          - "+15% rune, +10% ench, 5% ally ward; Hymn grants ally Regen I"
+          - "+30% potion duration, +10% ench, 5% ally ward; Hymn grants ally Regen I"
         combat:
           ally-aura-damage-reduction: 0.05
           ally-aura-radius: 12.0
         utility:
-          rune-potency-bonus: 0.15
+          potion-duration-bonus: 0.30
           enchanting-efficiency-bonus: 0.10
         skill:
           duration-bonus-ticks: 60
       4:
         name: "Master"
         lore:
-          - "Harp of Bragi: Hymn heals +2.5 hearts & cleanses debuffs"
+          - "Harp of Bragi: Hymn pulses +1.5h heals & cleanses debuffs"
         skill:
           duration-bonus-ticks: 80
           cooldown-multiplier: 0.90
+          pulse-heal-amount: 3.0
           extra-heal: 5.0
           cleanse-debuffs: true
 
@@ -422,7 +431,7 @@ races:
       - "  <green>• +10%→15% water/boat speed & -10%→15% lightning damage</green>"
       - "  <green>• Tier II: Dolphin's Grace & +15% fish | Tier III: Water Breathing | Master: +10% wet melee/trident dmg</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Tempest Surge: Speed II, Tide-Dash & shock damage on hit</green>"
+      - "  <green>• Tempest Surge: Tide-Wave Dash, Speed I & Storm-Charged Strikes</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -5% sprint speed on dry desert/badlands sand</red>"
     attributes:
@@ -440,7 +449,7 @@ races:
       lightning-damage-multiplier: 0.90
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -452,11 +461,11 @@ races:
       sand-speed-penalty: -0.05
     skill:
       type: TEMPEST_SURGE
-      description: "Speed II, Tide-Dash (pushes mobs), Slowness II shock hit & +2→3 dmg"
-      cooldown-seconds: 32
+      description: "Tide-Wave Dash (soak/push), Speed I, Slowness II first hit & Storm-Charged Strikes"
+      cooldown-seconds: 30
       duration-ticks: 180
       aura-color: "#38BDF8"
-      bonus-damage: 2.0
+      bonus-damage: 2.5
       dash-velocity: 0.65
       first-hit-slow-ticks: 50
       first-hit-slow-amplifier: 1
@@ -477,7 +486,7 @@ races:
       3:
         name: "Tier III"
         lore:
-          - "+15% water/boat, Water Breathing; Surge +3 shock dmg & Slowness I (1s)"
+          - "+15% water/boat, Water Breathing; Surge +3.5 shock dmg & Slowness I (1s)"
         attributes:
           water-movement-efficiency: 0.15
         combat:
@@ -487,11 +496,11 @@ races:
           water-breathing-in-water: true
         skill:
           duration-bonus-ticks: 60
-          bonus-damage: 3.0
+          bonus-damage: 3.5
       4:
         name: "Master"
         lore:
-          - "+10% wet melee/trident dmg & Surge calls storm lightning bolts every 3s"
+          - "+10% wet melee/trident dmg & every 3rd Surge hit calls a storm bolt"
         combat:
           wet-damage-multiplier: 0.10
         skill:
@@ -523,7 +532,7 @@ races:
       - "  <green>• +10%→15% crop/sapling yield & -15%→25% forest fall damage</green>"
       - "  <green>• Tier II: Nature's Mend regen | Tier III: Ironbark -10% proj dmg | Master: stronger Mend</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• World-Tree's Embrace: Instant heal, Resistance I & Fire Resistance</green>"
+      - "  <green>• World-Tree's Embrace: Root snare, Ironbark recoil, Resistance I & heal</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• +10% fire & flame damage</red>"
     attributes:
@@ -542,7 +551,7 @@ races:
       lightning-damage-multiplier: 1.0
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -553,14 +562,16 @@ races:
       flora-regen-amount: 1.0
     skill:
       type: WORLD_TREE_EMBRACE
-      description: "Heal, Resistance I, Fire Resist, ally cleanse & roots nearby foes (3s)"
+      description: "Heal, Resistance I, Fire Resist, Ironbark recoil, ally cleanse & roots enemies (2.5s)"
       cooldown-seconds: 38
       duration-ticks: 200
       aura-color: "#4ADE80"
       instant-heal: 4.0
-      root-ticks: 60
+      root-ticks: 50
       root-amplifier: 3
       root-radius: 5.0
+      recoil-damage: 1.5
+      recoil-cooldown-ms: 1500
       ally-buff-radius: 8.0
     tiers:
       1:
@@ -580,12 +591,13 @@ races:
       3:
         name: "Tier III"
         lore:
-          - "-25% forest fall, Ironbark (-10% proj); Embrace slows nearby foes (4b)"
+          - "-25% forest fall, Ironbark (-10% proj); Embrace recoil rises to 2.0"
         combat:
           forest-fall-damage-multiplier: 0.75
           flora-projectile-reduction: 0.10
         skill:
           duration-bonus-ticks: 60
+          recoil-damage: 2.0
       4:
         name: "Master"
         lore:
@@ -610,7 +622,7 @@ races:
     upgrade-rune-custom-model-data: 1106
     tier3-rune-model: tier3_rune_vanaheim_seer
     tier3-rune-custom-model-data: 1126
-    catalyst: SPYGLASS
+    catalyst: ENDER_EYE
     master-rune-name: "Master Rune of Freyja's Seiðr"
     master-rune-model: master_rune_vanaheim_seer
     master-rune-custom-model-data: 1156
@@ -622,7 +634,7 @@ races:
       - "  <green>• +8%→15% trade payout & +5%→10% ore drops</green>"
       - "  <green>• Tier II: +10% Vault luck | Tier III: +10% projectile dodge | Master: bonus gold nuggets</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
-      - "  <green>• Seer's Reflex: Reveals nearby targets, Speed II & active dodge</green>"
+      - "  <green>• Seer's Reflex: Sonar reveal, Phase-Step, 1-hit Dodge & Speed I</green>"
       - "<red>Trade-Off:</red>"
       - "  <red>• -5% raw melee strike damage</red>"
     attributes:
@@ -640,7 +652,7 @@ races:
       lightning-damage-multiplier: 1.0
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.08
       vault-luck-bonus: 0.0
@@ -648,12 +660,14 @@ races:
       crop-yield-bonus: 0.0
     skill:
       type: SEER_REFLEX
-      description: "Reveals foes (28→44b), Speed II, phase-step & +20% marked dmg"
+      description: "Foresight sonar reveal (28→44b), Phase-Step, 1-hit Dodge, Speed I & +20% marked dmg"
       cooldown-seconds: 32
       radius: 28.0
       duration-ticks: 180
       aura-color: "#FACC15"
       mark-damage-bonus: 0.20
+      dash-velocity: 0.45
+      foresight-dodge-window-ticks: 80
     tiers:
       1:
         name: "Tier I"
@@ -669,7 +683,7 @@ races:
         skill:
           duration-bonus-ticks: 40
           radius: 36.0
-          dash-velocity: 0.55
+          dash-velocity: 0.60
       3:
         name: "Tier III"
         lore:
@@ -704,7 +718,7 @@ races:
     lore:
       - "<gold>Mythic Passives:</gold>"
       - "  <green>• +6 hearts (32 HP), +15% speed, +25% spear/trident & +20% proj dmg</green>"
-      - "  <green>• 15% damage reduction, -70% lightning, +35% XP/rune/enchanting</green>"
+      - "  <green>• 15% damage reduction, -70% lightning, +35% XP/potions/enchanting</green>"
       - "  <green>• Wyrd's Favor: cheats death once per 60s</green>"
       - "<aqua>Active Skill (Double-Sneak / /ygg skill):</aqua>"
       - "  <green>• Allfather's Decree (15s / 30s CD): 48b reveal, Judgment Mark (+35% dmg, no crits), Strength II & Resistance II</green>"
@@ -727,7 +741,7 @@ races:
       undying-invuln-ticks: 100
     utility:
       combat-xp-bonus: 0.35
-      rune-potency-bonus: 0.35
+      potion-duration-bonus: 0.35
       enchanting-efficiency-bonus: 0.35
       trade-payout-bonus: 0.15
       vault-luck-bonus: 0.15
@@ -779,7 +793,7 @@ races:
       undying-invuln-ticks: 100
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -830,7 +844,7 @@ races:
       undying-invuln-ticks: 100
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -887,7 +901,7 @@ races:
       undying-invuln-ticks: 120
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0
@@ -938,7 +952,7 @@ races:
       undying-invuln-ticks: 120
     utility:
       combat-xp-bonus: 0.0
-      rune-potency-bonus: 0.0
+      potion-duration-bonus: 0.0
       enchanting-efficiency-bonus: 0.0
       trade-payout-bonus: 0.0
       vault-luck-bonus: 0.0

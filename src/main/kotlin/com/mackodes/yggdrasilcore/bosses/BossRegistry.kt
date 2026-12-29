@@ -28,7 +28,7 @@ class BossRegistry(
         settings = BossSettings(
             maxActiveBosses = (s?.getInt("max-active-bosses", 3) ?: 3).coerceIn(1, 20),
             rigSyncIntervalTicks = (s?.getLong("rig-sync-interval-ticks", 2L) ?: 2L).coerceIn(1L, 10L),
-            despawnTimeoutSeconds = (s?.getLong("despawn-timeout-seconds", 900L) ?: 900L).coerceAtLeast(60L),
+            despawnTimeoutSeconds = (s?.getLong("despawn-timeout-seconds", 0L) ?: 0L).coerceAtLeast(0L),
             bossBarRange = (s?.getDouble("bossbar-range", 72.0) ?: 72.0).coerceIn(16.0, 256.0),
             aggroRange = (s?.getDouble("aggro-range", 44.0) ?: 44.0).coerceIn(12.0, 96.0),
             minContributionPercent = (s?.getDouble("min-contribution-percent", 0.05) ?: 0.05).coerceIn(0.0, 1.0),
@@ -39,11 +39,16 @@ class BossRegistry(
             ambientAuraParticles = s?.getBoolean("ambient-aura-particles", true) ?: true,
             scaling = BossScalingSettings(
                 enabled = sc?.getBoolean("enabled", true) ?: true,
-                scanRadius = (sc?.getDouble("scan-radius", 48.0) ?: 48.0).coerceIn(16.0, 128.0),
-                healthPerExtraPlayer = (sc?.getDouble("health-per-extra-player", 0.35) ?: 0.35).coerceIn(0.0, 2.0),
-                maxHealthMultiplier = (sc?.getDouble("max-health-multiplier", 4.5) ?: 4.5).coerceIn(1.0, 10.0),
-                damagePerExtraPlayer = (sc?.getDouble("damage-per-extra-player", 0.04) ?: 0.04).coerceIn(0.0, 0.5),
-                maxDamageMultiplier = (sc?.getDouble("max-damage-multiplier", 1.6) ?: 1.6).coerceIn(1.0, 4.0),
+                dynamicLiveRescaling = sc?.getBoolean("dynamic-live-rescaling", true) ?: true,
+                rescaleIntervalTicks = (sc?.getInt("rescale-interval-ticks", 100) ?: 100).coerceIn(20, 400),
+                scanRadius = (sc?.getDouble("scan-radius", 64.0) ?: 64.0).coerceIn(16.0, 128.0),
+                healthPerExtraPlayer = (sc?.getDouble("health-per-extra-player", 0.90) ?: 0.90).coerceIn(0.0, 5.0),
+                maxHealthMultiplier = (sc?.getDouble("max-health-multiplier", 35.0) ?: 35.0).coerceIn(1.0, 100.0),
+                minIncomingDamageScale = (sc?.getDouble("min-incoming-damage-scale", 0.015) ?: 0.015).coerceIn(0.005, 1.0),
+                damagePerExtraPlayer = (sc?.getDouble("damage-per-extra-player", 0.008) ?: 0.008).coerceIn(0.0, 0.5),
+                maxDamageMultiplier = (sc?.getDouble("max-damage-multiplier", 1.20) ?: 1.20).coerceIn(1.0, 4.0),
+                dynamicContributionScaling = sc?.getBoolean("dynamic-contribution-scaling", true) ?: true,
+                minFlatContributionDamage = (sc?.getDouble("min-flat-contribution-damage", 30.0) ?: 30.0).coerceAtLeast(0.0),
             ),
         )
 
@@ -79,6 +84,11 @@ class BossRegistry(
 
         val phaseOne = parseAbilities(id, sec.getStringList("phase-one-abilities"))
         val phaseTwo = parseAbilities(id, sec.getStringList("phase-two-abilities")).ifEmpty { phaseOne }
+        val phaseThreeUltimate = sec.getString("phase-three-ultimate")?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }?.let { raw ->
+            runCatching { BossAbilityType.valueOf(raw) }.getOrNull().also { parsed ->
+                if (parsed == null) logger.warning("Boss '$id' skipped unknown phase-three-ultimate '$raw'.")
+            }
+        }
 
         return BossDefinition(
             id = id,
@@ -96,9 +106,20 @@ class BossRegistry(
             knockbackResistance = sec.getDouble("knockback-resistance", 0.85).coerceIn(0.0, 1.0),
             bossBarColor = parseBarColor(sec.getString("bossbar-color"), BossBar.Color.RED),
             phaseTwoColor = parseBarColor(sec.getString("phase-two-color"), BossBar.Color.PURPLE),
-            phaseTwoThreshold = sec.getDouble("phase-two-threshold", 0.50).coerceIn(0.1, 0.9),
+            phaseTwoThreshold = sec.getDouble("phase-two-threshold", 0.55).coerceIn(0.25, 0.90),
+            phaseThreeColor = parseBarColor(sec.getString("phase-three-color"), BossBar.Color.RED),
+            phaseThreeThreshold = sec.getDouble("phase-three-threshold", 0.20).coerceIn(0.05, 0.45),
             abilityCooldownTicks = sec.getLong("ability-cooldown-ticks", 68L).coerceAtLeast(25L),
             phaseTwoCooldownTicks = sec.getLong("phase-two-cooldown-ticks", 46L).coerceAtLeast(20L),
+            phaseThreeCooldownTicks = sec.getLong("phase-three-cooldown-ticks", 36L).coerceAtLeast(18L),
+            phaseThreeUltimate = phaseThreeUltimate,
+            abilityDamageMultiplier = sec.getDouble("ability-damage-multiplier", 1.0).coerceIn(0.2, 3.0),
+            debuffDurationMultiplier = sec.getDouble("debuff-duration-multiplier", 1.0).coerceIn(0.2, 2.5),
+            debuffMaxAmplifier = sec.getInt("debuff-max-amplifier", 0).coerceIn(0, 3),
+            freezeTicksMultiplier = sec.getDouble("freeze-ticks-multiplier", 1.0).coerceIn(0.2, 2.5),
+            wardHealPercent = sec.getDouble("ward-heal-percent", 0.015).coerceIn(0.0, 0.15),
+            wardResistanceTicks = sec.getInt("ward-resistance-ticks", 60).coerceIn(0, 200),
+            wardResistanceAmplifier = sec.getInt("ward-resistance-amplifier", 0).coerceIn(0, 2),
             ambientParticle = parseParticle(sec.getString("ambient-particle"), Particle.FLAME),
             phaseOneAbilities = phaseOne,
             phaseTwoAbilities = phaseTwo,
@@ -166,6 +187,7 @@ class BossRegistry(
         }
 
         val bedrockAttachable = sec.getConfigurationSection("bedrock-model")?.let { bm ->
+            if (!bm.getBoolean("enabled", true)) return@let null
             val matName = bm.getString("material", "IRON_HELMET")?.uppercase() ?: "IRON_HELMET"
             val mat = Material.matchMaterial(matName) ?: Material.IRON_HELMET
             BedrockAttachableSpec(

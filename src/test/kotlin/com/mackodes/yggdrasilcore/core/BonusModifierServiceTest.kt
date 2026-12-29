@@ -13,17 +13,17 @@ class BonusModifierServiceTest {
         val playerId = UUID.randomUUID()
 
         service.registerProvider("races") { _, type ->
-            if (type == BonusType.RUNE_POTENCY) 0.15 else 0.0
+            if (type == BonusType.POTION_DURATION) 0.15 else 0.0
         }
         service.registerProvider("relics") { _, type ->
-            if (type == BonusType.RUNE_POTENCY) 0.10 else -1.5
+            if (type == BonusType.POTION_DURATION) 0.10 else -1.5
         }
 
-        assertEquals(0.25, service.totalAdditive(playerId, BonusType.RUNE_POTENCY), 1e-6)
-        assertEquals(1.25, service.multiplier(playerId, BonusType.RUNE_POTENCY), 1e-6)
+        assertEquals(0.25, service.totalAdditive(playerId, BonusType.POTION_DURATION), 1e-6)
+        assertEquals(1.25, service.multiplier(playerId, BonusType.POTION_DURATION), 1e-6)
         assertEquals(0.0, service.multiplier(playerId, BonusType.VAULT_LUCK), 1e-6)
 
         service.unregisterProvider("relics")
-        assertEquals(1.15, service.multiplier(playerId, BonusType.RUNE_POTENCY), 1e-6)
+        assertEquals(1.15, service.multiplier(playerId, BonusType.POTION_DURATION), 1e-6)
     }
 }

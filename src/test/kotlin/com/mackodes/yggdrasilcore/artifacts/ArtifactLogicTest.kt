@@ -72,8 +72,9 @@ class ArtifactLogicTest {
 
     @Test
     fun `gungnir distance scaling increases damage by distance and respects cap`() {
-        assertEquals(9.0, ProjectileArtifactHandler.computeDistanceScaledDamage(9.0, 0.0, 0.20, 12.0), 1e-6)
-        assertEquals(13.0, ProjectileArtifactHandler.computeDistanceScaledDamage(9.0, 20.0, 0.20, 12.0), 1e-6)
-        assertEquals(21.0, ProjectileArtifactHandler.computeDistanceScaledDamage(9.0, 100.0, 0.20, 12.0), 1e-6)
+        assertEquals(7.5, ProjectileArtifactHandler.computeDistanceScaledDamage(7.5, 0.0, 0.15, 6.0), 1e-6)
+        assertEquals(10.5, ProjectileArtifactHandler.computeDistanceScaledDamage(7.5, 20.0, 0.15, 6.0), 1e-6)
+        assertEquals(13.5, ProjectileArtifactHandler.computeDistanceScaledDamage(7.5, 40.0, 0.15, 6.0), 1e-6)
+        assertEquals(13.5, ProjectileArtifactHandler.computeDistanceScaledDamage(7.5, 100.0, 0.15, 6.0), 1e-6)
     }
 }

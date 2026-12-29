@@ -57,22 +57,22 @@ class RacesModule(
         hooks = plugin.hooks,
         keys = plugin.keys,
     )
-    private val command = RaceCommand(
-        registry = registry,
-        raceManager = manager,
-        skillService = skillService,
-        selectionUi = selectionUi,
-        messages = plugin.messages,
-    )
-    private val recipeManager = RaceRecipeManager(plugin, registry, manager)
     private val overheadIndicator = RaceOverheadIndicator(
         plugin = plugin,
         registry = registry,
         raceManager = manager,
         keys = plugin.keys,
         messages = plugin.messages,
-        hooks = plugin.hooks,
     )
+    private val command = RaceCommand(
+        registry = registry,
+        raceManager = manager,
+        skillService = skillService,
+        selectionUi = selectionUi,
+        messages = plugin.messages,
+        overheadIndicator = overheadIndicator,
+    )
+    private val recipeManager = RaceRecipeManager(plugin, registry, manager)
 
     override fun enable() {
         registry.reload()

@@ -390,7 +390,7 @@ class RaceRegistry(
         if (section == null) return fallback
         return RaceUtilityConfig(
             combatXpBonus = doubleOr(section, "combat-xp-bonus", fallback.combatXpBonus),
-            runePotencyBonus = doubleOr(section, "rune-potency-bonus", fallback.runePotencyBonus),
+            potionDurationBonus = doubleOr(section, "potion-duration-bonus", fallback.potionDurationBonus).coerceAtLeast(0.0),
             enchantingEfficiencyBonus = doubleOr(section, "enchanting-efficiency-bonus", fallback.enchantingEfficiencyBonus),
             tradePayoutBonus = doubleOr(section, "trade-payout-bonus", fallback.tradePayoutBonus),
             vaultLuckBonus = doubleOr(section, "vault-luck-bonus", fallback.vaultLuckBonus),
@@ -455,6 +455,16 @@ class RaceRegistry(
         rootAmplifier = (section?.getInt("root-amplifier", 0) ?: 0).coerceAtLeast(0),
         rootRadius = (section?.getDouble("root-radius", 5.0) ?: 5.0).coerceAtLeast(1.0),
         dashVelocity = (section?.getDouble("dash-velocity", 0.0) ?: 0.0).coerceIn(0.0, 2.0),
+        jumpLaunchVelocity = (section?.getDouble("jump-launch-velocity", 0.0) ?: 0.0).coerceIn(0.0, 1.8),
+        jumpBoostAmplifier = (section?.getInt("jump-boost-amplifier", 1) ?: 1).coerceIn(0, 4),
+        warcryRadius = (section?.getDouble("warcry-radius", 0.0) ?: 0.0).coerceIn(0.0, 10.0),
+        warcryWeaknessTicks = (section?.getInt("warcry-weakness-ticks", 0) ?: 0).coerceIn(0, 120),
+        pulseCount = (section?.getInt("pulse-count", 0) ?: 0).coerceIn(0, 6),
+        pulseIntervalTicks = (section?.getInt("pulse-interval-ticks", 50) ?: 50).coerceIn(20, 120),
+        pulseHealAmount = (section?.getDouble("pulse-heal-amount", 0.0) ?: 0.0).coerceIn(0.0, 10.0),
+        recoilDamage = (section?.getDouble("recoil-damage", 0.0) ?: 0.0).coerceIn(0.0, 6.0),
+        recoilCooldownMs = (section?.getLong("recoil-cooldown-ms", 1500L) ?: 1500L).coerceIn(250L, 10000L),
+        foresightDodgeWindowTicks = (section?.getInt("foresight-dodge-window-ticks", 0) ?: 0).coerceIn(0, 200),
     )
 
     private fun parseTierSkillOverlay(
@@ -519,6 +529,16 @@ class RaceRegistry(
             rootAmplifier = intOr(section, "root-amplifier", previous.rootAmplifier).coerceAtLeast(0),
             rootRadius = doubleOr(section, "root-radius", previous.rootRadius).coerceAtLeast(1.0),
             dashVelocity = doubleOr(section, "dash-velocity", previous.dashVelocity).coerceIn(0.0, 2.0),
+            jumpLaunchVelocity = doubleOr(section, "jump-launch-velocity", previous.jumpLaunchVelocity).coerceIn(0.0, 1.8),
+            jumpBoostAmplifier = intOr(section, "jump-boost-amplifier", previous.jumpBoostAmplifier).coerceIn(0, 4),
+            warcryRadius = doubleOr(section, "warcry-radius", previous.warcryRadius).coerceIn(0.0, 10.0),
+            warcryWeaknessTicks = intOr(section, "warcry-weakness-ticks", previous.warcryWeaknessTicks).coerceIn(0, 120),
+            pulseCount = intOr(section, "pulse-count", previous.pulseCount).coerceIn(0, 6),
+            pulseIntervalTicks = intOr(section, "pulse-interval-ticks", previous.pulseIntervalTicks).coerceIn(20, 120),
+            pulseHealAmount = doubleOr(section, "pulse-heal-amount", previous.pulseHealAmount).coerceIn(0.0, 10.0),
+            recoilDamage = doubleOr(section, "recoil-damage", previous.recoilDamage).coerceIn(0.0, 6.0),
+            recoilCooldownMs = longOr(section, "recoil-cooldown-ms", previous.recoilCooldownMs).coerceIn(250L, 10000L),
+            foresightDodgeWindowTicks = intOr(section, "foresight-dodge-window-ticks", previous.foresightDodgeWindowTicks).coerceIn(0, 200),
         )
     }
 

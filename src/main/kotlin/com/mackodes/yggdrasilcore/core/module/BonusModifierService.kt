@@ -4,7 +4,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 enum class BonusType {
-    RUNE_POTENCY,
+    POTION_DURATION,
     VAULT_LUCK,
     COMBAT_XP,
     TRADE_PAYOUT,

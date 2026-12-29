@@ -39,6 +39,7 @@ class ArtifactListener(
     private val melee: MeleeArtifactHandler,
     private val rangedAndShield: RangedAndShieldHandler,
     private val tyrfing: TyrfingCurseTracker,
+    private val isHostileTarget: (Player, LivingEntity) -> Boolean = { _, _ -> true },
 ) : Listener {
 
     @EventHandler(priority = EventPriority.NORMAL)
@@ -147,6 +148,11 @@ class ArtifactListener(
         val ownerId = melee.summonOwnerId(event.entity) ?: return
         val target = event.target ?: return
         if (target.uniqueId == ownerId || melee.summonOwnerId(target) == ownerId) {
+            event.isCancelled = true
+            return
+        }
+        val owner = plugin.server.getPlayer(ownerId) ?: return
+        if (!isHostileTarget(owner, target)) {
             event.isCancelled = true
         }
     }

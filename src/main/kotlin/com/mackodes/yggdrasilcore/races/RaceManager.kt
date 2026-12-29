@@ -69,7 +69,7 @@ class RaceManager(
         bonusService.registerProvider(BONUS_SOURCE) { playerId, type ->
             val race = getEffectivePlayerRace(playerId) ?: return@registerProvider 0.0
             when (type) {
-                BonusType.RUNE_POTENCY -> race.utility.runePotencyBonus
+                BonusType.POTION_DURATION -> race.utility.potionDurationBonus
                 BonusType.VAULT_LUCK -> race.utility.vaultLuckBonus
                 BonusType.COMBAT_XP -> race.utility.combatXpBonus
                 BonusType.TRADE_PAYOUT -> race.utility.tradePayoutBonus

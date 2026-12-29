@@ -14,6 +14,8 @@ import org.bukkit.Location
 import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.attribute.Attribute
+import org.bukkit.entity.Entity
+import org.bukkit.entity.Interaction
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
@@ -34,11 +36,14 @@ class ActiveBoss(
     val bossBar: BossBar,
     val tracker: BossContributionTracker,
     val spawnedAtMillis: Long,
-    val damageMultiplier: Double = 1.0,
-    val incomingDamageScale: Double = 1.0,
+    var damageMultiplier: Double = 1.0,
+    var incomingDamageScale: Double = 1.0,
+    var peakRaiderCount: Int = 1,
 ) {
     var animTick: Int = 0
     var phaseTwo: Boolean = false
+    var phaseThree: Boolean = false
+    var nextRescaleTick: Int = 100
     var pose: RigPose = RigPose.IDLE
         private set
     var poseResetAtTick: Int = 0
@@ -97,6 +102,11 @@ class BossManager(
     private var tickTask: BukkitTask? = null
 
     fun start() {
+        plugin.server.worlds.forEach { world ->
+            world.livingEntities.forEach { entity ->
+                reattachIfBoss(entity)
+            }
+        }
         rigProvider.purgeOrphans(plugin.server.worlds, activeOwnerIds())
         startTicker()
     }
@@ -108,12 +118,30 @@ class BossManager(
     fun stop() {
         tickTask?.cancel()
         tickTask = null
-        killAll()
+        detachAll()
+    }
+
+    private fun detachAll() {
+        val snapshot = activeByEntityId.values.toList()
+        activeByEntityId.clear()
+        snapshot.forEach { boss ->
+            if (boss.entity.isValid) {
+                persistState(boss)
+            }
+            boss.cleanup()
+        }
     }
 
     fun activeBosses(): List<ActiveBoss> = activeByEntityId.values.toList()
 
     fun getByEntity(entityId: UUID): ActiveBoss? = activeByEntityId[entityId]
+
+    fun resolveHitboxBoss(entity: Entity): ActiveBoss? {
+        if (entity !is Interaction) return null
+        val ownerRaw = entity.persistentDataContainer.get(keys.bossRigOwner, PersistentDataType.STRING) ?: return null
+        val ownerId = runCatching { UUID.fromString(ownerRaw) }.getOrNull() ?: return null
+        return activeByEntityId.values.firstOrNull { it.instanceId == ownerId }
+    }
 
     fun onPlayerJoin(player: Player) {
         val isBedrock = hooks.bedrock.isBedrockPlayer(player)
@@ -157,9 +185,12 @@ class BossManager(
             spawnedAtMillis = System.currentTimeMillis(),
             damageMultiplier = damageMult,
             incomingDamageScale = incomingDamageScale,
+            peakRaiderCount = nearbyCount,
         )
+        active.nextRescaleTick = registry.settings.scaling.rescaleIntervalTicks
         active.setPose(RigPose.ROAR, 28)
         activeByEntityId[spawned.uniqueId] = active
+        persistState(active)
 
         plugin.server.onlinePlayers.forEach { player ->
             val isBedrock = hooks.bedrock.isBedrockPlayer(player)
@@ -194,10 +225,17 @@ class BossManager(
         world?.playSound(deathLoc, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.5f, 0.9f)
         world?.spawnParticle(Particle.TOTEM_OF_UNDYING, deathLoc.clone().add(0.0, 1.5, 0.0), 45, 1.2, 1.2, 1.2, 0.2)
 
+        val scaling = registry.settings.scaling
+        val effectiveMinShare = BossRaidScaler.effectiveMinShare(
+            configuredMinShare = registry.settings.minContributionPercent,
+            activeContributors = boss.tracker.contributorCount(),
+            dynamicEnabled = scaling.dynamicContributionScaling,
+        )
         val summary = boss.tracker.resolve(
-            minShare = registry.settings.minContributionPercent,
+            minShare = effectiveMinShare,
             slayerId = slayer?.uniqueId,
             slayerName = slayer?.name,
+            minDamage = scaling.minFlatContributionDamage,
         )
 
         summary.champion?.let { champ ->
@@ -246,17 +284,104 @@ class BossManager(
         }
     }
 
+    fun reattachIfBoss(entity: LivingEntity): ActiveBoss? {
+        val pdc = entity.persistentDataContainer
+        val bossId = pdc.get(keys.bossId, PersistentDataType.STRING) ?: return null
+        val spawnEpoch = pdc.get(keys.bossSpawnEpoch, PersistentDataType.INTEGER) ?: 0
+        if (spawnEpoch < currentPurgeEpoch()) {
+            if (entity.isValid) {
+                entity.remove()
+            }
+            return null
+        }
+        if (!entity.isValid || entity.isDead || activeByEntityId.containsKey(entity.uniqueId)) return null
+        val def = registry.get(bossId) ?: return null
+        if (!def.enabled) return null
+
+        val instanceId = pdc.get(keys.bossInstanceId, PersistentDataType.STRING)
+            ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+            ?: UUID.randomUUID().also { pdc.set(keys.bossInstanceId, PersistentDataType.STRING, it.toString()) }
+        val savedPhase = (pdc.get(keys.bossPhase, PersistentDataType.BYTE) ?: 1.toByte()).toInt()
+        val peakRaiders = (pdc.get(keys.bossPeakRaiders, PersistentDataType.INTEGER) ?: 1).coerceAtLeast(1)
+        val damageMult = pdc.get(keys.bossDamageMult, PersistentDataType.DOUBLE) ?: 1.0
+        val incomingScale = (pdc.get(keys.bossIncomingScale, PersistentDataType.DOUBLE) ?: 1.0).coerceIn(0.005, 1.0)
+
+        entity.isPersistent = true
+        (entity as? Mob)?.isPersistenceRequired = true
+        entity.isSilent = def.invisibleCarrier
+        entity.customName(messages.parse(def.displayName))
+        entity.isCustomNameVisible = true
+        if (def.invisibleCarrier) {
+            entity.isInvisible = true
+            entity.addPotionEffect(
+                PotionEffect(PotionEffectType.INVISIBILITY, PotionEffect.INFINITE_DURATION, 0, false, false, false),
+            )
+        }
+
+        val maxHealth = entity.getAttribute(Attribute.MAX_HEALTH)?.value ?: def.maxHealth
+        val hpRatio = (entity.health / maxHealth.coerceAtLeast(1.0)).coerceIn(0.0, 1.0)
+        val phaseTwo = savedPhase >= 2 || hpRatio <= def.phaseTwoThreshold
+        val phaseThree = savedPhase >= 3 || hpRatio <= def.phaseThreeThreshold
+
+        val tracker = BossContributionTracker()
+        pdc.get(keys.bossContributions, PersistentDataType.STRING)?.let { tracker.restore(it) }
+
+        val rig = rigProvider.spawn(instanceId, entity.location, def.rig)
+        val bar = BossBar.bossBar(
+            bossBarTitle(def, phaseTwo, phaseThree),
+            hpRatio.toFloat(),
+            bossBarColor(def, phaseTwo, phaseThree),
+            BossBar.Overlay.NOTCHED_10,
+        )
+
+        val active = ActiveBoss(
+            instanceId = instanceId,
+            definition = def,
+            entity = entity,
+            rig = rig,
+            bossBar = bar,
+            tracker = tracker,
+            spawnedAtMillis = System.currentTimeMillis(),
+            damageMultiplier = damageMult,
+            incomingDamageScale = incomingScale,
+            peakRaiderCount = peakRaiders,
+        ).apply {
+            this.phaseTwo = phaseTwo
+            this.phaseThree = phaseThree
+            this.nextRescaleTick = registry.settings.scaling.rescaleIntervalTicks
+        }
+        activeByEntityId[entity.uniqueId] = active
+
+        plugin.server.onlinePlayers.forEach { player ->
+            val isBedrock = hooks.bedrock.isBedrockPlayer(player)
+            applyCrossPlayVisibility(player, isBedrock, def, rig)
+        }
+        return active
+    }
+
     fun killAll(): Pair<Int, Int> {
+        incrementPurgeEpoch()
         val snapshot = activeByEntityId.values.toList()
         activeByEntityId.clear()
+        val removedIds = HashSet<UUID>(snapshot.size)
         snapshot.forEach { boss ->
+            removedIds += boss.entity.uniqueId
             boss.cleanup()
             if (boss.entity.isValid) {
                 boss.entity.remove()
             }
         }
+        var extraRemoved = 0
+        plugin.server.worlds.forEach { world ->
+            world.livingEntities.forEach { entity ->
+                if (entity.uniqueId !in removedIds && entity.persistentDataContainer.has(keys.bossId, PersistentDataType.STRING)) {
+                    entity.remove()
+                    extraRemoved++
+                }
+            }
+        }
         val orphans = rigProvider.purgeOrphans(plugin.server.worlds, emptySet())
-        return snapshot.size to orphans
+        return (snapshot.size + extraRemoved) to orphans
     }
 
     private fun startTicker() {
@@ -286,7 +411,7 @@ class BossManager(
                 continue
             }
 
-            if (now - boss.spawnedAtMillis >= timeoutMs) {
+            if (timeoutMs > 0L && now - boss.spawnedAtMillis >= timeoutMs) {
                 despawnBoss(boss)
                 iterator.remove()
                 continue
@@ -298,8 +423,40 @@ class BossManager(
             val maxHealth = boss.entity.getAttribute(Attribute.MAX_HEALTH)?.value ?: boss.definition.maxHealth
             val hpRatio = (boss.entity.health / maxHealth.coerceAtLeast(1.0)).coerceIn(0.0, 1.0)
 
+            val scaling = registry.settings.scaling
+            if (scaling.enabled && scaling.dynamicLiveRescaling && boss.animTick >= boss.nextRescaleTick) {
+                boss.nextRescaleTick = boss.animTick + scaling.rescaleIntervalTicks
+                val currentRaiders = maxOf(
+                    countNearbyPlayers(boss.entity.location, scaling.scanRadius),
+                    boss.tracker.contributorCount(),
+                    1,
+                )
+                if (currentRaiders > boss.peakRaiderCount) {
+                    boss.peakRaiderCount = currentRaiders
+                    val newHealthMult = scaling.healthMultiplier(currentRaiders)
+                    val newDamageMult = scaling.damageMultiplier(currentRaiders)
+                    val desiredMax = boss.definition.maxHealth * newHealthMult
+                    boss.incomingDamageScale = BossRaidScaler.effectiveIncomingDamageScale(
+                        desiredMaxHealth = desiredMax,
+                        actualMaxHealth = maxHealth,
+                        minScale = scaling.minIncomingDamageScale,
+                    )
+                    boss.damageMultiplier = newDamageMult
+                    boss.entity.getAttribute(Attribute.ATTACK_DAMAGE)?.baseValue =
+                        boss.definition.attackDamage * newDamageMult
+                    persistState(boss)
+                }
+            }
+
             if (!boss.phaseTwo && hpRatio <= boss.definition.phaseTwoThreshold) {
                 triggerPhaseTwo(boss)
+            }
+            if (!boss.phaseThree && hpRatio <= boss.definition.phaseThreeThreshold) {
+                triggerPhaseThree(boss, nearbyFallback = findTargetsInRange(boss.entity.location, aggroRange))
+            }
+
+            if (boss.animTick % 100 == 0 && boss.tracker.dirty) {
+                persistState(boss)
             }
 
             boss.bossBar.progress(hpRatio.toFloat())
@@ -317,13 +474,26 @@ class BossManager(
             }
 
             if (registry.settings.ambientAuraParticles && boss.animTick % 10 == 0) {
-                emitAmbientAura(boss)
+                try {
+                    emitAmbientAura(boss)
+                } catch (_: IllegalArgumentException) {
+                    // Skip misconfigured ambient particles without interrupting rig sync.
+                }
             }
 
-            if (boss.definition.invisibleCarrier && boss.animTick % 40 == 0) {
-                boss.entity.addPotionEffect(
-                    PotionEffect(PotionEffectType.INVISIBILITY, 120, 0, false, false, false),
-                )
+            if (boss.definition.invisibleCarrier && nearbyPlayers.isNotEmpty() && boss.animTick % 140 == 0) {
+                playAmbientSound(boss)
+            }
+
+            if (boss.definition.invisibleCarrier) {
+                if (!boss.entity.isInvisible) {
+                    boss.entity.isInvisible = true
+                }
+                if (!boss.entity.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+                    boss.entity.addPotionEffect(
+                        PotionEffect(PotionEffectType.INVISIBILITY, PotionEffect.INFINITE_DURATION, 0, false, false, false),
+                    )
+                }
             }
             if (boss.entity.fireTicks > 0) {
                 boss.entity.fireTicks = 0
@@ -339,24 +509,43 @@ class BossManager(
         val h = boss.entity.height.coerceAtLeast(1.5)
         val w = boss.entity.width.coerceAtLeast(0.8)
         val count = if (boss.phaseTwo) 10 else 6
-        world.spawnParticle(
-            boss.definition.ambientParticle,
-            loc.clone().add(0.0, h * 0.52, 0.0),
-            count,
-            w * 0.55,
-            h * 0.35,
-            w * 0.55,
-            0.02,
+        BossAbilityHelpers.safeSpawnParticle(
+            world = world,
+            particle = boss.definition.ambientParticle,
+            x = loc.x,
+            y = loc.y + h * 0.52,
+            z = loc.z,
+            count = count,
+            offsetX = w * 0.55,
+            offsetY = h * 0.35,
+            offsetZ = w * 0.55,
+            extra = 0.02,
         )
+    }
+
+    private fun playAmbientSound(boss: ActiveBoss) {
+        val loc = boss.entity.location
+        val world = loc.world ?: return
+        when (boss.definition.id) {
+            "fafnir" -> {
+                if ((boss.animTick / 140) % 2 == 0) {
+                    world.playSound(loc, Sound.ENTITY_ENDER_DRAGON_GROWL, 0.75f, 0.75f)
+                } else {
+                    world.playSound(loc, Sound.ENTITY_ENDER_DRAGON_FLAP, 0.65f, 0.85f)
+                }
+            }
+            "hrungnir" -> world.playSound(loc, Sound.BLOCK_BASALT_STEP, 1.1f, 0.6f)
+            "thrym" -> world.playSound(loc, Sound.BLOCK_GLASS_STEP, 0.9f, 0.65f)
+            "hraesvelgr" -> world.playSound(loc, Sound.ENTITY_PHANTOM_FLAP, 0.9f, 0.7f)
+        }
     }
 
     private fun triggerPhaseTwo(boss: ActiveBoss) {
         boss.phaseTwo = true
         boss.setPose(RigPose.ROAR, 30)
-        boss.bossBar.color(boss.definition.phaseTwoColor)
-        boss.bossBar.name(
-            messages.parse("${boss.definition.displayName} <dark_red>[Phase II]</dark_red> <gray>— ${boss.definition.subtitle}</gray>"),
-        )
+        boss.bossBar.color(bossBarColor(boss.definition, true, false))
+        boss.bossBar.name(bossBarTitle(boss.definition, true, false))
+        persistState(boss)
         val loc = boss.entity.location
         loc.world?.playSound(loc, Sound.ENTITY_ENDER_DRAGON_GROWL, 1.6f, 0.7f)
         loc.world?.spawnParticle(Particle.EXPLOSION, loc.clone().add(0.0, 1.6, 0.0), 4, 1.2, 1.0, 1.2, 0.0)
@@ -372,8 +561,42 @@ class BossManager(
         }
     }
 
+    private fun triggerPhaseThree(boss: ActiveBoss, nearbyFallback: List<Player>) {
+        boss.phaseTwo = true
+        boss.phaseThree = true
+        boss.setPose(RigPose.CHANNEL, 40)
+        boss.bossBar.color(bossBarColor(boss.definition, true, true))
+        boss.bossBar.name(bossBarTitle(boss.definition, true, true))
+        persistState(boss)
+        val loc = boss.entity.location
+        loc.world?.playSound(loc, Sound.ENTITY_WITHER_SPAWN, 1.3f, 0.7f)
+        loc.world?.spawnParticle(Particle.EXPLOSION, loc.clone().add(0.0, 1.8, 0.0), 4, 1.2, 1.0, 1.2, 0.0)
+        loc.world?.spawnParticle(Particle.SOUL_FIRE_FLAME, loc.clone().add(0.0, 1.4, 0.0), 30, 1.6, 1.2, 1.6, 0.08)
+
+        Bukkit.broadcast(
+            messages.prefixed(
+                "bosses.phase-three-broadcast",
+                MessageService.componentPlaceholder("boss", messages.parse(boss.definition.displayName)),
+            ),
+        )
+
+        val ultimate = boss.definition.phaseThreeUltimate
+        val target = nearbyFallback.firstOrNull()
+        if (ultimate != null && target != null) {
+            boss.lastAbility = ultimate
+            boss.nextAbilityTick = boss.animTick + boss.definition.phaseThreeCooldownTicks.toInt() + 30
+            abilityExecutor.execute(boss, ultimate, target)
+        }
+    }
+
     private fun castNextAbility(boss: ActiveBoss, nearbyPlayers: List<Player>) {
-        val pool = if (boss.phaseTwo) boss.definition.phaseTwoAbilities else boss.definition.phaseOneAbilities
+        val basePool = if (boss.phaseTwo) boss.definition.phaseTwoAbilities else boss.definition.phaseOneAbilities
+        val ultimate = boss.definition.phaseThreeUltimate
+        val pool = if (boss.phaseThree && ultimate != null && ultimate !in basePool) {
+            basePool + ultimate
+        } else {
+            basePool
+        }
         if (pool.isEmpty()) return
 
         val rng = ThreadLocalRandom.current()
@@ -398,7 +621,11 @@ class BossManager(
         }
         val chosen = candidates[rng.nextInt(candidates.size)]
         boss.lastAbility = chosen
-        val cd = if (boss.phaseTwo) boss.definition.phaseTwoCooldownTicks else boss.definition.abilityCooldownTicks
+        val cd = when {
+            boss.phaseThree -> boss.definition.phaseThreeCooldownTicks
+            boss.phaseTwo -> boss.definition.phaseTwoCooldownTicks
+            else -> boss.definition.abilityCooldownTicks
+        }
         boss.nextAbilityTick = boss.animTick + cd.toInt()
         abilityExecutor.execute(boss, chosen, target)
     }
@@ -475,8 +702,9 @@ class BossManager(
         healthMultiplier: Double,
         damageMultiplier: Double,
     ): Double {
-        entity.isPersistent = false
-        entity.isSilent = false
+        entity.isPersistent = true
+        (entity as? Mob)?.isPersistenceRequired = true
+        entity.isSilent = def.invisibleCarrier
         entity.customName(messages.parse(def.displayName))
         entity.isCustomNameVisible = true
 
@@ -484,11 +712,11 @@ class BossManager(
         entity.getAttribute(Attribute.MAX_HEALTH)?.baseValue = desiredMaxHealth
         val actualMaxHealth = entity.getAttribute(Attribute.MAX_HEALTH)?.value ?: def.maxHealth
         entity.health = actualMaxHealth
-        val incomingDamageScale = if (desiredMaxHealth > actualMaxHealth && actualMaxHealth > 0.0) {
-            (actualMaxHealth / desiredMaxHealth).coerceIn(0.15, 1.0)
-        } else {
-            1.0
-        }
+        val incomingDamageScale = BossRaidScaler.effectiveIncomingDamageScale(
+            desiredMaxHealth = desiredMaxHealth,
+            actualMaxHealth = actualMaxHealth,
+            minScale = registry.settings.scaling.minIncomingDamageScale,
+        )
 
         entity.getAttribute(Attribute.ATTACK_DAMAGE)?.baseValue = def.attackDamage * damageMultiplier
         entity.getAttribute(Attribute.ARMOR)?.baseValue = def.armor
@@ -499,12 +727,16 @@ class BossManager(
         entity.getAttribute(Attribute.FOLLOW_RANGE)?.baseValue = registry.settings.aggroRange
 
         if (def.invisibleCarrier) {
-            entity.addPotionEffect(PotionEffect(PotionEffectType.INVISIBILITY, 200, 0, false, false, false))
+            entity.isInvisible = true
+            entity.addPotionEffect(
+                PotionEffect(PotionEffectType.INVISIBILITY, PotionEffect.INFINITE_DURATION, 0, false, false, false),
+            )
         }
 
         val pdc = entity.persistentDataContainer
         pdc.set(keys.bossId, PersistentDataType.STRING, def.id)
         pdc.set(keys.bossInstanceId, PersistentDataType.STRING, instanceId.toString())
+        pdc.set(keys.bossSpawnEpoch, PersistentDataType.INTEGER, currentPurgeEpoch())
         return incomingDamageScale
     }
 
@@ -521,6 +753,48 @@ class BossManager(
         } else {
             rig.hideBedrockModelFrom(plugin, player)
         }
+    }
+
+    private fun persistState(boss: ActiveBoss) {
+        val pdc = boss.entity.persistentDataContainer
+        val phase: Byte = when {
+            boss.phaseThree -> 3
+            boss.phaseTwo -> 2
+            else -> 1
+        }
+        pdc.set(keys.bossPhase, PersistentDataType.BYTE, phase)
+        pdc.set(keys.bossPeakRaiders, PersistentDataType.INTEGER, boss.peakRaiderCount)
+        pdc.set(keys.bossDamageMult, PersistentDataType.DOUBLE, boss.damageMultiplier)
+        pdc.set(keys.bossIncomingScale, PersistentDataType.DOUBLE, boss.incomingDamageScale)
+        val serialized = boss.tracker.serialize()
+        if (serialized.isNotEmpty()) {
+            pdc.set(keys.bossContributions, PersistentDataType.STRING, serialized)
+        }
+        boss.tracker.markClean()
+    }
+
+    private fun bossBarTitle(def: BossDefinition, phaseTwo: Boolean, phaseThree: Boolean) = when {
+        phaseThree -> messages.parse("${def.displayName} <dark_red><bold>[Final Stand]</bold></dark_red> <gray>— ${def.subtitle}</gray>")
+        phaseTwo -> messages.parse("${def.displayName} <dark_red>[Phase II]</dark_red> <gray>— ${def.subtitle}</gray>")
+        else -> messages.parse("${def.displayName} <gray>— ${def.subtitle}</gray>")
+    }
+
+    private fun bossBarColor(def: BossDefinition, phaseTwo: Boolean, phaseThree: Boolean): BossBar.Color = when {
+        phaseThree -> def.phaseThreeColor
+        phaseTwo -> def.phaseTwoColor
+        else -> def.bossBarColor
+    }
+
+    private fun primaryWorld() = plugin.server.worlds.firstOrNull()
+
+    private fun currentPurgeEpoch(): Int =
+        primaryWorld()?.persistentDataContainer?.get(keys.bossPurgeEpoch, PersistentDataType.INTEGER) ?: 0
+
+    private fun incrementPurgeEpoch(): Int {
+        val world = primaryWorld() ?: return 0
+        val next = currentPurgeEpoch() + 1
+        world.persistentDataContainer.set(keys.bossPurgeEpoch, PersistentDataType.INTEGER, next)
+        return next
     }
 
     private fun activeOwnerIds(): Set<UUID> =

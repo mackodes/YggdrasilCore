@@ -63,6 +63,9 @@ races:
   tier3-rune-given: "<green>Gave <white><amount>x</white> <white><race></white> Ascended Tier III Rune to <white><player></white>.</green>"
   master-rune-given: "<green>Gave <white><amount>x</white> <gold><master_rune></gold> to <white><player></white>.</green>"
   shard-given: "<green>Gave <white><amount>x</white> <gold><shard></gold> to <white><player></white>.</green>"
+  tag-shown: "<green>Overhead bloodline tags are now <white>visible</white>.</green>"
+  tag-hidden: "<yellow>Overhead bloodline tags are now <white>hidden</white> for you. Use <white>/ygg tag</white> to show them again.</yellow>"
+  tag-disabled: "<gray>Overhead bloodline tags are currently disabled on this server.</gray>"
 
 talismans:
   list-header: "<gold><bold>ᛉ Norse Talismans:</bold></gold>"
@@ -71,6 +74,7 @@ talismans:
   not-found: "<red>Unknown talisman: <white><id></white></red>"
   naglfar-proc: "<dark_purple>✦ Naglfar's Fang bites deeper (+15% dmg & Slowness)</dark_purple>"
   kvasir-lapis-saved: "<gold>✦ Kvasir's Mead preserved <white><amount>x</white> Lapis Lazuli</gold>"
+  freyr-bonemeal-saved: "<green>✦ Freyr's Sickle preserved your Bone Meal</green>"
 
 artifacts:
   list-header: "<gold><bold>ᛉ Mythic Artifacts:</bold></gold>"
@@ -116,6 +120,7 @@ bosses:
   spawned: "<green>Summoned <gold><boss></gold> <gray>(<subtitle>)</gray> at your location.</green>"
   spawn-broadcast: "<red><bold>ᛉ WORLD BOSS AWAKENED:</bold></red> <boss> <gray>— <subtitle> has descended upon <white><world></white> (<x>, <y>, <z>)!</gray>"
   phase-two-broadcast: "<dark_red><bold>✦ PHASE II:</bold></dark_red> <boss> <gray>unleashes its full fury!</gray>"
+  phase-three-broadcast: "<dark_red><bold>☠ FINAL STAND:</bold></dark_red> <boss> <gray>channels its mythic wrath!</gray>"
   defeated-broadcast: "<gold><bold>ᛉ WORLD BOSS SLAIN:</bold></gold> <boss> <gray>has fallen! Champion: <white><champion></white> (<share>% damage).</gray>"
   reward-champion: "<gold><bold>✦ Champion's Spoils!</bold></gold> <gray>You led the battle against <white><boss></white> (<share>% damage) and claimed mythic rewards!</gray>"
   reward-participant: "<green>✦ Battle Spoils!</green> <gray>Your valor against <white><boss></white> (<share>% damage) earned Jarl's rewards!</gray>"
@@ -128,12 +133,13 @@ mobs:
   not-found: "<red>Unknown Norse Mob: <white><id></white></red>"
   disabled: "<red><white><mob></white> is currently disabled in mobs.yml.</red>"
   spawned: "<green>Summoned <gold>[Lv.<level>] <mob></gold> at your location.</green>"
-  range-view: "<gold>Active Realm Difficulty:</gold> <white>Lv.<min> – Lv.<max></white> <gray>(Scaling: <scaling> · Active Elites: <active>/<cap>)</gray>"
-  range-invalid: "<red>Invalid level range. Use numbers between <white>1</white> and <white>100</white> with min ≤ max.</red>"
-  range-increased-broadcast: "<dark_red><bold>ᛉ THE NINE REALMS GROW HARSH:</bold></dark_red> <gray>The threads of Wyrd tighten — foes across Midgard now roam at <gold><bold>Lv.<min> – Lv.<max></bold></gold>!</gray>"
-  range-changed-broadcast: "<gold><bold>ᛉ REALM DIFFICULTY SHIFTED:</bold></gold> <gray>Foes across the realms now roam at <white><bold>Lv.<min> – Lv.<max></bold></white>.</gray>"
-  range-increased-title: "<dark_red><bold>✦ Difficulty Rises ✦</bold></dark_red>"
-  range-increased-subtitle: "<gray>Hostiles across the realms now awaken at <gold>Lv.<min> – Lv.<max></gold></gray>"
+  difficulty-view: "<gold>Active Realm Difficulty:</gold> <yellow><bold><difficulty></bold></yellow> <white>(Lv.<min> – Lv.<max>)</white> <gray>(Scaling: <scaling> · Active Minibosses: <active>/<cap>)</gray>"
+  difficulty-list-entry: "<gray>• <white><id></white> — <gold><difficulty></gold> <gray>(Lv.<min> – Lv.<max> · <status>)</gray>"
+  difficulty-not-found: "<red>Unknown difficulty preset: <white><id></white></red>"
+  difficulty-increased-broadcast: "<dark_red><bold>ᛉ <difficulty>:</bold></dark_red> <gray><subtitle> — foes across the realms now awaken at <gold><bold>Lv.<min> – Lv.<max></bold></gold>!</gray>"
+  difficulty-changed-broadcast: "<gold><bold>ᛉ REALM DIFFICULTY SHIFTED:</bold></gold> <gray>Now in <white><bold><difficulty></bold></white> (<white>Lv.<min> – Lv.<max></white>).</gray>"
+  difficulty-increased-title: "<dark_red><bold>✦ <difficulty> ✦</bold></dark_red>"
+  difficulty-increased-subtitle: "<gray><subtitle> · <gold>Lv.<min> – Lv.<max></gold></gray>"
   scaling-toggled: "<green>Hostile mob level scaling is now <white><state></white>.</green>"
   cleared: "<yellow>Banished <white><count></white> active Levelled Norse Elite(s).</yellow>"
 

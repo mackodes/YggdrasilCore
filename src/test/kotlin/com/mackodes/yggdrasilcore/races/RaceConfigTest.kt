@@ -87,6 +87,13 @@ class RaceConfigTest {
         assertTrue(thunderSworn.utility.doubleJumpVelocity > 0.0)
         assertEquals(1000L, thunderSworn.utility.doubleJumpCooldownMs)
 
+        val skald = registry.get("skald_weaver")!!
+        assertEquals(0.15, skald.forTier(RaceTier.MIN).utility.potionDurationBonus, 1e-6)
+        assertEquals(0.22, skald.forTier(RaceTier.TIER_II).utility.potionDurationBonus, 1e-6)
+        assertEquals(0.30, skald.forTier(RaceTier.TIER_III).utility.potionDurationBonus, 1e-6)
+        assertEquals(0.30, skald.forTier(RaceTier.MASTER).utility.potionDurationBonus, 1e-6)
+        assertEquals(0.35, registry.get("allfathers_chosen")!!.utility.potionDurationBonus, 1e-6)
+
         val shards = registry.settings.runeShards.all()
         assertEquals(3, shards.size)
         assertEquals(setOf(1181, 1182, 1183), shards.mapNotNull { it.visual.customModelData }.toSet())
@@ -94,6 +101,9 @@ class RaceConfigTest {
 
         val catalysts = selectable.mapNotNull { it.catalystMaterial }.toSet()
         assertEquals(selectable.size, catalysts.size, "Each standard race needs a unique Tier II catalyst material")
+        assertEquals(org.bukkit.Material.PHANTOM_MEMBRANE, registry.get("valkyrie_sworn")?.catalystMaterial)
+        assertEquals(org.bukkit.Material.AMETHYST_BLOCK, registry.get("skald_weaver")?.catalystMaterial)
+        assertEquals(org.bukkit.Material.ENDER_EYE, registry.get("vanaheim_seer")?.catalystMaterial)
 
         selectable.forEach { race ->
             assertNotNull(race.bedrockIcon, "Standard race '${race.id}' should define bedrock-icon")

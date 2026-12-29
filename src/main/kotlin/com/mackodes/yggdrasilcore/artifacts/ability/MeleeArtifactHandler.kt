@@ -32,6 +32,7 @@ class MeleeArtifactHandler(
     private val bossEntityTag: BossEntityTag,
     private val keys: PluginKeys,
     private val messages: MessageService,
+    private val isHostileTarget: (Player, LivingEntity) -> Boolean = { _, _ -> true },
 ) {
     private data class SummonEntry(
         val ownerId: UUID,
@@ -153,7 +154,7 @@ class MeleeArtifactHandler(
 
         player.getNearbyEntities(range, 3.0, range)
             .filterIsInstance<LivingEntity>()
-            .filter { it.uniqueId != player.uniqueId && !it.isDead }
+            .filter { it.uniqueId != player.uniqueId && !it.isDead && isHostileTarget(player, it) }
             .filter { target ->
                 val toTarget = target.location.toVector().subtract(origin.toVector()).setY(0.0)
                 toTarget.lengthSquared() <= 0.25 || toTarget.normalize().dot(forward) >= 0.35
@@ -185,7 +186,7 @@ class MeleeArtifactHandler(
 
         player.getNearbyEntities(radius, radius, radius)
             .filterIsInstance<LivingEntity>()
-            .filter { it.uniqueId != player.uniqueId && !it.isDead }
+            .filter { it.uniqueId != player.uniqueId && !it.isDead && isHostileTarget(player, it) }
             .forEach { target ->
                 target.addPotionEffect(PotionEffect(PotionEffectType.BLINDNESS, def.stats.blindTicks, 0, true, true, true))
             }
@@ -217,6 +218,9 @@ class MeleeArtifactHandler(
             val berserker = world.spawn(spawnLoc, Vindicator::class.java) { mob ->
                 mob.isPersistent = false
                 mob.lootTable = null
+                mob.getAttribute(Attribute.MAX_HEALTH)?.baseValue = def.stats.summonMaxHealth
+                mob.health = def.stats.summonMaxHealth
+                mob.getAttribute(Attribute.ATTACK_DAMAGE)?.baseValue = def.stats.summonAttackDamage
                 mob.equipment.setItemInMainHand(ItemStack.of(Material.IRON_AXE))
                 mob.equipment.itemInMainHandDropChance = 0f
                 mob.addPotionEffect(PotionEffect(PotionEffectType.SPEED, def.stats.summonDurationTicks, 0, true, false, false))

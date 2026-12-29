@@ -27,14 +27,17 @@ data class VaultAcquisitionSettings(
     val highRiskChestKeyChance: Double = 0.25,
     val highRiskChestJarlRuneChance: Double = 0.15,
     val highRiskChestShardChance: Double = 0.50,
-    val highRiskChestOdinRuneChance: Double = 0.04,
-    val endgameBossMythicKeyChance: Double = 0.08,
-    val endgameBossOdinRuneChance: Double = 0.15,
+    val highRiskChestOdinRuneChance: Double = 0.0,
+    val highRiskChestRunicTemplateChance: Double = 0.15,
+    val minibossRunicTemplateChance: Double = 0.35,
+    val highRiskChestAsgardianTemplateChance: Double = 0.02,
+    val endgameBossAsgardianTemplateChance: Double = 0.04,
+    val endgameBossMythicKeyChance: Double = 0.015,
+    val endgameBossOdinRuneChance: Double = 0.0,
     val minibossJarlRuneChance: Double = 0.35,
-    val wardenOdinRuneChance: Double = 0.10,
     val earlyChestTier2ShardChance: Double = 0.30,
     val highRiskChestTier3ShardChance: Double = 0.30,
-    val endgameBossMasterShardChance: Double = 0.35,
+    val endgameBossMasterShardChance: Double = 0.05,
 )
 
 data class VaultMaterialSpec(

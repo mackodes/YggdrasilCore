@@ -100,6 +100,8 @@ class ArmorsModule(
             "jarl_key_rune" -> Material.ECHO_SHARD
             "odin_key_rune" -> Material.NETHER_STAR
             "runic_key_shard" -> Material.PRISMARINE_CRYSTALS
+            "runic_smithing_template" -> Material.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE
+            "asgardian_smithing_template" -> Material.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE
             else -> Material.matchMaterial(materialId.uppercase())
         }
     }

@@ -19,8 +19,14 @@ class MobsModule(
         itemGrantRegistry = plugin.itemGrantRegistry,
         keys = plugin.keys,
         messages = plugin.messages,
+        itemModelProvider = plugin.itemModelProvider,
     )
-    private val listener = MobListener(registry, manager, plugin.keys)
+    private val listener = MobListener(
+        registry = registry,
+        manager = manager,
+        keys = plugin.keys,
+        playerTierLookup = { playerId -> plugin.racesModule?.manager?.getPlayerTier(playerId) ?: 4 },
+    )
     private val command = MobCommand(registry, manager, plugin.messages)
 
     override fun enable() {

@@ -168,7 +168,7 @@ data class ActiveSkillTriggerSettings(
 data class OverheadIndicatorSettings(
     val enabled: Boolean = true,
     val viewRangeBlocks: Double = 28.0,
-    val yOffset: Float = 0.28f,
+    val yOffset: Float = 0.55f,
     val scale: Float = 0.80f,
     val textOpacity: Int = 230,
     val hideWhenSneaking: Boolean = true,
@@ -249,7 +249,7 @@ data class RaceCombatConfig(
 
 data class RaceUtilityConfig(
     val combatXpBonus: Double = 0.0,
-    val runePotencyBonus: Double = 0.0,
+    val potionDurationBonus: Double = 0.0,
     val enchantingEfficiencyBonus: Double = 0.0,
     val tradePayoutBonus: Double = 0.0,
     val vaultLuckBonus: Double = 0.0,
@@ -310,6 +310,16 @@ data class RaceActiveSkillConfig(
     val rootAmplifier: Int = 0,
     val rootRadius: Double = 5.0,
     val dashVelocity: Double = 0.0,
+    val jumpLaunchVelocity: Double = 0.0,
+    val jumpBoostAmplifier: Int = 1,
+    val warcryRadius: Double = 0.0,
+    val warcryWeaknessTicks: Int = 0,
+    val pulseCount: Int = 0,
+    val pulseIntervalTicks: Int = 50,
+    val pulseHealAmount: Double = 0.0,
+    val recoilDamage: Double = 0.0,
+    val recoilCooldownMs: Long = 1500L,
+    val foresightDodgeWindowTicks: Int = 0,
 )
 
 data class RaceTierSummary(

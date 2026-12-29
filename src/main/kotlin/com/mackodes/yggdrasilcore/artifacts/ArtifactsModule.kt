@@ -30,6 +30,9 @@ class ArtifactsModule(
         itemModelProvider = plugin.itemModelProvider,
         messages = plugin.messages,
     )
+    private val isHostileTarget: (org.bukkit.entity.Player, org.bukkit.entity.LivingEntity) -> Boolean = { player, entity ->
+        plugin.racesModule?.skillService?.isHostileTarget(player, entity) ?: true
+    }
     private val melee = MeleeArtifactHandler(
         plugin = plugin,
         registry = registry,
@@ -37,12 +40,14 @@ class ArtifactsModule(
         bossEntityTag = plugin.bossEntityTag,
         keys = plugin.keys,
         messages = plugin.messages,
+        isHostileTarget = isHostileTarget,
     )
     private val rangedAndShield = RangedAndShieldHandler(
         registry = registry,
         cooldowns = cooldowns,
         keys = plugin.keys,
         messages = plugin.messages,
+        isHostileTarget = isHostileTarget,
     )
     private val tyrfing = TyrfingCurseTracker(plugin, registry, plugin.messages)
     private val listener = ArtifactListener(
@@ -53,6 +58,7 @@ class ArtifactsModule(
         melee = melee,
         rangedAndShield = rangedAndShield,
         tyrfing = tyrfing,
+        isHostileTarget = isHostileTarget,
     )
     private val command = ArtifactCommand(registry, plugin.messages)
     private val registeredItemKeys = mutableListOf<String>()

@@ -14,9 +14,13 @@ import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.attribute.Attribute
 import org.bukkit.attribute.AttributeModifier
+import org.bukkit.entity.Entity
+import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 class TalismanManager(
     private val registry: TalismanRegistry,
@@ -29,7 +33,15 @@ class TalismanManager(
     private val doubleJumpService: DoubleJumpService? = null,
 ) {
     private val speedModifierKey: NamespacedKey = keys.custom("talisman_movement_speed")
+    private val blockReachModifierKey: NamespacedKey = keys.custom("talisman_block_reach")
+    private val blockBreakSpeedModifierKey: NamespacedKey = keys.custom("talisman_block_break_speed")
+    private val stepHeightModifierKey: NamespacedKey = keys.custom("talisman_step_height")
+    private val mountSpeedModifierKey: NamespacedKey = keys.custom("talisman_mount_speed")
+
     private val registeredItemKeys = mutableListOf<String>()
+    // Empty string sentinel caches "no active talisman" distinctly from an uncached player.
+    private val activeCache = ConcurrentHashMap<UUID, String>()
+    private val boostedMounts = ConcurrentHashMap<UUID, LivingEntity>()
 
     fun start() {
         registerGrants()
@@ -70,7 +82,8 @@ class TalismanManager(
     fun reload(onlinePlayers: Iterable<Player>) {
         unregisterGrants()
         registerGrants()
-        onlinePlayers.forEach { syncSpeedModifier(it) }
+        activeCache.clear()
+        onlinePlayers.forEach { refreshActiveTalisman(it) }
     }
 
     fun stop(onlinePlayers: Iterable<Player>) {
@@ -78,7 +91,12 @@ class TalismanManager(
         hooks.placeholders.unregister("talisman")
         profileSections.unregister(PROFILE_SECTION_ID)
         doubleJumpService?.unregisterProvider(PROFILE_SECTION_ID)
-        onlinePlayers.forEach { clearSpeedModifier(it) }
+        onlinePlayers.forEach { clearAttributes(it) }
+        boostedMounts.values.forEach { mount ->
+            mount.getAttribute(Attribute.MOVEMENT_SPEED)?.removeModifier(mountSpeedModifierKey)
+        }
+        boostedMounts.clear()
+        activeCache.clear()
     }
 
     fun createTalismanItem(talisman: TalismanDefinition, amount: Int = 1): ItemStack {
@@ -97,6 +115,106 @@ class TalismanManager(
     }
 
     fun resolveActiveTalisman(player: Player): TalismanDefinition? {
+        val cached = activeCache[player.uniqueId]
+        if (cached != null) {
+            return if (cached.isEmpty()) null else registry.get(cached)
+        }
+        val found = scanActiveTalisman(player)
+        activeCache[player.uniqueId] = found?.id ?: ""
+        return found
+    }
+
+    fun refreshActiveTalisman(player: Player): TalismanDefinition? {
+        val found = scanActiveTalisman(player)
+        activeCache[player.uniqueId] = found?.id ?: ""
+        syncAttributes(player, found)
+        syncMountModifier(player, player.vehicle, found)
+        return found
+    }
+
+    fun syncAttributes(player: Player, active: TalismanDefinition? = resolveActiveTalisman(player)) {
+        val fx = active?.effects
+        syncAttribute(
+            player = player,
+            attribute = Attribute.MOVEMENT_SPEED,
+            key = speedModifierKey,
+            value = fx?.movementSpeedMultiplier ?: 0.0,
+            operation = AttributeModifier.Operation.ADD_SCALAR,
+        )
+        syncAttribute(
+            player = player,
+            attribute = Attribute.BLOCK_INTERACTION_RANGE,
+            key = blockReachModifierKey,
+            value = fx?.blockInteractionRangeBonus ?: 0.0,
+            operation = AttributeModifier.Operation.ADD_NUMBER,
+        )
+        syncAttribute(
+            player = player,
+            attribute = Attribute.BLOCK_BREAK_SPEED,
+            key = blockBreakSpeedModifierKey,
+            value = fx?.blockBreakSpeedMultiplier ?: 0.0,
+            operation = AttributeModifier.Operation.ADD_SCALAR,
+        )
+        syncAttribute(
+            player = player,
+            attribute = Attribute.STEP_HEIGHT,
+            key = stepHeightModifierKey,
+            value = fx?.stepHeightBonus ?: 0.0,
+            operation = AttributeModifier.Operation.ADD_NUMBER,
+        )
+    }
+
+    fun clearAttributes(player: Player) {
+        player.getAttribute(Attribute.MOVEMENT_SPEED)?.removeModifier(speedModifierKey)
+        player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE)?.removeModifier(blockReachModifierKey)
+        player.getAttribute(Attribute.BLOCK_BREAK_SPEED)?.removeModifier(blockBreakSpeedModifierKey)
+        player.getAttribute(Attribute.STEP_HEIGHT)?.removeModifier(stepHeightModifierKey)
+        clearMountModifier(player.uniqueId, player.vehicle)
+    }
+
+    fun syncMountModifier(
+        player: Player,
+        vehicle: Entity?,
+        active: TalismanDefinition? = resolveActiveTalisman(player),
+    ) {
+        val prev = boostedMounts[player.uniqueId]
+        if (prev != null && prev.uniqueId != vehicle?.uniqueId) {
+            prev.getAttribute(Attribute.MOVEMENT_SPEED)?.removeModifier(mountSpeedModifierKey)
+            boostedMounts.remove(player.uniqueId)
+        }
+        val mount = vehicle as? LivingEntity
+        val bonus = active?.effects?.mountSpeedMultiplier ?: 0.0
+        if (mount == null || bonus <= 0.0) {
+            mount?.getAttribute(Attribute.MOVEMENT_SPEED)?.removeModifier(mountSpeedModifierKey)
+            boostedMounts.remove(player.uniqueId)
+            return
+        }
+        val attr = mount.getAttribute(Attribute.MOVEMENT_SPEED) ?: return
+        val existing = attr.getModifier(mountSpeedModifierKey)
+        if (existing != null && existing.amount == bonus && existing.operation == AttributeModifier.Operation.ADD_SCALAR) {
+            boostedMounts[player.uniqueId] = mount
+            return
+        }
+        if (existing != null) attr.removeModifier(mountSpeedModifierKey)
+        attr.addModifier(AttributeModifier(mountSpeedModifierKey, bonus, AttributeModifier.Operation.ADD_SCALAR))
+        boostedMounts[player.uniqueId] = mount
+    }
+
+    fun clearMountModifier(playerId: UUID, vehicle: Entity? = null) {
+        boostedMounts.remove(playerId)?.getAttribute(Attribute.MOVEMENT_SPEED)?.removeModifier(mountSpeedModifierKey)
+        (vehicle as? LivingEntity)?.getAttribute(Attribute.MOVEMENT_SPEED)?.removeModifier(mountSpeedModifierKey)
+    }
+
+    fun clearPlayer(playerId: UUID, player: Player? = null) {
+        activeCache.remove(playerId)
+        if (player != null) {
+            clearAttributes(player)
+        } else {
+            clearMountModifier(playerId)
+        }
+    }
+
+    private fun scanActiveTalisman(player: Player): TalismanDefinition? {
         val inventory = player.inventory
         getTalismanId(inventory.itemInOffHand)?.let { id ->
             registry.get(id)?.let { return it }
@@ -112,23 +230,24 @@ class TalismanManager(
         return null
     }
 
-    fun syncSpeedModifier(player: Player, active: TalismanDefinition? = resolveActiveTalisman(player)) {
-        val speed = active?.effects?.movementSpeedMultiplier ?: 0.0
-        val instance = player.getAttribute(Attribute.MOVEMENT_SPEED) ?: return
-        val existing = instance.getModifier(speedModifierKey)
-        if (speed == 0.0) {
-            if (existing != null) instance.removeModifier(speedModifierKey)
+    private fun syncAttribute(
+        player: Player,
+        attribute: Attribute,
+        key: NamespacedKey,
+        value: Double,
+        operation: AttributeModifier.Operation,
+    ) {
+        val instance = player.getAttribute(attribute) ?: return
+        val existing = instance.getModifier(key)
+        if (value == 0.0) {
+            if (existing != null) instance.removeModifier(key)
             return
         }
-        if (existing != null && existing.amount == speed && existing.operation == AttributeModifier.Operation.ADD_SCALAR) {
+        if (existing != null && existing.amount == value && existing.operation == operation) {
             return
         }
-        if (existing != null) instance.removeModifier(speedModifierKey)
-        instance.addModifier(AttributeModifier(speedModifierKey, speed, AttributeModifier.Operation.ADD_SCALAR))
-    }
-
-    fun clearSpeedModifier(player: Player) {
-        player.getAttribute(Attribute.MOVEMENT_SPEED)?.removeModifier(speedModifierKey)
+        if (existing != null) instance.removeModifier(key)
+        instance.addModifier(AttributeModifier(key, value, operation))
     }
 
     private fun registerGrants() {

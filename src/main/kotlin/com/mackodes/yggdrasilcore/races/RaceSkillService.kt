@@ -55,8 +55,10 @@ class RaceSkillService(
         var expiresAtMs: Long,
         val dust: Particle.DustOptions,
         val accent: Particle?,
+        val colorHex: String,
         var angle: Double = 0.0,
         var extendedTicks: Int = 0,
+        var tickCount: Int = 0,
     )
 
     data class JudgmentMark(
@@ -92,6 +94,10 @@ class RaceSkillService(
     private val ambushArmed = ConcurrentHashMap<UUID, AmbushState>()
     private val allyShields = ConcurrentHashMap<UUID, AllyShield>()
     private val activeThralls = ConcurrentHashMap<UUID, MutableList<LivingEntity>>()
+    private val foresightDodgeExpiry = ConcurrentHashMap<UUID, Long>()
+    private val tempestHitCounter = ConcurrentHashMap<UUID, Int>()
+    private val ironbarkRecoilCooldown = ConcurrentHashMap<UUID, Long>()
+    private val targetPolicy = RaceTargetPolicy()
     private val chainGuard = ConcurrentHashMap.newKeySet<UUID>()
     private val skillCastListeners = ConcurrentHashMap<String, (Player) -> Unit>()
     private var auraTask: BukkitTask? = null
@@ -155,9 +161,47 @@ class RaceSkillService(
         firstSkillHitArmed.remove(playerId)
         ambushArmed.remove(playerId)
         allyShields.remove(playerId)
+        foresightDodgeExpiry.remove(playerId)
+        tempestHitCounter.remove(playerId)
+        ironbarkRecoilCooldown.remove(playerId)
+        targetPolicy.clearPlayer(playerId)
         judgmentMarks.entries.removeIf { it.value.casterId == playerId }
         seerMarks.entries.removeIf { it.value.casterId == playerId }
         removeThrallsFor(playerId)
+    }
+
+    fun recordPvpHit(a: UUID, b: UUID) {
+        targetPolicy.recordPvpHit(a, b)
+    }
+
+    fun isAlly(caster: Player, other: Player): Boolean =
+        targetPolicy.isAlly(caster, other)
+
+    fun isHostileTarget(caster: Player, entity: LivingEntity): Boolean =
+        targetPolicy.isHostileTarget(caster, entity, keys)
+
+    fun tryConsumeForesightDodge(playerId: UUID): Boolean {
+        val expiresAt = foresightDodgeExpiry.remove(playerId) ?: return false
+        return expiresAt > System.currentTimeMillis()
+    }
+
+    fun incrementTempestHitAndCheckBolt(playerId: UUID): Boolean {
+        val next = (tempestHitCounter[playerId] ?: 0) + 1
+        return if (next >= 3) {
+            tempestHitCounter[playerId] = 0
+            true
+        } else {
+            tempestHitCounter[playerId] = next
+            false
+        }
+    }
+
+    fun tryTriggerIronbarkRecoil(casterId: UUID, cooldownMs: Long): Boolean {
+        val now = System.currentTimeMillis()
+        val readyAt = ironbarkRecoilCooldown[casterId] ?: 0L
+        if (now < readyAt) return false
+        ironbarkRecoilCooldown[casterId] = now + cooldownMs
+        return true
     }
 
     fun getJudgmentMark(entityId: UUID): JudgmentMark? {
@@ -250,7 +294,8 @@ class RaceSkillService(
         aura.expiresAtMs += grantTicks * 50L
         val newDurationTicks = ((aura.expiresAtMs - now) / 50L).toInt().coerceAtLeast(20)
         player.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, newDurationTicks, 0, true, false, true))
-        player.world.spawnParticle(Particle.FLAME, player.location.add(0.0, 1.1, 0.0), 8, 0.3, 0.35, 0.3, 0.03)
+        player.addPotionEffect(PotionEffect(PotionEffectType.HASTE, newDurationTicks, 0, true, false, true))
+        RaceSkillVisuals.playFuryExtendBurst(player)
     }
 
     private fun isOwnedThrall(entity: LivingEntity, ownerId: UUID): Boolean {
@@ -379,6 +424,10 @@ class RaceSkillService(
         seerMarks.clear()
         ambushArmed.clear()
         allyShields.clear()
+        foresightDodgeExpiry.clear()
+        tempestHitCounter.clear()
+        ironbarkRecoilCooldown.clear()
+        targetPolicy.clearAll()
         chainGuard.clear()
     }
 
@@ -399,6 +448,15 @@ class RaceSkillService(
             }
 
             aura.angle += 0.9
+            aura.tickCount++
+            if (aura.tickCount % 2 == 1) {
+                val remainingSec = ceil((aura.expiresAtMs - now) / 1000.0).toLong().coerceAtLeast(1L)
+                player.sendActionBar(
+                    messages.parse(
+                        "<color:${aura.colorHex}>✦ <bold>${aura.type.displayName}</bold></color> <dark_gray>·</dark_gray> <white>${remainingSec}s</white>",
+                    ),
+                )
+            }
             val base = player.location
             val world = base.world ?: continue
             val radius = 0.65
@@ -444,24 +502,27 @@ class RaceSkillService(
             expiresAtMs = expiresAt,
             dust = Particle.DustOptions(color, 1.15f),
             accent = accent,
+            colorHex = skill.auraColorHex,
         )
     }
 
     private fun executeValkyrieAscent(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
-        val launch = caster.location.direction.multiply(0.55).setY(0.68)
-        caster.velocity = launch
-        caster.addPotionEffect(PotionEffect(PotionEffectType.SLOW_FALLING, duration, 0, true, false, true))
+        val horiz = caster.location.direction.setY(0.0).let {
+            if (it.lengthSquared() > 1e-4) it.normalize().multiply(0.45) else org.bukkit.util.Vector()
+        }
+        val launchY = skill.jumpLaunchVelocity.coerceAtLeast(0.75)
+        caster.velocity = horiz.setY(launchY)
+        caster.addPotionEffect(PotionEffect(PotionEffectType.JUMP_BOOST, duration, skill.jumpBoostAmplifier, true, false, true))
 
         if (tier >= RaceTier.TIER_II) {
             val origin = caster.location.toVector()
             caster.getNearbyEntities(3.5, 3.0, 3.5)
                 .filterIsInstance<LivingEntity>()
-                .filter { it.uniqueId != caster.uniqueId }
+                .filter { isHostileTarget(caster, it) }
                 .forEach { target ->
-                    val push = target.location.toVector().subtract(origin)
-                    push.y = 0.0
-                    val horizontal = if (push.lengthSquared() > 0.001) push.normalize().multiply(0.65) else caster.location.direction.multiply(0.5)
+                    val push = target.location.toVector().subtract(origin).setY(0.0)
+                    val horizontal = if (push.lengthSquared() > 0.001) push.normalize().multiply(0.65) else caster.location.direction.setY(0.0).multiply(0.5)
                     target.velocity = target.velocity.add(horizontal.setY(0.28))
                 }
         }
@@ -469,12 +530,26 @@ class RaceSkillService(
             armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.VALKYRIE_ASCENT)
         }
 
-        caster.world.spawnParticle(Particle.GUST, caster.location, 3, 0.3, 0.1, 0.3, 0.02)
-        caster.world.playSound(caster.location, Sound.ENTITY_BREEZE_JUMP, 1.0f, 1.15f)
+        RaceSkillVisuals.playValkyrieWings(caster)
     }
 
     private fun executeBerserkerFury(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
+        if (skill.warcryRadius > 0.0) {
+            val origin = caster.location.toVector()
+            caster.getNearbyEntities(skill.warcryRadius, skill.warcryRadius * 0.7, skill.warcryRadius)
+                .filterIsInstance<LivingEntity>()
+                .filter { isHostileTarget(caster, it) }
+                .take(8)
+                .forEach { target ->
+                    val push = target.location.toVector().subtract(origin).setY(0.0)
+                    val horizontal = if (push.lengthSquared() > 1e-4) push.normalize().multiply(0.45) else caster.location.direction.setY(0.0).multiply(0.35)
+                    target.velocity = target.velocity.add(horizontal.setY(0.20))
+                    if (skill.warcryWeaknessTicks > 0) {
+                        target.addPotionEffect(PotionEffect(PotionEffectType.WEAKNESS, skill.warcryWeaknessTicks, 0, true, true, true))
+                    }
+                }
+        }
         if (tier >= RaceTier.TIER_II) {
             if (skill.instantHeal > 0.0 && !caster.isDead) {
                 val maxHp = caster.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
@@ -484,86 +559,117 @@ class RaceSkillService(
             caster.removePotionEffect(PotionEffectType.WEAKNESS)
         }
         caster.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, duration, 0, true, false, true))
+        caster.addPotionEffect(PotionEffect(PotionEffectType.HASTE, duration, 0, true, false, true))
         if (tier >= RaceTier.MASTER) {
-            caster.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, 80, 1, true, false, true))
+            caster.addPotionEffect(PotionEffect(PotionEffectType.STRENGTH, 60, 1, true, false, true))
             armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.BERSERKER_FURY)
         }
         val absAmp = if (tier >= RaceTier.TIER_III) 1 else 0
         caster.addPotionEffect(PotionEffect(PotionEffectType.ABSORPTION, duration, absAmp, true, false, true))
 
-        caster.world.spawnParticle(Particle.FLAME, caster.location.add(0.0, 1.0, 0.0), 14, 0.45, 0.5, 0.45, 0.03)
-        caster.world.playSound(caster.location, Sound.ENTITY_RAVAGER_ROAR, 0.7f, 1.25f)
+        RaceSkillVisuals.playWarCryRing(caster, skill.warcryRadius.coerceAtLeast(3.5))
     }
 
     private fun executeHymnOfRenewal(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
-        val duration = skill.durationTicks
-        if (skill.instantHeal > 0.0 && !caster.isDead) {
-            val maxHp = caster.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
-            caster.health = (caster.health + skill.instantHeal).coerceAtMost(maxHp)
-        }
-        if (skill.cleanseDebuffs) {
-            caster.removePotionEffect(PotionEffectType.POISON)
-            caster.removePotionEffect(PotionEffectType.WEAKNESS)
-            caster.removePotionEffect(PotionEffectType.SLOWNESS)
-            caster.removePotionEffect(PotionEffectType.WITHER)
-        }
-        caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, duration, 1, true, false, true))
-        val buffTicks = skill.allyDamageReductionTicks.coerceAtLeast(duration)
-        caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, buffTicks, 0, true, false, true))
-        caster.addPotionEffect(PotionEffect(PotionEffectType.HASTE, buffTicks, 0, true, false, true))
-
-        val shieldExpiry = System.currentTimeMillis() + (skill.allyDamageReductionTicks * 50L)
-        if (skill.allyDamageReduction > 0.0 && skill.allyDamageReductionTicks > 0) {
-            allyShields[caster.uniqueId] = AllyShield(skill.allyDamageReduction, shieldExpiry)
-        }
-
+        val pulses = skill.pulseCount.coerceAtLeast(1)
+        val intervalTicks = skill.pulseIntervalTicks.coerceAtLeast(20)
+        val healPerPulse = if (skill.pulseHealAmount > 0.0) skill.pulseHealAmount else skill.instantHeal
         val allyRadius = skill.allyBuffRadius
-        caster.getNearbyEntities(allyRadius, allyRadius * 0.6, allyRadius)
-            .filterIsInstance<Player>()
-            .forEach { ally ->
-                if (tier >= RaceTier.TIER_III) {
-                    ally.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, 80, 0, true, false, true))
-                }
-                if (skill.allyDamageReductionTicks > 0) {
-                    ally.addPotionEffect(PotionEffect(PotionEffectType.SPEED, skill.allyDamageReductionTicks, 0, true, false, true))
-                    ally.addPotionEffect(PotionEffect(PotionEffectType.HASTE, skill.allyDamageReductionTicks, 0, true, false, true))
-                    if (skill.allyDamageReduction > 0.0) {
-                        allyShields[ally.uniqueId] = AllyShield(skill.allyDamageReduction, shieldExpiry)
-                    }
-                }
-            }
+        val buffTicks = intervalTicks + 20
 
-        caster.world.spawnParticle(Particle.NOTE, caster.location.add(0.0, 1.4, 0.0), 10, 0.8, 0.4, 0.8, 1.0)
-        caster.world.playSound(caster.location, Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.25f)
+        val runPulse: (Int) -> Unit = { pulseIdx ->
+            if (caster.isOnline && !caster.isDead) {
+                if (healPerPulse > 0.0) {
+                    val maxHp = caster.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
+                    caster.health = (caster.health + healPerPulse).coerceAtMost(maxHp)
+                }
+                if (skill.cleanseDebuffs && (pulseIdx == 0 || tier >= RaceTier.MASTER)) {
+                    caster.removePotionEffect(PotionEffectType.POISON)
+                    caster.removePotionEffect(PotionEffectType.WEAKNESS)
+                    caster.removePotionEffect(PotionEffectType.SLOWNESS)
+                    caster.removePotionEffect(PotionEffectType.WITHER)
+                }
+                caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, buffTicks, 0, true, false, true))
+                caster.addPotionEffect(PotionEffect(PotionEffectType.HASTE, buffTicks, 0, true, false, true))
+                if (tier >= RaceTier.TIER_II) {
+                    caster.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, intervalTicks + 10, 0, true, false, true))
+                }
+                val shieldExpiry = System.currentTimeMillis() + (skill.allyDamageReductionTicks.coerceAtLeast(buffTicks) * 50L)
+                if (skill.allyDamageReduction > 0.0) {
+                    allyShields[caster.uniqueId] = AllyShield(skill.allyDamageReduction, shieldExpiry)
+                }
+
+                caster.getNearbyEntities(allyRadius, allyRadius * 0.6, allyRadius)
+                    .filterIsInstance<Player>()
+                    .filter { isAlly(caster, it) }
+                    .forEach { ally ->
+                        if (healPerPulse > 0.0 && !ally.isDead) {
+                            val allyHeal = healPerPulse * if (tier >= RaceTier.TIER_III) 1.0 else 0.75
+                            val allyMaxHp = ally.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
+                            ally.health = (ally.health + allyHeal).coerceAtMost(allyMaxHp)
+                        }
+                        if (skill.cleanseDebuffs && tier >= RaceTier.MASTER) {
+                            ally.removePotionEffect(PotionEffectType.POISON)
+                            ally.removePotionEffect(PotionEffectType.WEAKNESS)
+                            ally.removePotionEffect(PotionEffectType.SLOWNESS)
+                            ally.removePotionEffect(PotionEffectType.WITHER)
+                        }
+                        ally.addPotionEffect(PotionEffect(PotionEffectType.SPEED, buffTicks, 0, true, false, true))
+                        ally.addPotionEffect(PotionEffect(PotionEffectType.HASTE, buffTicks, 0, true, false, true))
+                        if (tier >= RaceTier.TIER_III) {
+                            ally.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, 60, 0, true, false, true))
+                        }
+                        if (skill.allyDamageReduction > 0.0) {
+                            allyShields[ally.uniqueId] = AllyShield(skill.allyDamageReduction, shieldExpiry)
+                        }
+                    }
+
+                RaceSkillVisuals.playHymnPulse(caster, allyRadius.coerceAtMost(8.0), pulseIdx)
+            }
+        }
+
+        runPulse(0)
+        for (idx in 1 until pulses) {
+            plugin.server.scheduler.runTaskLater(plugin, Runnable { runPulse(idx) }, (idx * intervalTicks).toLong())
+        }
     }
 
     private fun executeTempestSurge(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
         caster.removePotionEffect(PotionEffectType.SLOWNESS)
-        caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 1, true, false, true))
+        caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 0, true, false, true))
+        tempestHitCounter[caster.uniqueId] = 0
 
         val dashBase = skill.dashVelocity
         if (dashBase > 0.0) {
-            val scale = if (caster.isInWater || caster.world.hasStorm()) dashBase * 1.4 else dashBase
+            val scale = if (caster.isInWater || caster.world.hasStorm()) dashBase * 1.35 else dashBase
             val dir = caster.location.direction.normalize()
             caster.velocity = dir.multiply(scale).setY(0.18)
-            caster.getNearbyEntities(3.5, 2.5, 3.5)
-                .filterIsInstance<LivingEntity>()
-                .filter { it.uniqueId != caster.uniqueId && !it.isDead }
-                .take(6)
-                .forEach { target ->
-                    val push = target.location.toVector().subtract(caster.location.toVector()).setY(0.0)
-                    val horizontal = if (push.lengthSquared() > 1e-4) push.normalize().multiply(0.55) else dir.clone().multiply(0.5)
-                    target.velocity = target.velocity.add(horizontal.setY(0.22))
+
+            val pushed = HashSet<UUID>()
+            val pushWake: (Boolean) -> Unit = { playSound ->
+                if (caster.isOnline && !caster.isDead) {
+                    RaceSkillVisuals.playTempestWake(caster, playSound)
+                    caster.getNearbyEntities(3.5, 2.5, 3.5)
+                        .filterIsInstance<LivingEntity>()
+                        .filter { isHostileTarget(caster, it) && pushed.size < 6 && pushed.add(it.uniqueId) }
+                        .forEach { target ->
+                            val push = target.location.toVector().subtract(caster.location.toVector()).setY(0.0)
+                            val horizontal = if (push.lengthSquared() > 1e-4) push.normalize().multiply(0.55) else dir.clone().setY(0.0).multiply(0.5)
+                            target.velocity = target.velocity.add(horizontal.setY(0.22))
+                            target.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 30, 0, true, true, true))
+                        }
                 }
-            caster.world.spawnParticle(Particle.SPLASH, caster.location.add(0.0, 0.6, 0.0), 12, 0.4, 0.3, 0.4, 0.05)
+            }
+            pushWake(true)
+            plugin.server.scheduler.runTaskLater(plugin, Runnable { pushWake(false) }, 4L)
+            plugin.server.scheduler.runTaskLater(plugin, Runnable { pushWake(false) }, 8L)
+        } else {
+            RaceSkillVisuals.playTempestWake(caster, true)
         }
         if (skill.firstHitSlowTicks > 0) {
             armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.TEMPEST_SURGE)
         }
-
-        caster.world.spawnParticle(Particle.ELECTRIC_SPARK, caster.location.add(0.0, 1.0, 0.0), 16, 0.6, 0.6, 0.6, 0.05)
-        caster.world.playSound(caster.location, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.5f, 1.6f)
     }
 
     private fun executeWorldTreeEmbrace(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
@@ -583,54 +689,70 @@ class RaceSkillService(
             val allyRadius = skill.allyBuffRadius
             caster.getNearbyEntities(allyRadius, allyRadius * 0.6, allyRadius)
                 .filterIsInstance<Player>()
+                .filter { isAlly(caster, it) }
                 .forEach { ally ->
                     ally.fireTicks = 0
                     ally.removePotionEffect(PotionEffectType.POISON)
                     ally.removePotionEffect(PotionEffectType.WITHER)
                 }
         }
+        val rooted = mutableListOf<LivingEntity>()
         if (skill.rootTicks > 0) {
             val r = skill.rootRadius
             caster.getNearbyEntities(r, r * 0.6, r)
                 .filterIsInstance<LivingEntity>()
-                .filter { it.uniqueId != caster.uniqueId && !it.isDead }
+                .filter { isHostileTarget(caster, it) }
                 .forEach { target ->
                     target.addPotionEffect(
                         PotionEffect(PotionEffectType.SLOWNESS, skill.rootTicks, skill.rootAmplifier, true, true, true),
                     )
+                    rooted += target
                 }
         }
         caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, duration, 0, true, false, true))
         if (tier >= RaceTier.MASTER) {
-            caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, 80, 1, true, false, true))
+            caster.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, 60, 1, true, false, true))
         }
         caster.addPotionEffect(PotionEffect(PotionEffectType.FIRE_RESISTANCE, duration, 0, true, false, true))
 
-        caster.world.spawnParticle(Particle.HAPPY_VILLAGER, caster.location.add(0.0, 1.0, 0.0), 12, 0.5, 0.5, 0.5, 0.02)
-        caster.world.playSound(caster.location, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, 0.9f, 1.2f)
+        RaceSkillVisuals.playVerdantRoots(caster, skill.rootRadius, rooted)
     }
 
     private fun executeSeerReflex(caster: Player, skill: RaceActiveSkillConfig, tier: Int) {
         val duration = skill.durationTicks
         val isBedrock = hooks.bedrock.isBedrockPlayer(caster)
 
-        caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 1, true, false, true))
+        caster.addPotionEffect(PotionEffect(PotionEffectType.SPEED, duration, 0, true, false, true))
         if (tier >= RaceTier.TIER_II) {
             caster.addPotionEffect(PotionEffect(PotionEffectType.NIGHT_VISION, duration + 100, 0, true, false, true))
         }
         if (skill.dashVelocity > 0.0) {
             val dash = caster.location.direction.normalize().multiply(skill.dashVelocity).setY(0.22)
             caster.velocity = dash
-            caster.world.spawnParticle(Particle.END_ROD, caster.location.add(0.0, 1.0, 0.0), 10, 0.35, 0.35, 0.35, 0.03)
+        }
+        if (skill.foresightDodgeWindowTicks > 0) {
+            foresightDodgeExpiry[caster.uniqueId] = System.currentTimeMillis() + (skill.foresightDodgeWindowTicks * 50L)
         }
         if (tier >= RaceTier.MASTER) {
             armFirstSkillHit(caster.uniqueId, RaceActiveSkillType.SEER_REFLEX)
         }
 
+        val origin = caster.location.clone()
+        RaceSkillVisuals.playSeerSonarStep(origin, 3.0, playSound = true)
+        plugin.server.scheduler.runTaskLater(
+            plugin,
+            Runnable {
+                if (caster.isOnline && !caster.isDead) {
+                    RaceSkillVisuals.playSeerSonarStep(origin, 6.0, playSound = false)
+                }
+            },
+            4L,
+        )
+
         val markExpiry = System.currentTimeMillis() + (duration * 50L)
         caster.getNearbyEntities(skill.radius, skill.radius, skill.radius)
             .filterIsInstance<LivingEntity>()
-            .filter { it.uniqueId != caster.uniqueId }
+            .filter { isHostileTarget(caster, it) }
             .forEach { target ->
                 target.addPotionEffect(PotionEffect(PotionEffectType.GLOWING, duration, 0, true, false, false))
                 if (skill.markDamageBonus > 0.0) {
@@ -642,7 +764,6 @@ class RaceSkillService(
                     caster.spawnParticle(Particle.END_ROD, target.location.add(0.0, 1.2, 0.0), 3, 0.2, 0.3, 0.2, 0.01)
                 }
             }
-        caster.world.playSound(caster.location, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.4f)
     }
 
     private fun executeAllfatherSightWard(caster: Player, skill: RaceActiveSkillConfig) {

@@ -45,7 +45,7 @@ armors:
     unbreakable: false
     glint: false
     requires-master-tier: false
-    smithing-template-rune: "jarl_key_rune"
+    smithing-template-rune: "runic_smithing_template"
     smithing-from: "vanilla:NETHERITE_HELMET"
     smithing-addition-material: "IRON_BLOCK"
     attributes:
@@ -69,7 +69,7 @@ armors:
     unbreakable: false
     glint: false
     requires-master-tier: false
-    smithing-template-rune: "jarl_key_rune"
+    smithing-template-rune: "runic_smithing_template"
     smithing-from: "vanilla:NETHERITE_CHESTPLATE"
     smithing-addition-material: "IRON_BLOCK"
     attributes:
@@ -93,7 +93,7 @@ armors:
     unbreakable: false
     glint: false
     requires-master-tier: false
-    smithing-template-rune: "jarl_key_rune"
+    smithing-template-rune: "runic_smithing_template"
     smithing-from: "vanilla:NETHERITE_LEGGINGS"
     smithing-addition-material: "IRON_BLOCK"
     attributes:
@@ -117,7 +117,7 @@ armors:
     unbreakable: false
     glint: false
     requires-master-tier: false
-    smithing-template-rune: "jarl_key_rune"
+    smithing-template-rune: "runic_smithing_template"
     smithing-from: "vanilla:NETHERITE_BOOTS"
     smithing-addition-material: "IRON_BLOCK"
     attributes:
@@ -141,7 +141,7 @@ armors:
     unbreakable: true
     glint: false
     requires-master-tier: true
-    smithing-template-rune: "odin_key_rune"
+    smithing-template-rune: "asgardian_smithing_template"
     smithing-from: "armor:runic_helmet"
     smithing-addition-material: "GOLD_BLOCK"
     attributes:
@@ -166,7 +166,7 @@ armors:
     unbreakable: true
     glint: false
     requires-master-tier: true
-    smithing-template-rune: "odin_key_rune"
+    smithing-template-rune: "asgardian_smithing_template"
     smithing-from: "armor:runic_chestplate"
     smithing-addition-material: "GOLD_BLOCK"
     attributes:
@@ -191,7 +191,7 @@ armors:
     unbreakable: true
     glint: false
     requires-master-tier: true
-    smithing-template-rune: "odin_key_rune"
+    smithing-template-rune: "asgardian_smithing_template"
     smithing-from: "armor:runic_leggings"
     smithing-addition-material: "GOLD_BLOCK"
     attributes:
@@ -216,7 +216,7 @@ armors:
     unbreakable: true
     glint: false
     requires-master-tier: true
-    smithing-template-rune: "odin_key_rune"
+    smithing-template-rune: "asgardian_smithing_template"
     smithing-from: "armor:runic_boots"
     smithing-addition-material: "GOLD_BLOCK"
     attributes:

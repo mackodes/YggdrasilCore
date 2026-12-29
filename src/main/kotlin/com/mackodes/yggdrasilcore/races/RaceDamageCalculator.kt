@@ -72,4 +72,10 @@ object RaceDamageCalculator {
         val dr = combat.allDamageReduction.coerceIn(0.0, 0.85)
         return (afterKind * (1.0 - dr)).coerceAtLeast(0.0)
     }
+
+    /** Leaves infinite (-1) and instant/short effects (<= 20 ticks) untouched. */
+    fun scalePotionDuration(baseDurationTicks: Int, bonusFraction: Double): Int {
+        if (baseDurationTicks <= 20 || bonusFraction <= 0.0) return baseDurationTicks
+        return kotlin.math.round(baseDurationTicks * (1.0 + bonusFraction)).toInt().coerceAtLeast(baseDurationTicks)
+    }
 }

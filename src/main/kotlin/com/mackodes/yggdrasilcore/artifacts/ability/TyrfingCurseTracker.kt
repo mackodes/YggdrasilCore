@@ -4,6 +4,7 @@ import com.mackodes.yggdrasilcore.artifacts.ArtifactRegistry
 import com.mackodes.yggdrasilcore.artifacts.ArtifactType
 import com.mackodes.yggdrasilcore.core.config.MessageService
 import org.bukkit.Sound
+import org.bukkit.attribute.Attribute
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.bukkit.scheduler.BukkitTask
@@ -121,7 +122,10 @@ class TyrfingCurseTracker(
 
     private fun applyBloodPrice(player: Player, amount: Double) {
         if (amount <= 0.0 || player.isDead) return
-        player.damage(amount)
+        val maxHp = player.getAttribute(Attribute.MAX_HEALTH)?.value ?: 20.0
+        val next = (player.health - amount).coerceIn(1.0, maxHp)
+        player.health = next
+        player.playHurtAnimation(0f)
         messages.send(player, "artifacts.tyrfing-curse")
         player.playSound(player.location, Sound.ENTITY_WITHER_HURT, 0.75f, 0.85f)
     }

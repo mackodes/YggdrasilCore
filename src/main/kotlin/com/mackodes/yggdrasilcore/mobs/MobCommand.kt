@@ -30,33 +30,37 @@ class MobCommand(
                 Commands.literal("stats")
                     .requires { it.sender.hasPermission(PERM_ADMIN_MANAGE) }
                     .executes { ctx ->
-                        showRangeAndStats(ctx.source.sender)
+                        showDifficultyAndStats(ctx.source.sender, listPresets = false)
                         Command.SINGLE_SUCCESS
                     },
             )
             .then(
-                Commands.literal("range")
+                Commands.literal("difficulty")
                     .requires { it.sender.hasPermission(PERM_ADMIN_MANAGE) }
                     .executes { ctx ->
-                        showRangeAndStats(ctx.source.sender)
+                        showDifficultyAndStats(ctx.source.sender, listPresets = true)
                         Command.SINGLE_SUCCESS
                     }
                     .then(
-                        Commands.argument("min", IntegerArgumentType.integer(1, 100))
-                            .then(
-                                Commands.argument("max", IntegerArgumentType.integer(1, 100))
-                                    .executes { ctx ->
-                                        val min = IntegerArgumentType.getInteger(ctx, "min")
-                                        val max = IntegerArgumentType.getInteger(ctx, "max")
-                                        if (min > max) {
-                                            messages.send(ctx.source.sender, "mobs.range-invalid")
-                                            return@executes Command.SINGLE_SUCCESS
-                                        }
-                                        manager.setLevelRange(min, max)
-                                        showRangeAndStats(ctx.source.sender)
-                                        Command.SINGLE_SUCCESS
-                                    },
-                            ),
+                        Commands.argument("preset", StringArgumentType.word())
+                            .suggests { _, builder ->
+                                registry.allPresets().forEach { builder.suggest(it.id) }
+                                builder.buildFuture()
+                            }
+                            .executes { ctx ->
+                                val presetId = StringArgumentType.getString(ctx, "preset")
+                                val applied = manager.setDifficulty(presetId)
+                                if (applied == null) {
+                                    messages.send(
+                                        ctx.source.sender,
+                                        "mobs.difficulty-not-found",
+                                        MessageService.placeholder("id", presetId),
+                                    )
+                                    return@executes Command.SINGLE_SUCCESS
+                                }
+                                showDifficultyAndStats(ctx.source.sender, listPresets = false)
+                                Command.SINGLE_SUCCESS
+                            },
                     ),
             )
             .then(
@@ -136,17 +140,33 @@ class MobCommand(
         }
     }
 
-    private fun showRangeAndStats(sender: CommandSender) {
+    private fun showDifficultyAndStats(sender: CommandSender, listPresets: Boolean) {
         val s = registry.settings
+        val active = registry.activePreset()
         messages.send(
             sender,
-            "mobs.range-view",
+            "mobs.difficulty-view",
+            MessageService.placeholder("difficulty", active.plainName),
             MessageService.placeholder("min", s.minLevel.toString()),
             MessageService.placeholder("max", s.maxLevel.toString()),
             MessageService.placeholder("scaling", if (s.scalingEnabled) "Enabled" else "Disabled"),
             MessageService.placeholder("active", manager.activeEliteCount().toString()),
             MessageService.placeholder("cap", s.maxActiveNorseMobs.toString()),
         )
+        if (listPresets) {
+            registry.allPresets().forEach { preset ->
+                val marker = if (preset.id == active.id) "★ Active" else "Available"
+                messages.send(
+                    sender,
+                    "mobs.difficulty-list-entry",
+                    MessageService.placeholder("id", preset.id),
+                    MessageService.placeholder("difficulty", preset.plainName),
+                    MessageService.placeholder("min", preset.minLevel.toString()),
+                    MessageService.placeholder("max", preset.maxLevel.toString()),
+                    MessageService.placeholder("status", marker),
+                )
+            }
+        }
     }
 
     private fun spawnMob(sender: CommandSender, mobId: String, level: Int) {

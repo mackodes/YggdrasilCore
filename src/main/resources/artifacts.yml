@@ -11,14 +11,14 @@ artifacts:
     cooldown-seconds: 7
     lore:
       - "<gray>Forged by Sindri & Brokkr in Nidavellir.</gray>"
-      - "<gold>Passive:</gold> <green>Calls lightning on Mace smashes (2+ blocks).</green>"
-      - "<aqua>Right-Click (5s CD):</aqua> <green>Long-range spinning throw; Right-Click again to recall.</green>"
+      - "<gold>Passive:</gold> <green>Calls lightning on Mace smashes (3+ blocks).</green>"
+      - "<aqua>Right-Click (7s CD):</aqua> <green>Long-range spinning throw; Right-Click again to recall.</green>"
     stats:
-      smash-min-fall: 2.0
-      smash-lightning-damage: 6.0
-      throw-damage: 10.0
-      throw-lightning-damage: 5.0
-      throw-range: 160.0
+      smash-min-fall: 3.0
+      smash-lightning-damage: 5.0
+      throw-damage: 8.5
+      throw-lightning-damage: 4.5
+      throw-range: 100.0
 
   gungnir:
     type: GUNGNIR
@@ -29,19 +29,19 @@ artifacts:
     custom-model-data: 1302
     unbreakable: false
     glint: true
-    cooldown-seconds: 7
+    cooldown-seconds: 9
     lore:
       - "<gray>Carved with dwarven runes that deal stronger blows across greater distance.</gray>"
-      - "<gold>Passive:</gold> <green>Right-Click returning spear throw (1s CD); scales damage with distance.</green>"
-      - "<aqua>Sneak + Right-Click (7s CD):</aqua> <green>Piercing lance locking onto 1 target in sight.</green>"
+      - "<gold>Passive:</gold> <green>Right-Click returning spear throw (3s CD); scales damage with distance.</green>"
+      - "<aqua>Sneak + Right-Click (9s CD):</aqua> <green>Piercing lance locking onto 1 target in sight.</green>"
     stats:
-      throw-cooldown-seconds: 1
-      throw-damage: 9.0
-      throw-range: 160.0
-      lance-damage: 13.0
-      lance-range: 160.0
-      distance-damage-per-block: 0.20
-      max-distance-damage-bonus: 12.0
+      throw-cooldown-seconds: 3
+      throw-damage: 7.5
+      throw-range: 100.0
+      lance-damage: 10.5
+      lance-range: 100.0
+      distance-damage-per-block: 0.15
+      max-distance-damage-bonus: 6.0
 
   tyrfing:
     type: TYRFING
@@ -55,12 +55,12 @@ artifacts:
     cooldown-seconds: 0
     lore:
       - "<gray>Once drawn, it refuses to return cleanly without a kill.</gray>"
-      - "<gold>Passive:</gold> <green>+3.5 bonus melee damage over Netherite.</green>"
-      - "<red>Draw Curse:</red> <red>Slay 1 target within 20s of drawing or pay 4 HP blood-price on sheathe/timeout.</red>"
+      - "<gold>Passive:</gold> <green>+2.5 bonus melee damage over Netherite.</green>"
+      - "<red>Draw Curse:</red> <red>Slay 1 target within 20s of drawing or pay 3 HP true blood-price on sheathe/timeout.</red>"
     stats:
-      bonus-melee-damage: 3.5
+      bonus-melee-damage: 2.5
       curse-duration-seconds: 20
-      curse-blood-price: 4.0
+      curse-blood-price: 3.0
 
   gram:
     type: GRAM
@@ -71,16 +71,16 @@ artifacts:
     custom-model-data: 1304
     unbreakable: false
     glint: true
-    cooldown-seconds: 5
+    cooldown-seconds: 8
     lore:
       - "<gray>The blade Sigurd drove through Fáfnir's scales.</gray>"
-      - "<gold>Passive:</gold> <green>+35% damage vs World Bosses, Ender Dragon & Wither.</green>"
-      - "<aqua>Right-Click (5s CD):</aqua> <green>Wide frontal cleaving arc that disables shields (5s).</green>"
+      - "<gold>Passive:</gold> <green>+25% damage vs World Bosses, Ender Dragon & Wither.</green>"
+      - "<aqua>Right-Click (8s CD):</aqua> <green>Wide frontal cleaving arc that disables shields (3s).</green>"
     stats:
-      boss-damage-multiplier: 0.35
+      boss-damage-multiplier: 0.25
       cleave-range: 4.5
-      cleave-damage: 9.0
-      shield-disable-ticks: 100
+      cleave-damage: 7.5
+      shield-disable-ticks: 60
 
   hofund:
     type: HOFUND
@@ -91,11 +91,11 @@ artifacts:
     custom-model-data: 1305
     unbreakable: true
     glint: true
-    cooldown-seconds: 9
+    cooldown-seconds: 10
     lore:
       - "<gray>Heimdall's radiant guardian blade of the Bifrost.</gray>"
       - "<gold>Passive:</gold> <green>Unbreakable blade with warm golden shimmer.</green>"
-      - "<aqua>Right-Click (9s CD):</aqua> <green>Prism flash applying Blindness (2.5s) to foes & Speed II (4s) to self.</green>"
+      - "<aqua>Right-Click (10s CD):</aqua> <green>Prism flash applying Blindness (2.5s) to foes & Speed II (4s) to self.</green>"
     stats:
       flash-radius: 6.0
       blind-ticks: 50
@@ -113,13 +113,15 @@ artifacts:
     cooldown-seconds: 25
     lore:
       - "<gray>Bound with the fierce spirits of King Hrólf's huscarls.</gray>"
-      - "<gold>Passive:</gold> <green>+25% critical strike damage when below 50% HP.</green>"
+      - "<gold>Passive:</gold> <green>+20% critical strike damage when below 50% HP.</green>"
       - "<aqua>Sneak + Right-Click (25s CD):</aqua> <green>Summons 2 temporary spectral berserkers for 12s.</green>"
     stats:
       low-hp-threshold: 0.50
-      low-hp-crit-bonus: 0.25
+      low-hp-crit-bonus: 0.20
       summon-count: 2
       summon-duration-ticks: 240
+      summon-attack-damage: 5.5
+      summon-max-health: 16.0
 
   ivaldis_repeater:
     type: IVALDIS_REPEATER
@@ -130,15 +132,16 @@ artifacts:
     custom-model-data: 1307
     unbreakable: false
     glint: true
-    cooldown-seconds: 2
+    cooldown-seconds: 5
     lore:
       - "<gray>Precision clockwork limbs crafted by the sons of Ivaldi.</gray>"
       - "<gold>Passive:</gold> <green>Faster crossbow reload cadence (Quick Charge II).</green>"
-      - "<aqua>Loaded Shot (2s CD):</aqua> <green>Fires a tight 3-bolt burst ignoring 30% of target armor.</green>"
+      - "<aqua>Loaded Shot (5s CD):</aqua> <green>Fires a tight 3-bolt burst ignoring 25% of target armor.</green>"
     stats:
       quick-charge-level: 2
-      armor-pierce-fraction: 0.30
+      armor-pierce-fraction: 0.25
       spread-degrees: 4.0
+      side-bolt-damage-multiplier: 0.60
 
   laevateinn:
     type: LAEVATEINN
@@ -157,7 +160,7 @@ artifacts:
     stats:
       melee-ignite-ticks: 60
       bolt-damage: 9.0
-      bolt-range: 128.0
+      bolt-range: 100.0
       undead-frost-bonus: 0.35
 
   svalinn:
@@ -169,11 +172,11 @@ artifacts:
     custom-model-data: 1309
     unbreakable: false
     glint: true
-    cooldown-seconds: 3
+    cooldown-seconds: 4
     lore:
       - "<gray>The chilling shield set before Sol to guard Midgard.</gray>"
       - "<gold>Passive:</gold> <green>Immune to fire and lava damage while blocking.</green>"
-      - "<aqua>Timed Block (3s CD):</aqua> <green>Blocking a melee hit within 0.5s of raising reflects a solar knockback wave.</green>"
+      - "<aqua>Timed Block (4s CD):</aqua> <green>Blocking a melee hit within 0.5s of raising reflects a solar knockback wave.</green>"
     stats:
       parry-window-ms: 500
       wave-radius: 4.0
