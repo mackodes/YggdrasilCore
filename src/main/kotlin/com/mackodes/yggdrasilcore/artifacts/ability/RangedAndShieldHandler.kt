@@ -24,6 +24,7 @@ class RangedAndShieldHandler(
     private val cooldowns: ArtifactCooldownManager,
     private val keys: PluginKeys,
     private val messages: MessageService,
+    private val isHostileTarget: (Player, LivingEntity) -> Boolean = { _, _ -> true },
 ) {
     private val shieldRaiseMs = ConcurrentHashMap<UUID, Long>()
 
@@ -72,7 +73,7 @@ class RangedAndShieldHandler(
 
         defender.getNearbyEntities(radius, 3.0, radius)
             .filterIsInstance<LivingEntity>()
-            .filter { it.uniqueId != defender.uniqueId && !it.isDead }
+            .filter { it.uniqueId != defender.uniqueId && !it.isDead && isHostileTarget(defender, it) }
             .forEach { target ->
                 val push = target.location.toVector().subtract(origin.toVector()).setY(0.0)
                 val norm = if (push.lengthSquared() > 0.001) push.normalize().multiply(0.9) else defender.location.direction.multiply(0.8)
@@ -108,7 +109,7 @@ class RangedAndShieldHandler(
             val rotated = rotateY(baseVelocity, angle)
             shooter.world.spawnArrow(mainArrow.location, rotated.clone().normalize(), speed.toFloat(), 0f).apply {
                 this.shooter = shooter
-                damage = mainArrow.damage * 0.75
+                damage = mainArrow.damage * def.stats.sideBoltDamageMultiplier
                 pickupStatus = AbstractArrow.PickupStatus.DISALLOWED
                 persistentDataContainer.set(keys.artifactBoltArmorPierce, PersistentDataType.DOUBLE, pierce)
             }
