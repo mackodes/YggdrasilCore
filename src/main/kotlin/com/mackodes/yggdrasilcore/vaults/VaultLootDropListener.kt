@@ -56,6 +56,14 @@ class VaultLootDropListener(
             if (odinRune != null && acq.highRiskChestOdinRuneChance > 0.0 && rng.nextDouble() < acq.highRiskChestOdinRuneChance) {
                 event.loot.add(registry.createMaterialItem(odinRune, 1))
             }
+            val runicTemplate = registry.getMaterial(VaultRecipeManager.MAT_RUNIC_TEMPLATE)
+            if (runicTemplate != null && acq.highRiskChestRunicTemplateChance > 0.0 && rng.nextDouble() < acq.highRiskChestRunicTemplateChance) {
+                event.loot.add(registry.createMaterialItem(runicTemplate, 1))
+            }
+            val asgardianTemplate = registry.getMaterial(VaultRecipeManager.MAT_ASGARDIAN_TEMPLATE)
+            if (asgardianTemplate != null && acq.highRiskChestAsgardianTemplateChance > 0.0 && rng.nextDouble() < acq.highRiskChestAsgardianTemplateChance) {
+                event.loot.add(registry.createMaterialItem(asgardianTemplate, 1))
+            }
             return
         }
 
@@ -87,6 +95,10 @@ class VaultLootDropListener(
                 if (odinRune != null && acq.endgameBossOdinRuneChance > 0.0 && rng.nextDouble() < acq.endgameBossOdinRuneChance) {
                     event.drops.add(registry.createMaterialItem(odinRune, 1))
                 }
+                val asgardianTemplate = registry.getMaterial(VaultRecipeManager.MAT_ASGARDIAN_TEMPLATE)
+                if (asgardianTemplate != null && acq.endgameBossAsgardianTemplateChance > 0.0 && rng.nextDouble() < acq.endgameBossAsgardianTemplateChance) {
+                    event.drops.add(registry.createMaterialItem(asgardianTemplate, 1))
+                }
                 if (acq.endgameBossMasterShardChance > 0.0 && rng.nextDouble() < acq.endgameBossMasterShardChance) {
                     itemGrantRegistry.resolve("race_shard_master", 1)?.let { event.drops.add(it) }
                 }
@@ -96,6 +108,10 @@ class VaultLootDropListener(
                 val jarlRune = registry.getMaterial(VaultRecipeManager.MAT_JARL_RUNE)
                 if (jarlRune != null && acq.minibossJarlRuneChance > 0.0 && rng.nextDouble() < acq.minibossJarlRuneChance) {
                     event.drops.add(registry.createMaterialItem(jarlRune, 1))
+                }
+                val runicTemplate = registry.getMaterial(VaultRecipeManager.MAT_RUNIC_TEMPLATE)
+                if (runicTemplate != null && acq.minibossRunicTemplateChance > 0.0 && rng.nextDouble() < acq.minibossRunicTemplateChance) {
+                    event.drops.add(registry.createMaterialItem(runicTemplate, 1))
                 }
                 if (acq.highRiskChestTier3ShardChance > 0.0 && rng.nextDouble() < acq.highRiskChestTier3ShardChance) {
                     itemGrantRegistry.resolve("race_shard_tier3", rng.nextInt(1, 3))?.let { event.drops.add(it) }

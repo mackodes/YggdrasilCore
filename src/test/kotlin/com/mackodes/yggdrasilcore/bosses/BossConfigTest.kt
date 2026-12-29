@@ -155,8 +155,8 @@ class BossConfigTest {
                 "Boss '${boss.id}' participant rewards should include race_shard_master",
             )
             assertTrue(
-                boss.participantRewards.any { it.item == "vault_material_odin_key_rune" },
-                "Boss '${boss.id}' participant rewards should include vault_material_odin_key_rune",
+                boss.participantRewards.any { it.item == "vault_material_asgardian_smithing_template" },
+                "Boss '${boss.id}' participant rewards should include vault_material_asgardian_smithing_template",
             )
             (boss.topRewards + boss.participantRewards).forEach { drop ->
                 assertTrue(

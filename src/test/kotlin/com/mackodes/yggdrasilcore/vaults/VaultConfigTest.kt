@@ -34,16 +34,21 @@ class VaultConfigTest {
         assertTrue(vaults.settings.craftingEnabled)
         assertEquals(1.75, vaults.settings.smartRunePityMultiplier, 1e-6)
         assertEquals(0.20, vaults.settings.acquisition.earlyChestKeyChance, 1e-6)
-        assertEquals(0.03, vaults.settings.acquisition.highRiskChestOdinRuneChance, 1e-6)
+        assertEquals(0.0, vaults.settings.acquisition.highRiskChestOdinRuneChance, 1e-6)
         assertEquals(0.015, vaults.settings.acquisition.endgameBossMythicKeyChance, 1e-6)
-        assertEquals(0.03, vaults.settings.acquisition.endgameBossOdinRuneChance, 1e-6)
+        assertEquals(0.0, vaults.settings.acquisition.endgameBossOdinRuneChance, 1e-6)
         assertEquals(0.05, vaults.settings.acquisition.endgameBossMasterShardChance, 1e-6)
-        assertEquals(3, vaults.allMaterials().size)
+        assertEquals(0.15, vaults.settings.acquisition.highRiskChestRunicTemplateChance, 1e-6)
+        assertEquals(0.35, vaults.settings.acquisition.minibossRunicTemplateChance, 1e-6)
+        assertEquals(0.02, vaults.settings.acquisition.highRiskChestAsgardianTemplateChance, 1e-6)
+        assertEquals(0.04, vaults.settings.acquisition.endgameBossAsgardianTemplateChance, 1e-6)
+        val materialIds = vaults.allMaterials().map { it.id }.toSet()
+        assertEquals(5, vaults.allMaterials().size)
         assertEquals(
-            setOf("runic_key_shard", "jarl_key_rune", "odin_key_rune"),
-            vaults.allMaterials().map { it.id }.toSet(),
+            setOf("runic_key_shard", "jarl_key_rune", "odin_key_rune", "runic_smithing_template", "asgardian_smithing_template"),
+            materialIds,
         )
-        assertEquals(3, vaults.allMaterials().mapNotNull { it.visual.customModelData }.toSet().size)
+        assertEquals(5, vaults.allMaterials().mapNotNull { it.visual.customModelData }.toSet().size)
 
         val all = vaults.all()
         assertEquals(3, all.size)
@@ -96,6 +101,7 @@ class VaultConfigTest {
                     d.startsWith("race_master_rune_") -> d.removePrefix("race_master_rune_") in standardRaceIds
                     d.startsWith("talisman_") -> d.removePrefix("talisman_") in talismanIds
                     d.startsWith("artifact_") -> d.removePrefix("artifact_") in artifactIds
+                    d.startsWith("vault_material_") -> d.removePrefix("vault_material_") in materialIds
                     d.startsWith("vanilla:") -> {
                         val parts = d.removePrefix("vanilla:").split(':')
                         val mat = Material.matchMaterial(parts[0].uppercase())

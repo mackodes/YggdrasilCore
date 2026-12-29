@@ -139,6 +139,8 @@ class VaultRecipeManager(
         const val MAT_RUNIC_SHARD = "runic_key_shard"
         const val MAT_JARL_RUNE = "jarl_key_rune"
         const val MAT_ODIN_RUNE = "odin_key_rune"
+        const val MAT_RUNIC_TEMPLATE = "runic_smithing_template"
+        const val MAT_ASGARDIAN_TEMPLATE = "asgardian_smithing_template"
         const val VAULT_KARLS = "karls_wooden"
         const val VAULT_JARLS = "jarls_runic"
         const val VAULT_ODINS = "odins_mythic"

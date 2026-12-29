@@ -35,14 +35,14 @@ class ArmorConfigTest {
     }
 
     @Test
-    fun `runic set upgrades from vanilla netherite with jarl_key_rune and beats netherite stats`() {
+    fun `runic set upgrades from vanilla netherite with runic_smithing_template and beats netherite stats`() {
         val config = loadBundledConfig()
         val runicPieces = config.pieces.values.filter { it.setId == "runic" }
         assertEquals(4, runicPieces.size)
 
         runicPieces.forEach { piece ->
             assertFalse(piece.requiresMasterTier)
-            assertEquals("jarl_key_rune", piece.smithingTemplateRune)
+            assertEquals("runic_smithing_template", piece.smithingTemplateRune)
             assertEquals(Material.IRON_BLOCK, piece.smithingAdditionMaterial)
             assertTrue(piece.smithingFrom is SmithingBaseRequirement.VanillaMaterial)
             assertEquals("runic", piece.equipmentAsset)
@@ -55,7 +55,7 @@ class ArmorConfigTest {
     }
 
     @Test
-    fun `odin set upgrades from runic with odin_key_rune, requires master tier, and beats runic stats`() {
+    fun `odin set upgrades from runic with asgardian_smithing_template, requires master tier, and beats runic stats`() {
         val config = loadBundledConfig()
         val odinPieces = config.pieces.values.filter { it.setId == "odin" }
         assertEquals(4, odinPieces.size)
@@ -63,7 +63,7 @@ class ArmorConfigTest {
         odinPieces.forEach { piece ->
             assertTrue(piece.requiresMasterTier)
             assertTrue(piece.unbreakable)
-            assertEquals("odin_key_rune", piece.smithingTemplateRune)
+            assertEquals("asgardian_smithing_template", piece.smithingTemplateRune)
             assertEquals(Material.GOLD_BLOCK, piece.smithingAdditionMaterial)
             val from = piece.smithingFrom as? SmithingBaseRequirement.CustomArmor
             assertNotNull(from)

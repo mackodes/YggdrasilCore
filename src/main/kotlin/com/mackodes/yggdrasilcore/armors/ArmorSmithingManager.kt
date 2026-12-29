@@ -2,6 +2,7 @@ package com.mackodes.yggdrasilcore.armors
 
 import com.mackodes.yggdrasilcore.core.config.PluginKeys
 import org.bukkit.Bukkit
+import org.bukkit.Keyed
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.event.EventHandler
@@ -56,12 +57,24 @@ class ArmorSmithingManager(
     @EventHandler(priority = EventPriority.HIGH)
     fun onPrepareSmithing(event: PrepareSmithingEvent) {
         val inv = event.inventory
-        val recipe = inv.recipe as? SmithingTransformRecipe ?: return
-        val piece = recipesByKey[recipe.key] ?: return
-
         val template = inv.inputTemplate
         val base = inv.inputEquipment
         val addition = inv.inputMineral
+        val recipe = inv.recipe as? SmithingTransformRecipe
+        val piece = recipe?.let { recipesByKey[it.key] }
+
+        // Prevent custom vault templates from being consumed by vanilla armor trim recipes.
+        if (piece == null) {
+            val recipeNamespace = (inv.recipe as? Keyed)?.key?.namespace
+            if (recipeNamespace != plugin.name.lowercase() &&
+                template != null && !template.type.isAir &&
+                template.persistentDataContainer.get(keys.vaultMaterial, PersistentDataType.STRING) != null
+            ) {
+                event.result = null
+            }
+            return
+        }
+
         if (template == null || template.type.isAir ||
             base == null || base.type.isAir ||
             addition == null || addition.type.isAir
