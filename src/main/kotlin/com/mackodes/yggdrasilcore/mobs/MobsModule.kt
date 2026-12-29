@@ -19,6 +19,7 @@ class MobsModule(
         itemGrantRegistry = plugin.itemGrantRegistry,
         keys = plugin.keys,
         messages = plugin.messages,
+        itemModelProvider = plugin.itemModelProvider,
     )
     private val listener = MobListener(
         registry = registry,

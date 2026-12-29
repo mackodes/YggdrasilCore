@@ -143,6 +143,7 @@ norse-mobs:
     chestplate: CHAINMAIL_CHESTPLATE
     leggings: CHAINMAIL_LEGGINGS
     boots: IRON_BOOTS
+    equipment-asset: mob_draugr_marauder
     skill: GRAVE_CLEAVE
     skill-cooldown-seconds: 10
     secondary-skill: SEPULCHRAL_LEAP
@@ -183,6 +184,7 @@ norse-mobs:
     chestplate: IRON_CHESTPLATE
     leggings: CHAINMAIL_LEGGINGS
     boots: IRON_BOOTS
+    equipment-asset: mob_frost_jotunn_raider
     skill: CHILLING_VOLLEY
     skill-cooldown-seconds: 10
     secondary-skill: GLACIAL_SHATTER
@@ -227,6 +229,7 @@ norse-mobs:
     chestplate: IRON_CHESTPLATE
     leggings: CHAINMAIL_LEGGINGS
     boots: IRON_BOOTS
+    equipment-asset: mob_fjord_reaver
     skill: TIDAL_PULL
     skill-cooldown-seconds: 11
     secondary-skill: RIPTIDE_SURGE
@@ -266,6 +269,10 @@ norse-mobs:
     min-unlock-level: 15
     dimensions: [NORMAL]
     biomes: [swamp, mangrove, dark_forest, pale_garden, lush_caves, dripstone]
+    weapon: STICK
+    weapon-model: mob_seidr_staff
+    weapon-custom-model-data: 1751
+    ambient-particle: WITCH
     skill: WYRD_HEX
     skill-cooldown-seconds: 11
     secondary-skill: SEIDR_WARD
@@ -295,7 +302,7 @@ norse-mobs:
   einherjar_revenant:
     enabled: true
     display-name: "<gold><bold>Einherjar Revenant</bold></gold>"
-    carrier: VINDICATOR
+    carrier: HUSK
     scale: 1.22
     base-health: 75.0
     base-damage: 6.5
@@ -311,6 +318,7 @@ norse-mobs:
     chestplate: IRON_CHESTPLATE
     leggings: IRON_LEGGINGS
     boots: IRON_BOOTS
+    equipment-asset: mob_einherjar_revenant
     skill: VALHALLA_RUSH
     skill-cooldown-seconds: 12
     secondary-skill: WARCRY_BERSERK
@@ -335,6 +343,10 @@ norse-mobs:
         min: 1
         max: 1
         chance: 0.04
+      - item: vault_material_runic_smithing_template
+        min: 1
+        max: 1
+        chance: 0.38
 
   helheim_stalker:
     enabled: true
@@ -356,6 +368,7 @@ norse-mobs:
     chestplate: IRON_CHESTPLATE
     leggings: IRON_LEGGINGS
     boots: NETHERITE_BOOTS
+    equipment-asset: mob_helheim_stalker
     skill: SOUL_SIPHON
     skill-cooldown-seconds: 11
     secondary-skill: SHADOW_STEP
@@ -377,6 +390,10 @@ norse-mobs:
         min: 1
         max: 1
         chance: 0.06
+      - item: vault_material_runic_smithing_template
+        min: 1
+        max: 1
+        chance: 0.38
       - item: vault_key_jarls_runic
         min: 1
         max: 1
@@ -401,6 +418,7 @@ norse-mobs:
     chestplate: GOLDEN_CHESTPLATE
     leggings: GOLDEN_LEGGINGS
     boots: GOLDEN_BOOTS
+    equipment-asset: mob_muspel_pyromancer
     skill: EMBER_NOVA
     skill-cooldown-seconds: 11
     secondary-skill: MAGMA_BARRAGE
@@ -427,6 +445,10 @@ norse-mobs:
         min: 1
         max: 1
         chance: 0.08
+      - item: vault_material_runic_smithing_template
+        min: 1
+        max: 1
+        chance: 0.38
       - item: vault_key_jarls_runic
         min: 1
         max: 1
@@ -452,6 +474,7 @@ norse-mobs:
     chestplate: ELYTRA
     leggings: NETHERITE_LEGGINGS
     boots: GOLDEN_BOOTS
+    equipment-asset: mob_fallen_valkyrie
     skill: VALKYRIE_DIVE
     skill-cooldown-seconds: 10
     secondary-skill: STORM_SPEAR_WAVE
@@ -475,7 +498,7 @@ norse-mobs:
         min: 1
         max: 1
         chance: 0.14
-      - item: vault_material_odin_key_rune
+      - item: vault_material_asgardian_smithing_template
         min: 1
         max: 1
         chance: 0.06
@@ -483,6 +506,10 @@ norse-mobs:
         min: 1
         max: 1
         chance: 0.10
+      - item: vault_material_runic_smithing_template
+        min: 1
+        max: 1
+        chance: 0.38
       - item: vault_key_jarls_runic
         min: 1
         max: 1

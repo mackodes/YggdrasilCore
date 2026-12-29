@@ -3,7 +3,9 @@ package com.mackodes.yggdrasilcore.mobs
 import com.mackodes.yggdrasilcore.core.config.ConfigManager
 import com.mackodes.yggdrasilcore.races.RaceRegistry
 import com.mackodes.yggdrasilcore.vaults.VaultRegistry
+import org.bukkit.Particle
 import org.bukkit.World
+import org.bukkit.entity.EntityType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -122,8 +124,21 @@ class MobConfigTest {
         assertEquals(8, secondarySkills.size, "All 8 minibosses should have distinct secondary skills")
 
         val draugr = requireNotNull(mobs.get("draugr_marauder"))
+        assertEquals("mob_draugr_marauder", draugr.equipmentAsset)
         assertTrue(draugr.matchesSpawnContext(World.Environment.NORMAL, "plains", 64.0, 10))
         assertFalse(draugr.matchesSpawnContext(World.Environment.NETHER, "nether_wastes", 64.0, 10))
+
+        assertEquals("mob_frost_jotunn_raider", requireNotNull(mobs.get("frost_jotunn_raider")).equipmentAsset)
+        assertEquals("mob_fjord_reaver", requireNotNull(mobs.get("fjord_reaver")).equipmentAsset)
+        val einherjar = requireNotNull(mobs.get("einherjar_revenant"))
+        assertEquals(EntityType.HUSK, einherjar.carrier)
+        assertEquals("mob_einherjar_revenant", einherjar.equipmentAsset)
+        assertEquals("mob_helheim_stalker", requireNotNull(mobs.get("helheim_stalker")).equipmentAsset)
+        assertEquals("mob_muspel_pyromancer", requireNotNull(mobs.get("muspel_pyromancer")).equipmentAsset)
+        val seidr = requireNotNull(mobs.get("seidr_witch"))
+        assertEquals("mob_seidr_staff", seidr.weaponModel)
+        assertEquals(1751, seidr.weaponCustomModelData)
+        assertEquals(Particle.WITCH, seidr.ambientParticle)
 
         val valkyrie = requireNotNull(mobs.get("fallen_valkyrie"))
         assertFalse(valkyrie.matchesSpawnContext(World.Environment.THE_END, "end_highlands", 64.0, mobs.settings.maxLevel))
@@ -139,7 +154,8 @@ class MobConfigTest {
         assertEquals(0.070, mobs.settings.norseSpawnChance, 1e-6)
         assertEquals(1.50, ragnarok.dropChanceMultiplier, 1e-6)
         assertTrue(valkyrie.matchesSpawnContext(World.Environment.THE_END, "end_highlands", 64.0, mobs.settings.maxLevel))
-        assertTrue(valkyrie.drops.any { it.item == "vault_material_odin_key_rune" })
+        assertTrue(valkyrie.drops.any { it.item == "vault_material_asgardian_smithing_template" })
+        assertEquals("mob_fallen_valkyrie", valkyrie.equipmentAsset)
         val pyromancer = requireNotNull(mobs.get("muspel_pyromancer"))
         assertTrue(pyromancer.drops.any { it.item == "race_shard_master" })
 

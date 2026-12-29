@@ -2,6 +2,7 @@ package com.mackodes.yggdrasilcore.mobs
 
 import com.mackodes.yggdrasilcore.core.config.ConfigManager
 import org.bukkit.Material
+import org.bukkit.Particle
 import org.bukkit.World
 import org.bukkit.configuration.ConfigurationSection
 import org.bukkit.entity.EntityType
@@ -233,6 +234,11 @@ class MobRegistry(
             chestplate = parseMaterial(sec.getString("chestplate")),
             leggings = parseMaterial(sec.getString("leggings")),
             boots = parseMaterial(sec.getString("boots")),
+            equipmentAsset = sec.getString("equipment-asset")?.trim()?.takeIf { it.isNotEmpty() },
+            weaponModel = sec.getString("weapon-model")?.trim()?.takeIf { it.isNotEmpty() },
+            weaponCustomModelData = sec.getInt("weapon-custom-model-data", 0).takeIf { it > 0 },
+            ambientParticle = sec.getString("ambient-particle")?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+                ?.let { runCatching { Particle.valueOf(it) }.getOrNull() },
             skill = skill,
             skillCooldownSeconds = sec.getInt("skill-cooldown-seconds", 9).coerceIn(3, 60),
             secondarySkill = secondarySkill,

@@ -1,11 +1,19 @@
 package com.mackodes.yggdrasilcore.mobs
 
+import com.mackodes.yggdrasilcore.core.config.DataItemBuilder
 import com.mackodes.yggdrasilcore.core.config.MessageService
 import com.mackodes.yggdrasilcore.core.config.PluginKeys
+import com.mackodes.yggdrasilcore.core.model.ItemVisualSpec
+import com.mackodes.yggdrasilcore.core.model.VanillaItemModelProvider
 import com.mackodes.yggdrasilcore.core.module.ItemGrantRegistry
+import io.papermc.paper.datacomponent.DataComponentTypes
+import io.papermc.paper.datacomponent.item.Equippable
+import net.kyori.adventure.key.Key
 import org.bukkit.Bukkit
 import org.bukkit.GameMode
 import org.bukkit.Location
+import org.bukkit.Material
+import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.attribute.Attribute
 import org.bukkit.entity.LivingEntity
@@ -46,6 +54,7 @@ class MobManager(
     private val itemGrantRegistry: ItemGrantRegistry,
     private val keys: PluginKeys,
     private val messages: MessageService,
+    private val itemModelProvider: VanillaItemModelProvider? = null,
 ) {
     private val activeElites = ConcurrentHashMap<UUID, ActiveNorseMob>()
     private val skillExecutor = NorseMobSkillExecutor(plugin, registry, keys) { elite ->
@@ -224,23 +233,23 @@ class MobManager(
 
         spawned.equipment?.let { eq ->
             def.weapon?.let {
-                eq.setItemInMainHand(ItemStack.of(it))
+                eq.setItemInMainHand(buildMobWeapon(it, def))
                 eq.setDropChance(EquipmentSlot.HAND, 0f)
             }
             def.helmet?.let {
-                eq.setHelmet(ItemStack.of(it))
+                eq.setHelmet(buildMobArmor(it, EquipmentSlot.HEAD, def.equipmentAsset))
                 eq.setDropChance(EquipmentSlot.HEAD, 0f)
             }
             def.chestplate?.let {
-                eq.setChestplate(ItemStack.of(it))
+                eq.setChestplate(buildMobArmor(it, EquipmentSlot.CHEST, def.equipmentAsset))
                 eq.setDropChance(EquipmentSlot.CHEST, 0f)
             }
             def.leggings?.let {
-                eq.setLeggings(ItemStack.of(it))
+                eq.setLeggings(buildMobArmor(it, EquipmentSlot.LEGS, def.equipmentAsset))
                 eq.setDropChance(EquipmentSlot.LEGS, 0f)
             }
             def.boots?.let {
-                eq.setBoots(ItemStack.of(it))
+                eq.setBoots(buildMobArmor(it, EquipmentSlot.FEET, def.equipmentAsset))
                 eq.setDropChance(EquipmentSlot.FEET, 0f)
             }
         }
@@ -253,6 +262,26 @@ class MobManager(
         refreshNameplate(active)
         activeElites[spawned.uniqueId] = active
         return active
+    }
+
+    private fun buildMobWeapon(material: Material, def: NorseMobDefinition): ItemStack {
+        if (def.weaponModel == null && def.weaponCustomModelData == null) {
+            return ItemStack.of(material)
+        }
+        val spec = ItemVisualSpec(
+            itemModel = def.weaponModel,
+            customModelData = def.weaponCustomModelData,
+            glint = false,
+        )
+        return itemModelProvider?.apply(DataItemBuilder(material), spec)?.build() ?: ItemStack.of(material)
+    }
+
+    private fun buildMobArmor(material: Material, slot: EquipmentSlot, equipmentAsset: String?): ItemStack {
+        val stack = ItemStack.of(material)
+        val asset = equipmentAsset ?: return stack
+        val assetKey = if (':' in asset) Key.key(asset) else Key.key("yggdrasilcore", asset)
+        stack.setData(DataComponentTypes.EQUIPPABLE, Equippable.equippable(slot).assetId(assetKey).build())
+        return stack
     }
 
     fun refreshNameplate(elite: ActiveNorseMob) {
@@ -340,6 +369,10 @@ class MobManager(
             if (!entity.isValid || entity.isDead) {
                 iterator.remove()
                 continue
+            }
+
+            elite.definition.ambientParticle?.let { particle ->
+                entity.world.spawnParticle(particle, entity.location.add(0.0, 1.1, 0.0), 2, 0.35, 0.45, 0.35, 0.01)
             }
 
             val mob = entity as? Mob ?: continue

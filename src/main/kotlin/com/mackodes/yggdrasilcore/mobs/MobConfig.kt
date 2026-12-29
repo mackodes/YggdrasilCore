@@ -1,6 +1,7 @@
 package com.mackodes.yggdrasilcore.mobs
 
 import org.bukkit.Material
+import org.bukkit.Particle
 import org.bukkit.World
 import org.bukkit.entity.EntityType
 
@@ -168,6 +169,10 @@ data class NorseMobDefinition(
     val chestplate: Material?,
     val leggings: Material? = null,
     val boots: Material? = null,
+    val equipmentAsset: String? = null,
+    val weaponModel: String? = null,
+    val weaponCustomModelData: Int? = null,
+    val ambientParticle: Particle? = null,
     val skill: NorseMobSkill,
     val skillCooldownSeconds: Int,
     val secondarySkill: NorseMobSkill = NorseMobSkill.NONE,
