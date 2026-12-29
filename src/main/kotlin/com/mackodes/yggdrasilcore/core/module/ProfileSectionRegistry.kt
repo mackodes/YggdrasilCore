@@ -8,7 +8,7 @@ fun interface ProfileSectionProvider {
 }
 
 /**
- * Collects MiniMessage profile lines from independent feature modules (bloodlines, runes, vaults)
+ * Collects MiniMessage profile lines from independent feature modules (bloodlines, vaults, armors)
  * for display inside the unified player profile dialog/form.
  */
 class ProfileSectionRegistry {

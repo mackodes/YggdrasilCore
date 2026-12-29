@@ -9,8 +9,8 @@ fun interface ItemGrantProvider {
 }
 
 /**
- * Cross-module item resolver supporting descriptors such as "vanilla:diamond", "artifact:mjolnir",
- * "runestone:thurisaz:2", "vault_key:jarls_runic", and "rebirth_draught".
+ * Cross-module item resolver supporting descriptors such as "vanilla:diamond:2", "artifact_mjolnir",
+ * "weapon_ulfberht_blade", "vault_key_jarls_runic", and "rebirth_draught".
  */
 class ItemGrantRegistry {
     private val providers: MutableMap<String, ItemGrantProvider> =

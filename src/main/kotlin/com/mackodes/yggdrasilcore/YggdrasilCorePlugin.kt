@@ -26,6 +26,7 @@ import com.mackodes.yggdrasilcore.core.ui.MenuManager
 import com.mackodes.yggdrasilcore.races.RacesModule
 import com.mackodes.yggdrasilcore.talismans.TalismansModule
 import com.mackodes.yggdrasilcore.vaults.VaultsModule
+import com.mackodes.yggdrasilcore.weapons.WeaponsModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -70,6 +71,12 @@ class YggdrasilCorePlugin : JavaPlugin() {
     var racesModule: RacesModule? = null
         private set
     var vaultsModule: VaultsModule? = null
+        private set
+    var armorsModule: ArmorsModule? = null
+        private set
+    var weaponsModule: WeaponsModule? = null
+        private set
+    var mobsModule: MobsModule? = null
         private set
 
     private var autosaveTask: BukkitTask? = null
@@ -161,13 +168,17 @@ class YggdrasilCorePlugin : JavaPlugin() {
     private fun registerFeatureModules() {
         val races = RacesModule(this).also { racesModule = it }
         val vaults = VaultsModule(this).also { vaultsModule = it }
+        val armors = ArmorsModule(this).also { armorsModule = it }
+        val weapons = WeaponsModule(this).also { weaponsModule = it }
+        val mobs = MobsModule(this).also { mobsModule = it }
         moduleRegistry.register(races)
         moduleRegistry.register(TalismansModule(this))
         moduleRegistry.register(ArtifactsModule(this))
         moduleRegistry.register(vaults)
-        moduleRegistry.register(ArmorsModule(this))
+        moduleRegistry.register(armors)
+        moduleRegistry.register(weapons)
         moduleRegistry.register(BossesModule(this))
-        moduleRegistry.register(MobsModule(this))
+        moduleRegistry.register(mobs)
     }
 
     private fun startAutosave(intervalSeconds: Long) {

@@ -2,8 +2,11 @@ package com.mackodes.yggdrasilcore.core.command
 
 import com.mackodes.yggdrasilcore.YggdrasilCorePlugin
 import com.mackodes.yggdrasilcore.core.config.MessageService
+import com.mackodes.yggdrasilcore.core.ui.GuideTopic
+import com.mackodes.yggdrasilcore.core.ui.GuideUi
 import com.mackodes.yggdrasilcore.core.ui.ItemCatalogMenu
 import com.mojang.brigadier.Command
+import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.Commands
@@ -13,6 +16,7 @@ import org.bukkit.entity.Player
 class RootCommandRegistrar(
     private val plugin: YggdrasilCorePlugin,
 ) {
+    private val guideUi = GuideUi(plugin)
     fun register() {
         plugin.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { event ->
             val root = buildRootTree()
@@ -109,6 +113,40 @@ class RootCommandRegistrar(
                         Command.SINGLE_SUCCESS
                     }
             )
+            .then(
+                Commands.literal("guide")
+                    .requires { !it.sender.isPermissionSet(PERM_GUIDE) || it.sender.hasPermission(PERM_GUIDE) }
+                    .executes { ctx ->
+                        val player = ctx.source.sender as? Player
+                        if (player == null) {
+                            plugin.messages.send(ctx.source.sender, "general.player-only")
+                        } else {
+                            guideUi.openHub(player)
+                        }
+                        Command.SINGLE_SUCCESS
+                    }
+                    .then(
+                        Commands.argument("topic", StringArgumentType.word())
+                            .suggests { _, builder ->
+                                GuideTopic.entries.forEach { builder.suggest(it.id) }
+                                builder.buildFuture()
+                            }
+                            .executes { ctx ->
+                                val player = ctx.source.sender as? Player
+                                if (player == null) {
+                                    plugin.messages.send(ctx.source.sender, "general.player-only")
+                                } else {
+                                    val topic = GuideTopic.fromId(StringArgumentType.getString(ctx, "topic"))
+                                    if (topic != null) {
+                                        guideUi.openTopic(player, topic)
+                                    } else {
+                                        guideUi.openHub(player)
+                                    }
+                                }
+                                Command.SINGLE_SUCCESS
+                            }
+                    )
+            )
 
         plugin.moduleRegistry.allModules().forEach { module ->
             module.subcommands().forEach { sub ->
@@ -122,5 +160,6 @@ class RootCommandRegistrar(
         const val PERM_RELOAD = "yggdrasilcore.admin.reload"
         const val PERM_STATUS = "yggdrasilcore.admin.status"
         const val PERM_ITEMS = "yggdrasilcore.admin.items"
+        const val PERM_GUIDE = "yggdrasilcore.guide"
     }
 }
