@@ -41,9 +41,7 @@ class TalismanTask(
         tickCounter += 20L
         plugin.server.onlinePlayers.forEach { player ->
             if (player.isDead) return@forEach
-            val active = manager.resolveActiveTalisman(player)
-            manager.syncSpeedModifier(player, active)
-            if (active == null) return@forEach
+            val active = manager.refreshActiveTalisman(player) ?: return@forEach
 
             val effects = active.effects
             val feedback = registry.settings.showEffectFeedback

@@ -32,7 +32,7 @@ class TalismansModule(
         manager.start()
         plugin.server.pluginManager.registerEvents(listener, plugin)
         task.start()
-        plugin.server.onlinePlayers.forEach { manager.syncSpeedModifier(it) }
+        plugin.server.onlinePlayers.forEach { manager.refreshActiveTalisman(it) }
     }
 
     override fun reload() {

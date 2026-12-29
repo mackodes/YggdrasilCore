@@ -91,6 +91,16 @@ class TalismanRegistry(
                 firstStrikeCooldownMs = (effects?.getLong("first-strike-cooldown-ms", 12000L) ?: 12000L).coerceAtLeast(0L),
                 doubleJumpVelocity = (effects?.getDouble("double-jump-velocity", 0.0) ?: 0.0).coerceIn(0.0, 2.5),
                 doubleJumpCooldownMs = (effects?.getLong("double-jump-cooldown-ms", 5000L) ?: 5000L).coerceAtLeast(0L),
+                blockInteractionRangeBonus = (effects?.getDouble("block-interaction-range-bonus", 0.0) ?: 0.0).coerceIn(0.0, 4.0),
+                blockBreakSpeedMultiplier = (effects?.getDouble("block-break-speed-multiplier", 0.0) ?: 0.0).coerceIn(0.0, 2.0),
+                stepHeightBonus = (effects?.getDouble("step-height-bonus", 0.0) ?: 0.0).coerceIn(0.0, 2.0),
+                mountSpeedMultiplier = (effects?.getDouble("mount-speed-multiplier", 0.0) ?: 0.0).coerceIn(0.0, 1.0),
+                autoReplantCrops = effects?.getBoolean("auto-replant-crops", false) ?: false,
+                bonemealSaveChance = (effects?.getDouble("bonemeal-save-chance", 0.0) ?: 0.0).coerceIn(0.0, 1.0),
+                hungerDrainSaveChance = (effects?.getDouble("hunger-drain-save-chance", 0.0) ?: 0.0).coerceIn(0.0, 1.0),
+                foodBonusSaturation = (effects?.getDouble("food-bonus-saturation", 0.0) ?: 0.0).coerceIn(0.0, 10.0).toFloat(),
+                toolDurabilitySaveChance = (effects?.getDouble("tool-durability-save-chance", 0.0) ?: 0.0).coerceIn(0.0, 1.0),
+                directBlockPickup = effects?.getBoolean("direct-block-pickup", false) ?: false,
             ),
         )
     }

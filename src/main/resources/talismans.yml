@@ -118,3 +118,85 @@ talismans:
       first-strike-bonus: 0.15
       first-strike-slow-ticks: 30
       first-strike-cooldown-ms: 12000
+
+  brokkr_chisel:
+    display-name: "<gray><bold>Talisman of Brokkr's Chisel</bold></gray>"
+    subtitle: "<gray>Master Mason's Reach</gray>"
+    material: FLINT
+    item-model: talisman_brokkr_chisel
+    custom-model-data: 1208
+    glint: true
+    lore:
+      - "<gray>Tempered by Brokkr for shaping halls of stone.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• +1.0 block reach (building & mining only)</green>"
+      - "  <green>• +15% block break speed</green>"
+    effects:
+      block-interaction-range-bonus: 1.0
+      block-break-speed-multiplier: 0.15
+
+  freyr_sickle:
+    display-name: "<green><bold>Talisman of Freyr's Sickle</bold></green>"
+    subtitle: "<gray>Harvest Blessing</gray>"
+    material: COPPER_INGOT
+    item-model: talisman_freyr_sickle
+    custom-model-data: 1209
+    glint: true
+    lore:
+      - "<gray>A golden harvest charm blessed by Freyr.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• Auto-replants mature crops using 1 seed from drops</green>"
+      - "  <green>• 30% chance to preserve Bone Meal on use</green>"
+    effects:
+      auto-replant-crops: true
+      bonemeal-save-chance: 0.30
+
+  gullinbursti:
+    display-name: "<gold><bold>Talisman of Gullinbursti</bold></gold>"
+    subtitle: "<gray>Golden-Bristled Stride</gray>"
+    material: GOLD_NUGGET
+    item-model: talisman_gullinbursti
+    custom-model-data: 1210
+    glint: true
+    lore:
+      - "<gray>Forged in the image of Freyr's tireless golden boar.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• +10% movement speed & +1.0 step height</green>"
+      - "  <green>• +20% boat & mount speed</green>"
+    effects:
+      movement-speed-multiplier: 0.10
+      step-height-bonus: 1.0
+      boat-speed-multiplier: 0.20
+      mount-speed-multiplier: 0.20
+
+  idunn_apple:
+    display-name: "<red><bold>Talisman of Iðunn's Apple</bold></red>"
+    subtitle: "<gray>Orchard Vitality</gray>"
+    material: GLISTERING_MELON_SLICE
+    item-model: talisman_idunn_apple
+    custom-model-data: 1211
+    glint: true
+    lore:
+      - "<gray>A keepsake of Asgard's golden orchards.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• 25% chance to negate 1-point hunger drain</green>"
+      - "  <green>• +2 bonus saturation from cooked foods & apples</green>"
+    effects:
+      hunger-drain-save-chance: 0.25
+      food-bonus-saturation: 2.0
+
+  sindri_grasp:
+    display-name: "<aqua><bold>Talisman of Sindri's Grasp</bold></aqua>"
+    subtitle: "<gray>Dwarven Lodestone</gray>"
+    material: IRON_NUGGET
+    item-model: talisman_sindri_grasp
+    custom-model-data: 1212
+    glint: true
+    lore:
+      - "<gray>A dwarven lodestone that shields tools and gathers ore.</gray>"
+      - "<gold>Effects (Active in Off-Hand or Hotbar):</gold>"
+      - "  <green>• 15% chance to prevent durability loss on gathering tools</green>"
+      - "  <green>• Direct drop pickup from broken blocks</green>"
+    effects:
+      tool-durability-save-chance: 0.15
+      direct-block-pickup: true
